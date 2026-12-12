@@ -1,1 +1,4 @@
 .DS_Store
+
+# Compiled benchmark programs
+tests/language-benchmark/build/
