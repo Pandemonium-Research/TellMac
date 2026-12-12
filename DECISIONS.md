@@ -175,6 +175,33 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - Its confidence flags its wrong plans.
   - **Still for the user to decide:** use it in TellMac, how to run it from Swift, and whether low-confidence plans need a key press.
 
+## D-013 · Run the trained model inside TellMac with mlx-swift; ask before unsure plans
+- **Date:** 12 Dec 2026 · **Decided by:** the user ("sure mlx swift"; "sure" to the confidence rule).
+- **What:**
+  - **Running the model:** TellMac runs the trained FunctionGemma model (D-012) itself, through Apple's mlx-swift (Swift MLX) and its LLM library, in one process, with no Python at run time.
+  - **When to ask:** a plan from the model runs at once only when the model is at least 95% confident (its lowest token probability) and no step is confirm-level. Otherwise TellMac shows the plan and waits for Return or a click; voice never confirms (D-007).
+- **Why:**
+  - One process, no 723 MB Python setup, shippable.
+  - On the held-out sentences, every wrong plan the model made was ≤ 0.88 confident (F-015).
+- **Build note:**
+  - mlx-swift's README says SwiftPM can't compile its Metal shaders, and that Xcode (`xcodebuild`) can. Xcode 26.0.1 is installed but not selected, and its licence isn't accepted yet.
+  - First try: `swift build` with the Command Line Tools, plus the compiled shaders (`mlx.metallib`) from the same MLX version (0.32.5, which mlx-swift 0.33.1 wraps), taken from the approved Python install.
+  - Fallback: the user accepts the Xcode licence, and the build uses Xcode.
+- **Fair test (user, 12 Dec 2026):** "can we get some commands from online?" Test requests are to come from independent public sources, frozen and labelled before any model runs on them. MASSIVE can't be used, because it was in the training data.
+
+## D-014 · Notch panel first, then always-on listening with wake words
+- **Date:** 12 Dec 2026 · **Decided by:** the user.
+- **Notch panel (Dynamic-Island style), built first:**
+  - Shows when TellMac is listening, what it heard, what it ran, and anything waiting for confirmation.
+  - It never takes keyboard focus.
+  - **Confirming:** click Run or Cancel, or press ⌥Return to run and ⌥Esc to cancel. TellMac grabs those keys only while a plan waits (at most 10 s). Voice never confirms (D-007). The user: "maybe later we should have customizable hotkeys".
+- **Always-on listening, next:**
+  - The microphone stays on (macOS shows its orange dot).
+  - TellMac acts only on sentences that start with a wake word. The user wants both **"TellMac, …"** and **"Hey Mac, …"** ("2nd feels more natural").
+  - Holding ⌥Space keeps working without a wake word.
+  - **Done-check to include:** false triggers from background speech, and CPU and battery use.
+- **Later, user's idea:** a real TellMac.app (menu bar, its own permissions), packaged as a .dmg once things work.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

@@ -60,7 +60,10 @@ def parts(words):
 def main():
     import math
     from mlx_lm import load, stream_generate
-    adapter = sys.argv[1] if len(sys.argv) > 1 else os.path.join(CACHE, "training", "adapters")
+    args = sys.argv[1:]
+    sets = [a for a in args if a.endswith(".tsv")] or ["heldout.tsv", "cases.tsv"]
+    others = [a for a in args if not a.endswith(".tsv")]
+    adapter = others[0] if others else os.path.join(CACHE, "training", "adapters")
     model, tok = load(MODEL, adapter_path=adapter)
     def ask(sentence):
         """The model's calls, after TellMac's validator, with the lowest probability of any token it wrote."""
@@ -82,7 +85,7 @@ def main():
 
     report = []
     all_results = {}
-    for fname in ("heldout.tsv", "cases.tsv"):
+    for fname in sets:
         rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(ROOT, "tests", "planner", fname), encoding="utf-8")
                 if not l.startswith("#") and l.strip()]
         sentences = [r[0] for r in rows]
@@ -119,8 +122,9 @@ def main():
                         if steps:
                             flow_plan, flow_conf, how = steps, conf, "parts"
             want = [] if expected == "none" else [set(step.split("|")) for step in expected.split(" > ")]
+            nothing_ok = not want or (len(want) == 1 and "none" in want[0])  # "x|none": x or nothing are both fine
             for kind, plan, conf in (("model", model_plan, confidence), ("flow", flow_plan, flow_conf)):
-                ok = len(plan) == len(want) and all(c in w for c, w in zip(plan, want))
+                ok = (not plan and nothing_ok) or (len(plan) == len(want) and all(c in w for c, w in zip(plan, want)))
                 wrong = bool(plan) and not ok
                 results[kind].append((sentence, expected, plan, ok, wrong, ms, conf, how))
         all_results[fname] = results["flow"]
@@ -143,6 +147,9 @@ def main():
         right = sorted(round(r[6], 2) for r in made if r[3]); wrong = sorted(round(r[6], 2) for r in made if r[4])
         report.append(f"{fname}: right {right}")
         report.append(f"{fname}: wrong {wrong}")
+        # The 95% rule (D-013): model plans below 0.95 are shown and wait for a key press instead of running.
+        report.append(f"{fname}: with the 95% rule, {sum(1 for c in wrong if c >= 0.95)} of {len(wrong)} wrong model plans would run without asking; "
+                      f"{sum(1 for c in right if c < 0.95)} of {len(right)} right ones would be asked about")
     print("\n".join(report))
 
 

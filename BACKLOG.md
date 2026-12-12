@@ -30,13 +30,17 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
       - show a model's plan before it runs, with a way to cancel; and "forget that" for learned sentences;
       - use the chosen model inside `tellmac listen`;
       - the user's live test.
-  - Next after that: an always-listening mode with a wake word (D-009).
+  - Next (D-014), while Xcode updates for mlx-swift: the notch panel, then always-on listening with the wake words "TellMac" and "Hey Mac".
   - Open questions from the comparison:
     - whether a long-lived Apple analyzer makes the custom vocabulary fast;
     - a more forgiving matcher ("Wi-Fi of" → "wi-fi off");
     - the downloaded models (about 2 GB in `~/Library/Caches/TellMac/models`) are kept for swapping engines later.
 
 ## Candidates
+- **Customizable hotkeys** (user, 12 Dec 2026): let the user choose the talk key and the confirm/cancel keys.
+- **Configurable wake words** (D-014): "TellMac" and "Hey Mac" first.
+- **Fewer wrong actions when nothing fits** (F-015, public set): more varied "no command" training (music and Mac-info questions, Voice Control commands), then test on a new unseen set. Also two matcher rules: "show {app}" shouldn't take Voice Control's "show numbers"; "find {text}" shouldn't take requests like "find me a good restaurant".
+- **TellMac.app and a .dmg** (D-014): menu-bar app with its own permissions; signing (a stable self-signed identity for this Mac; Developer ID and notarization to share it).
 - **Notch-style status display** (the user's idea, 12 Dec 2026; "later versions"): a small Dynamic-Island-style panel at the top of the screen. It would show when TellMac is listening, what it heard and which command it ran, and later let TellMac answer in text there. It fits with the menu-bar app and replaces watching the terminal.
 - **Swap speech engines** (D-008): an option to use Parakeet v2 or Whisper instead of Apple, reusing the adapters in bench/speech.
 - **Push-to-talk capture.** Hotkey, microphone, end-of-speech detection.

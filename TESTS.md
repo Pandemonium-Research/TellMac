@@ -15,7 +15,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-007 | `tellmac` dry runs, error paths and exit codes | Scripted | 12 Dec 2026 | ✅ 157 of 157 dry runs; 9 of 9 error cases |
 | T-008 | Speech engines on TellMac's commands: accuracy, time, memory | Benchmark | 12 Dec 2026 | ✅ Done: 8 engines × 3 sets; F-011 |
 | T-009 | Live listening (`tellmac listen`, D-009, D-010) | Scripted + manual | 12 Dec 2026 | ⚠️ Spoken tries: 3 of 6, then 10 of 16. Fixed (D-010); the 6 misses now match in tests; retest pending |
-| T-010 | Free-form sentences → commands (D-011, D-012) | Scripted | 12 Dec 2026 | ⚠️ Held-out 32: Apple 22 (7 wrong actions, 1.3 s); FunctionGemma trained here 25 (5 wrong, 140 ms) |
+| T-010 | Free-form sentences → commands (D-011, D-012) | Scripted | 12 Dec 2026 | ⚠️ Held-out 32: Apple 22, FunctionGemma 25. Public 182: Apple 134 (46 wrong actions), FunctionGemma 137 (43 wrong, 4 past the 95% rule) |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -250,7 +250,12 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - **Development:** 24 of 29.
   - **Model confidence:** all wrong held-out model plans were ≤ 0.88, and 14 of 20 right ones were at 1.0.
   - **Data:** [tests/planner/results/2026-12-12-functiongemma.txt](tests/planner/results/2026-12-12-functiongemma.txt). Details and caveat (possible phrasing leakage) in F-015.
-- **Still to run:** new sentences written after training (ideally by the user), and a live test once the model is in `tellmac listen`.
+- **Public set, 12 Dec 2026:** 182 requests published by Apple, MacRumors, OS X Daily, Fortune and macOSWorld ([public.tsv](tests/planner/public.tsv)), labelled before any model ran. The user asked for sentences from online.
+  - **FunctionGemma:** 137 right, 43 wrong actions. On the 39 TellMac can do, 37 right with 0 wrong; on the 112 it can't, 36 wrong actions. With the 95% rule, 4 wrong model plans would run unasked.
+  - **Apple:** 134 right, 46 wrong actions.
+  - **Repeat:** `.build/debug/tellmac plan-test tests/planner/public.tsv` and `~/Library/Caches/TellMac/venv/bin/python training/eval.py public.tsv`.
+  - **Data:** [results](tests/planner/results/2026-12-12-public.txt). Analysis in F-015.
+- **Still to run:** a live test once the model is in `tellmac listen`. After any retraining, a new unseen test set.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

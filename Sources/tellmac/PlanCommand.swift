@@ -75,7 +75,7 @@ enum PlanCommand {
                 let planner = try Planner(catalog: catalog, values: values)
                 planner.prewarm()
                 _ = try? await planner.plan("hello")  // warm up, not counted
-                var right = 0, fast = 0
+                var right = 0, fast = 0, wrongActions = 0
                 var modelTimes: [Double] = []
                 for c in cases where c.count >= 2 {
                     let sentence = c[0], expected = c[1]
@@ -85,15 +85,18 @@ enum PlanCommand {
                     if u.modelMs > 0 { modelTimes.append(u.modelMs); how += String(format: " %.0f ms", u.modelMs) } else { fast += 1 }
                     if steps.isEmpty && !u.reply.isEmpty { how += " (\(u.reply))" }
                     let want = expected == "none" ? [] : expected.components(separatedBy: " > ").map { Set($0.components(separatedBy: "|")) }
-                    let ok = steps.count == want.count && zip(steps, want).allSatisfy { $1.contains($0.commandID) }
+                    // "x|none": running x or running nothing are both fine.
+                    let nothingOK = want.isEmpty || (want.count == 1 && want[0].contains("none"))
+                    let ok = (steps.isEmpty && nothingOK) || (steps.count == want.count && zip(steps, want).allSatisfy { $1.contains($0.commandID) })
                     right += ok ? 1 : 0
+                    if !ok && !steps.isEmpty { wrongActions += 1 }
                     print("\(ok ? "✓" : "✗") \(sentence)\n    → \(steps.isEmpty ? "nothing" : describe(steps))   [\(how)]\(ok ? "" : "   expected: \(expected)")")
                 }
                 let sorted = modelTimes.sorted()
                 let median = sorted.isEmpty ? 0 : sorted[sorted.count / 2]
                 let p90 = sorted.isEmpty ? 0 : sorted[min(sorted.count - 1, Int(Double(sorted.count) * 0.9))]
-                print(String(format: "\n%d of %d right; %d without the model, %d with it (model median %.0f ms, 90th percentile %.0f ms)",
-                             right, cases.count, fast, modelTimes.count, median, p90))
+                print(String(format: "\n%d of %d right; %d would run something not asked for; %d without the model, %d with it (model median %.0f ms, 90th percentile %.0f ms)",
+                             right, cases.count, wrongActions, fast, modelTimes.count, median, p90))
                 exit(0)
             } catch { TellMac.fail("plan-test: \(error)") }
         }

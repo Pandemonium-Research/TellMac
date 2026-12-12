@@ -405,4 +405,13 @@ Test T-010, decision D-012. Results: [tests/planner/results/2026-12-12-functiong
 **Caveat:**
 - I wrote the training patterns in the same session in which the held-out sentences existed. Near-copies were filtered (Jaccard ≥ 0.75), but some phrasing may have leaked.
 - **An unbiased number needs new sentences written after training,** ideally by the user, or the live test.
+- **Second, independent test: 182 published requests** ([tests/planner/public.tsv](tests/planner/public.tsv), labelled before any model ran; results [here](tests/planner/results/2026-12-12-public.txt)).
+  - **Sources:** Apple's Siri and Voice Control pages, MacRumors, OS X Daily, Fortune and the macOSWorld benchmark.
+  - **Mix:** 39 need a TellMac command; 31 are fine either way; 112 are things TellMac can't do (calls, messages, smart home, music questions, Voice Control clicks).
+  - **Requests TellMac can do:** FunctionGemma 37 of 39 with no wrong actions; Apple's model 31 of 39 with 6.
+  - **Requests TellMac can't do:** both models often picked something anyway. FunctionGemma did that 36 times (for example "What album is this on?" → volume up; "Is Bluetooth on?" → Bluetooth on). Apple's model did it 30 times.
+  - **Totals:** FunctionGemma 137 of 182, 43 wrong actions, 139 ms. Apple 134 of 182, 46 wrong actions, 1.3 s.
+  - **The 95% rule (D-013)** would have shown and held 37 of FunctionGemma's 41 wrong model plans, and also held 8 of its 20 right ones. Apple's model gives no confidence, so all 46 of its wrong actions would have run.
+  - **TellMac's own phrase matcher caused two wrong actions:** "Show numbers" (a Voice Control command) opened the Numbers app, and "Find me a good restaurant nearby" became find-in-page.
+  - **Lesson:** the trained model knows the commands well but is too eager when nothing fits. It needs more varied "no command" training, especially questions about music and the Mac. Any retraining needs yet another fresh test set, because this one has now been seen.
 

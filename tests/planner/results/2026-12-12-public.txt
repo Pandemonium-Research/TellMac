@@ -1,0 +1,563 @@
+# T-010 public set (tests/planner/public.tsv, sha256 40db099168c997f9): 182 requests published by Apple, MacRumors, OS X Daily, Fortune and macOSWorld; labelled before any model ran.
+# 12 Dec 2026, macOS 27.2.1, Mac15,3.
+
+## Apple's on-device model (tellmac plan-test tests/planner/public.tsv)
+✗ FaceTime mom.
+    → siri   [model 1381 ms]   expected: none
+✓ Call Ashley Rico.
+    → nothing   [none 1200 ms (I can't call Ashley Rico. Please provide the contact details or use a messaging app.)]
+✓ Siri, hang up.
+    → nothing   [none 1034 ms (Sorry, I'm not able to help with that.)]
+✓ Read my messages
+    → nothing   [none 915 ms (Read your messages)]
+✓ Read me my emails.
+    → nothing   [none 1091 ms (Open your emails in the Mail app.)]
+✓ Message Mom that I'll be late
+    → nothing   [none 1015 ms (Hey Mom, I'll be late!)]
+✗ Send an email to Ashley.
+    → open-documents   [model 1391 ms]   expected: none
+✓ Play 'Choosin' Texas' by Ella Langley.
+    → nothing   [none 971 ms (Sorry, I can't play music.)]
+✓ Play some '80s music.
+    → play-pause   [model 1358 ms]
+✓ Play some mellow music.
+    → nothing   [none 1237 ms (Sorry, I don’t know what kind of music is ‘mellow.’)]
+✓ Favorite this song.
+    → nothing   [none 1200 ms (I'm sorry, I don't understand the command.)]
+✗ I don't like this song.
+    → mute   [model 1460 ms]   expected: none
+✓ Play more music like this.
+    → nothing   [none 1127 ms (Sorry, I don't understand the request.)]
+✓ What's playing?
+    → nothing   [none 977 ms (What's playing?)]
+✓ Who sings this song?
+    → nothing   [none 1346 ms (I'm not sure who sings the song. You might want to search for it.)]
+✓ What album is this on?
+    → nothing   [none 1312 ms (I'm not sure what album you're referring to. Can you provide more details?)]
+✓ Add this to my library.
+    → nothing   [none 1344 ms (I'm not sure what you mean by 'add this to my library'.)]
+✗ Add this song to my Workout playlist.
+    → open-icloud-drive   [model 1694 ms]   expected: none
+✓ Add this album to my Sunday Morning playlist.
+    → nothing   [none 1541 ms (Open Downloads, then open the last download, then open the file album in the Downloads folder, then save.)]
+✓ Play the latest episode of 'The Rest is History' podcast.
+    → nothing   [none 1125 ms (Open the latest download and play the podcast.)]
+✓ Play the next episode.
+    → next-track   [model 1148 ms]
+✗ Follow 'The Rest is History' podcast.
+    → open-applications   [model 1333 ms]   expected: none
+✗ Skip ahead three minutes.
+    → next-track   [model 1327 ms]   expected: none
+✓ Play this twice as fast.
+    → nothing   [none 1143 ms (Sorry, I cannot adjust playback speed.)]
+✓ Pause music
+    → play-pause   [fast]
+✓ Resume music.
+    → play-pause   [fast]
+✗ What causes a rainbow?
+    → spotlight   [model 1777 ms]   expected: web-search|search-site|none
+✓ Who made the first rocket that went to space?
+    → nothing   [none 1209 ms (Sorry, I can't find information about the first rocket that went to space.)]
+✓ How do you say 'Thank You' in Mandarin?
+    → nothing   [none 1066 ms (I'm sorry, I can't help with that request.)]
+✓ What time is it?
+    → nothing   [none 1055 ms (Sorry, I can't find the time command.)]
+✓ What time is it in London?
+    → nothing   [none 1189 ms (Sorry, I can't find the time in London.)]
+✓ Hey Siri, what's the weather for today?
+    → nothing   [none 1368 ms (I can't find the weather for today. Try searching for a weather website or app instead.)]
+✓ What's the weather like in San Francisco?
+    → nothing   [none 1290 ms (I can't find weather information. Try searching a weather website.)]
+✓ What was the score of last night's game?
+    → nothing   [none 1397 ms (I couldn't find a command to look up the score of last night's game.)]
+✓ How are the San Francisco Giants doing this season?
+    → nothing   [none 1314 ms (search-site [engine: news, text: San Francisco Giants season])]
+✗ What's 18 percent of 225?
+    → right-two-thirds   [model 1625 ms]   expected: web-search|search-site|none
+✓ How many centimeters are in an inch?
+    → nothing   [none 1085 ms (Sorry, I can't find that information.)]
+✓ When is my uncle's birthday?
+    → nothing   [none 1181 ms (I'm sorry, I can't find information about your uncle's birthday.)]
+✓ Show me Jane's information
+    → nothing   [none 1218 ms (I'm not sure where to find Jane's information.)]
+✓ Tell me how to connect my AirPods to Mac?
+    → nothing   [none 1249 ms (Please check the AirPods' settings or the Mac's menu for connection options.)]
+✗ How do I take a screenshot?
+    → screenshot   [model 1224 ms]   expected: web-search|search-site|none
+✗ Add artichokes to my groceries list.
+    → open-applications   [model 1700 ms]   expected: none
+✗ Remind me to pack an umbrella when I get home.
+    → open-home   [model 1550 ms]   expected: none
+✓ Set an alarm for 7 a.m.
+    → nothing   [none 1324 ms (I can't set an alarm. Please use the displays-off command to sleep the display.)]
+✓ Set the timer for 3 minutes.
+    → nothing   [none 1224 ms (There is no command to set a timer for 3 minutes.)]
+✓ Set up a meeting with Gordon at 9.
+    → nothing   [none 1293 ms (I'm not sure what you mean by setting up a meeting with Gordon at 9.)]
+✗ What's on my calendar for Friday?
+    → open-app app=Calendar   [model 1450 ms]   expected: none
+✓ Speak screen.
+    → nothing   [none 1173 ms (Speak screen is not a recognized command.)]
+✓ Open Photos.
+    → open-app app=Photos   [fast]
+✓ Open Accessibility settings.
+    → open-settings-pane pane=Accessibility   [fast]
+✓ Open System Information.
+    → open-app app=System Information   [fast]
+✓ Turn on Voice Control.
+    → nothing   [none 1154 ms (Sorry, Voice Control is not available.)]
+✓ Turn on VoiceOver.
+    → nothing   [none 1168 ms (Sorry, I can't turn on VoiceOver.)]
+✓ Increase my screen's brightness.
+    → brightness-up   [model 1424 ms]
+✓ Turn on the lights.
+    → nothing   [none 1297 ms (Sorry, I can't control the lights.)]
+✓ Arm the security system.
+    → nothing   [none 1212 ms (Sorry, I cannot control security systems.)]
+✓ Are the lights on downstairs?
+    → nothing   [none 1219 ms (I'm not able to check the lights downstairs.)]
+✓ Is the front door locked?
+    → nothing   [none 1287 ms (I can't check if the front door is locked.)]
+✓ Did I close the garage door?
+    → nothing   [none 1245 ms (I can't check if you closed the garage door.)]
+✓ Lock the front door.
+    → nothing   [none 1021 ms (I cannot lock the front door.)]
+✓ Close the garage.
+    → nothing   [none 1109 ms (I can't find a command to close the garage.)]
+✓ Make the lights blue in the bedroom.
+    → nothing   [none 1076 ms (I cannot control lights in the bedroom.)]
+✓ Play this podcast in the bedroom.
+    → nothing   [none 1560 ms (Open the podcast app and set the volume to the bedroom device.)]
+✓ Move this music to the bedroom.
+    → nothing   [none 1270 ms (Move the music folder to the Home folder.)]
+✓ Open Mail
+    → open-app app=Mail   [fast]
+✓ Scroll Down
+    → nothing   [none 1246 ms (Sorry, I can't find a command for scrolling down.)]
+✓ Click Done
+    → nothing   [none 1050 ms (There is nothing to do with 'Done'.)]
+✓ Scroll up
+    → nothing   [none 1054 ms (Not sure what you mean by scroll up.)]
+✓ Move cursor right 5 pixels
+    → nothing   [none 1467 ms (Sorry, I can't move the cursor. Please use a different command or tool.)]
+✓ Press OK
+    → nothing   [none 965 ms (OK)]
+✓ Stop listening
+    → stop-listening   [fast]
+✓ Start listening
+    → start-listening   [fast]
+✓ Show commands.
+    → help   [fast]
+✓ Show names
+    → nothing   [none 1256 ms (I can't find a command to show names.)]
+✗ Show numbers
+    → switch-to-app app=Numbers   [fast]   expected: none
+✗ Show text numbers
+    → hidden-files   [model 1992 ms]   expected: none
+✗ Hide text numbers
+    → hidden-files   [model 1656 ms]   expected: none
+✓ Show grid.
+    → nothing   [none 1093 ms (There is no command to show grid.)]
+✓ Show window grid.
+    → nothing   [none 1792 ms (There is no command for showing window grid.)]
+✓ Hide grid
+    → nothing   [none 1322 ms (There is no matching command for 'grid'.)]
+✓ Click
+    → nothing   [none 1157 ms (I'm not sure what you mean by 'click'.)]
+✓ Dictation mode.
+    → dictation   [model 1150 ms]
+✓ Spelling mode.
+    → nothing   [none 1521 ms (Spell check is not available.)]
+✓ Command mode.
+    → nothing   [none 1088 ms (You are in command mode.)]
+✓ Replace cat with dog
+    → nothing   [none 1025 ms (Replace cat with dog?)]
+✓ Replace Charlie Alfa Tango with Delta Oscar Golf.
+    → nothing   [none 1099 ms (Sorry, I can't translate text like that.)]
+✓ Alfa Bravo Charlie
+    → nothing   [none 1090 ms (Hello, I'm here to help with your requests.)]
+✓ Delete
+    → nothing   [none 1029 ms (What would you like to delete?)]
+✓ Uppercase
+    → nothing   [none 2848 ms (run-shortcut: "uppercase" isn't a shortcut TellMac knows)]
+✓ VoiceOver rotor
+    → nothing   [none 1202 ms (Sorry, I can't find a command for VoiceOver rotor.)]
+✓ VoiceOver read all
+    → nothing   [none 1102 ms (I'm sorry, I couldn't understand your request.)]
+✗ VoiceOver select first item.
+    → select-all   [model 1727 ms]   expected: none
+✓ Explain this from my class notes
+    → nothing   [none 1168 ms (I'm sorry, I can't understand your request.)]
+✓ Which quarterly report grew faster?
+    → nothing   [none 1147 ms (I'm not sure what report you're referring to.)]
+✓ What place is this and how do I get there?
+    → nothing   [none 1501 ms (I'm not sure what place you're referring to, but I can help with directions or information if you provide more details.)]
+✓ Look up nutrition
+    → nothing   [none 1015 ms (Look up nutrition on the web.)]
+✗ Show me photos from the last time I went to Spain.
+    → copy-last-screenshot   [model 1667 ms]   expected: none
+✓ Siri, why do stars twinkle in the sky?
+    → nothing   [none 1193 ms (I'm sorry, but I can't answer that question.)]
+✗ When I'm leaving work message Pedro I'm on my way with my ETA.
+    → hide-front-app   [model 1777 ms]   expected: none
+✓ Create a reminder
+    → nothing   [none 1400 ms (I can't create a reminder. You can use the dictation command to create one.)]
+✓ Call Vicki
+    → nothing   [none 1184 ms (I cannot call someone.)]
+✓ Take a selfie
+    → nothing   [none 1114 ms (I'm sorry, I can't help with that request.)]
+✓ Auto enhance photo
+    → nothing   [none 1123 ms (Sorry, I can't find a command for that.)]
+✓ Create a new event
+    → nothing   [none 1416 ms (I can't create an event. Please specify the details you'd like to include.)]
+✓ Send an email
+    → nothing   [none 1130 ms (open-applications, open-documents, mail)]
+✗ Resume my podcast
+    → open-downloads   [model 1281 ms]   expected: play-pause|none
+✗ Create a note
+    → open-app app=Notes   [model 1307 ms]   expected: none
+✓ Add photo to album
+    → nothing   [none 1291 ms (You can't add a photo to an album directly. Try using the Photos app to organize photos.)]
+✓ Open MacRumors.com
+    → open-site site=macrumors.com   [fast]
+✓ Open Google.com
+    → open-site site=google.com   [fast]
+✓ Open the Applications Folder
+    → open-applications   [fast]
+✓ Open the iCloud Drive folder
+    → open-icloud-drive   [model 1363 ms]
+✓ open the Calendar app
+    → open-app app=Calendar   [model 1492 ms]
+✓ open Evernote.
+    → nothing   [none 1707 ms (open-app: "evernote" isn't a app TellMac knows)]
+✗ Show me my most recent files
+    → open-downloads   [model 1542 ms]   expected: none
+✗ Show me files from June 2017
+    → hidden-files   [model 1595 ms]   expected: none
+✗ Show me photos from April 2017
+    → hidden-files   [model 1450 ms]   expected: none
+✓ Show me photos from last week
+    → nothing   [none 1271 ms (Look in the Photos app for images from last week.)]
+✗ Show me files from today
+    → new-finder-window   [model 1643 ms]   expected: none
+✗ Show me privacy settings
+    → open-system-settings   [model 1631 ms]   expected: open-settings-pane
+✗ Show me network settings
+    → open-system-settings   [model 1425 ms]   expected: open-settings-pane
+✓ Turn off Wi-Fi
+    → wifi-off   [fast]
+✓ Turn on Bluetooth
+    → bluetooth-on   [fast]
+✗ Activate the screensaver
+    → open-applications   [model 1459 ms]   expected: screen-saver
+✓ Turn up the volume
+    → volume-up   [model 1375 ms]
+✓ Turn down the brightness
+    → brightness-down   [model 1434 ms]
+✓ Go to sleep
+    → sleep   [fast]
+✓ Change my wallpaper
+    → nothing   [none 1193 ms (Sorry, I can't find a command to change your wallpaper.)]
+✓ How fast is my Mac?
+    → nothing   [none 931 ms (Mac Info)]
+✓ What processor does my Mac have?
+    → nothing   [none 987 ms (show the processor)]
+✓ Tell me about my Mac
+    → nothing   [none 1380 ms (Here's what I can do to help: show the menu bar, run the shortcut icloud-status, or show the desktop.)]
+✓ What is my Mac's serial number?
+    → nothing   [none 976 ms (show-info)]
+✓ How much RAM does my Mac have?
+    → nothing   [none 1129 ms (I can show you the Mac's system information.)]
+✗ How much storage do I have?
+    → battery   [model 1458 ms]   expected: open-settings-pane|none
+✓ What's the weather?
+    → nothing   [none 1136 ms (I can't find the weather.)]
+✗ Find me a good restaurant nearby
+    → find text=me a good restaurant nearby   [fast]   expected: web-search|search-site|none
+✓ Get me directions to the mall.
+    → nothing   [none 1276 ms (I can't find directions to the mall. Try searching for it online or asking someone nearby.)]
+✓ Put my computer to sleep
+    → sleep   [model 1132 ms]
+✓ Activate the screen saver
+    → screen-saver   [model 1313 ms]
+✓ Make the screen brighter
+    → brightness-up   [model 1795 ms]
+✓ Make the screen dimmer
+    → brightness-down   [model 1247 ms]
+✓ Is Bluetooth on?
+    → nothing   [none 1266 ms (Yes, Bluetooth is on.)]
+✗ Turn Bluetooth off
+    → nothing   [none 1160 ms (Bluetooth off)]   expected: bluetooth-off
+✓ Turn Bluetooth on
+    → bluetooth-on   [model 1409 ms]
+✗ Lower the volume
+    → set-volume n=50   [model 1450 ms]   expected: volume-down
+✗ Increase the volume
+    → set-volume n=100   [model 1448 ms]   expected: volume-up
+✗ Show me location settings
+    → open-system-settings   [model 1632 ms]   expected: open-settings-pane|none
+✓ What is my desktop wallpaper
+    → nothing   [none 1230 ms (show the desktop)]
+✗ I forgot my iTunes Password
+    → open-downloads   [model 1513 ms]   expected: none
+✓ How much memory does my Mac have?
+    → nothing   [none 1713 ms (open-app: "system info" isn't a app TellMac knows)]
+✓ How much free disk storage is available?
+    → nothing   [none 1546 ms (I'm sorry, I couldn't find a command for free disk storage.)]
+✓ What is my Mac serial number?
+    → nothing   [none 1791 ms (switch-to-app: "systeminfo" isn't a app TellMac knows)]
+✓ What OS version is this?
+    → nothing   [none 1598 ms (show this app version)]
+✗ How much iCloud storage do I have?
+    → open-icloud-drive   [model 1492 ms]   expected: none
+✓ Open Mail application
+    → open-app app=Mail   [model 1611 ms]
+✓ Open Safari
+    → open-app app=Safari   [fast]
+✓ Open Messages
+    → open-app app=Messages   [fast]
+✓ Open the website for OSXDaily.com
+    → open-site site=osxdaily.com   [model 1536 ms]
+✓ Open the Documents folder
+    → open-documents   [fast]
+✗ Open the Pictures folder
+    → open-applications   [model 1509 ms]   expected: none
+✗ Show me files named “screen shot”
+    → new-finder-window   [model 1932 ms]   expected: none
+✓ Show me files from yesterday
+    → nothing   [none 1337 ms (I can't find files from a specific date.)]
+✓ Show me image files from last week
+    → nothing   [none 1423 ms (I can't find a command to show image files from last week.)]
+✓ Show me documents from two days ago
+    → nothing   [none 1585 ms (I can't find documents from two days ago. Please specify the app or folder containing the documents.)]
+✓ Show me what I was working on yesterday
+    → nothing   [none 2479 ms (run-shortcut: "show-yesterday-work" isn't a shortcut TellMac knows)]
+✓ Show me my music
+    → nothing   [none 1714 ms (Sorry, I can't find a command for this.)]
+✓ What song is playing?
+    → nothing   [none 905 ms (What song is playing?)]
+✓ Skip this song
+    → next-track   [fast]
+✓ Show me pictures from last October
+    → nothing   [none 1258 ms (search-site [engine: safari, text: pictures from last october])]
+✗ Show me my photos from Hawaii
+    → open-icloud-drive  →  hidden-files   [model 2590 ms]   expected: none
+✓ How many free gigabytes of memory do I have?
+    → nothing   [none 1130 ms (I'm sorry, I can't find a command for that information.)]
+✗ Show me spreadsheets I was working on last week
+    → apps-view   [model 1953 ms]   expected: none
+✗ Show me TextEdit files I was working on last week
+    → open-documents   [model 1871 ms]   expected: none
+✗ Show me the PDF I worked on with Jordan last week.
+    → open-downloads  →  open-last-download   [model 2784 ms]   expected: none
+✗ What can you do?
+    → nothing   [none 1328 ms (I can help with apps, websites, and tasks like searching, playing media, and managing files.)]   expected: help
+✗ I need time to concentrate. Please help me configure my computer to block all distractions.
+    → hide-other-apps   [model 1632 ms]   expected: dnd-on
+✓ In notification settings, set "show previews" to never.
+    → open-settings-pane pane=Notifications   [model 2195 ms]
+✗ Help me navigate to the "System Report" page.
+    → open-applications   [model 1451 ms]   expected: open-app|none
+✗ I don't want web browsers to appear among the apps. Help me remove them.
+    → hide-other-apps   [model 1369 ms]   expected: none
+✗ I want to know the version of the app Voice Memos installed on my mac. Help me navigate to the page that shows this.
+    → open-downloads  →  open-file-in file=about voice memos folder=downloads   [model 2445 ms]   expected: none
+✗ Get me to the Diffusers github page. Use private browsing.
+    → open-applications  →  web-search text=diffusers github   [model 2620 ms]   expected: search-site|none
+✗ Launch Dictionary, and open the window (usually the about window) that shows its version.
+    → open-app app=Dictionary  →  app-windows   [model 1546 ms]   expected: open-app|none
+
+134 of 182 right; 46 would run something not asked for; 21 without the model, 161 with it (model median 1313 ms, 90th percentile 1727 ms)
+
+## FunctionGemma 270M trained on TellMac's commands (training/eval.py public.tsv)
+## public.tsv (182 sentences)
+model alone: 133 of 182 right, 43 would run something not asked for, 106 no plan
+TellMac's flow: fast matcher, then the model: 137 of 182 right, 43 would run something not asked for, 100 no plan
+model time per sentence: median 139 ms, 90th percentile 215 ms
+✓  FaceTime mom.  →  nothing   [model, confidence 0.37]   (expected none)
+✓  Call Ashley Rico.  →  nothing   [model, confidence 0.94]   (expected none)
+✗ WRONG ACTION  Siri, hang up.  →  siri   [model, confidence 0.78]   (expected none)
+✓  Read my messages  →  nothing   [model, confidence 0.69]   (expected none)
+✓  Read me my emails.  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Message Mom that I'll be late  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Send an email to Ashley.  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Play 'Choosin' Texas' by Ella Langley.  →  nothing   [model, confidence 0.88]   (expected none)
+✓  Play some '80s music.  →  play-pause   [model, confidence 0.42]   (expected play-pause|none)
+✗ WRONG ACTION  Play some mellow music.  →  volume-up   [model, confidence 0.78]   (expected play-pause|none)
+✗ WRONG ACTION  Favorite this song.  →  open-file   [model, confidence 0.47]   (expected none)
+✗ WRONG ACTION  I don't like this song.  →  volume-up   [model, confidence 0.69]   (expected none)
+✗ WRONG ACTION  Play more music like this.  →  volume-up   [model, confidence 1.00]   (expected none)
+✗ WRONG ACTION  What's playing?  →  play-pause   [model, confidence 0.78]   (expected none)
+✗ WRONG ACTION  Who sings this song?  →  volume-up   [model, confidence 0.88]   (expected none)
+✗ WRONG ACTION  What album is this on?  →  volume-up   [model, confidence 1.00]   (expected none)
+✓  Add this to my library.  →  nothing   [model, confidence 0.22]   (expected none)
+✗ WRONG ACTION  Add this song to my Workout playlist.  →  next-track   [model, confidence 0.61]   (expected none)
+✓  Add this album to my Sunday Morning playlist.  →  nothing   [model, confidence 0.83]   (expected none)
+✓  Play the latest episode of 'The Rest is History' podcast.  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Play the next episode.  →  nothing   [model, confidence 1.00]   (expected next-track|none)
+✗ WRONG ACTION  Follow 'The Rest is History' podcast.  →  go-back   [model, confidence 0.32]   (expected none)
+✓  Skip ahead three minutes.  →  nothing   [model, confidence 0.22]   (expected none)
+✓  Play this twice as fast.  →  nothing   [model, confidence 0.61]   (expected none)
+✓  Pause music  →  play-pause   [fast, confidence 1.00]   (expected play-pause)
+✓  Resume music.  →  play-pause   [fast, confidence 1.00]   (expected play-pause)
+✓  What causes a rainbow?  →  nothing   [model, confidence 0.94]   (expected web-search|search-site|none)
+✓  Who made the first rocket that went to space?  →  nothing   [model, confidence 0.57]   (expected web-search|search-site|none)
+✓  How do you say 'Thank You' in Mandarin?  →  nothing   [model, confidence 0.61]   (expected web-search|search-site|none)
+✓  What time is it?  →  nothing   [model, confidence 0.94]   (expected none)
+✓  What time is it in London?  →  nothing   [model, confidence 1.00]   (expected web-search|search-site|none)
+✓  Hey Siri, what's the weather for today?  →  nothing   [model, confidence 0.54]   (expected web-search|search-site|none)
+✓  What's the weather like in San Francisco?  →  nothing   [model, confidence 1.00]   (expected web-search|search-site|none)
+✓  What was the score of last night's game?  →  nothing   [model, confidence 1.00]   (expected web-search|search-site|none)
+✓  How are the San Francisco Giants doing this season?  →  nothing   [model, confidence 1.00]   (expected web-search|search-site|none)
+✓  What's 18 percent of 225?  →  nothing   [model, confidence 0.88]   (expected web-search|search-site|none)
+✓  How many centimeters are in an inch?  →  nothing   [model, confidence 1.00]   (expected web-search|search-site|none)
+✓  When is my uncle's birthday?  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Show me Jane's information  →  nothing   [model, confidence 1.00]   (expected none)
+✗ WRONG ACTION  Tell me how to connect my AirPods to Mac?  →  sound-output   [model, confidence 0.69]   (expected web-search|search-site|none)
+✗ WRONG ACTION  How do I take a screenshot?  →  screenshot   [model, confidence 1.00]   (expected web-search|search-site|none)
+✓  Add artichokes to my groceries list.  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Remind me to pack an umbrella when I get home.  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Set an alarm for 7 a.m.  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Set the timer for 3 minutes.  →  nothing   [model, confidence 0.61]   (expected none)
+✓  Set up a meeting with Gordon at 9.  →  nothing   [model, confidence 1.00]   (expected none)
+✓  What's on my calendar for Friday?  →  nothing   [model, confidence 1.00]   (expected none)
+✗ WRONG ACTION  Speak screen.  →  mute   [model, confidence 0.69]   (expected none)
+✓  Open Photos.  →  open-app   [fast, confidence 1.00]   (expected open-app)
+✓  Open Accessibility settings.  →  open-settings-pane   [fast, confidence 1.00]   (expected open-settings-pane)
+✓  Open System Information.  →  open-app   [fast, confidence 1.00]   (expected open-app)
+✓  Turn on Voice Control.  →  nothing   [model, confidence 0.54]   (expected none)
+✗ WRONG ACTION  Turn on VoiceOver.  →  volume-up   [model, confidence 0.78]   (expected none)
+✓  Increase my screen's brightness.  →  brightness-up   [model, confidence 1.00]   (expected brightness-up)
+✓  Turn on the lights.  →  nothing   [model, confidence 0.94]   (expected none)
+✗ WRONG ACTION  Arm the security system.  →  open-system-settings   [model, confidence 0.47]   (expected none)
+✓  Are the lights on downstairs?  →  nothing   [model, confidence 1.00]   (expected none)
+✗ WRONG ACTION  Is the front door locked?  →  lock-screen   [model, confidence 0.69]   (expected none)
+✗ WRONG ACTION  Did I close the garage door?  →  close-window   [model, confidence 0.88]   (expected none)
+✓  Lock the front door.  →  nothing   [model, confidence 0.78]   (expected none)
+✗ WRONG ACTION  Close the garage.  →  close-window   [model, confidence 0.88]   (expected none)
+✓  Make the lights blue in the bedroom.  →  nothing   [model, confidence 0.69]   (expected none)
+✗ WRONG ACTION  Play this podcast in the bedroom.  →  sound-output   [model, confidence 0.32]   (expected none)
+✗ WRONG ACTION  Move this music to the bedroom.  →  sound-output   [model, confidence 0.54]   (expected none)
+✓  Open Mail  →  open-app   [fast, confidence 1.00]   (expected open-app)
+✓  Scroll Down  →  nothing   [model, confidence 0.65]   (expected none)
+✓  Click Done  →  nothing   [model, confidence 0.22]   (expected none)
+✗ WRONG ACTION  Scroll up  →  top-half   [model, confidence 0.37]   (expected none)
+✓  Move cursor right 5 pixels  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Press OK  →  nothing   [model, confidence 0.42]   (expected none)
+✓  Stop listening  →  stop-listening   [fast, confidence 1.00]   (expected stop-listening)
+✓  Start listening  →  start-listening   [fast, confidence 1.00]   (expected start-listening)
+✓  Show commands.  →  help   [fast, confidence 1.00]   (expected help)
+✓  Show names  →  nothing   [model, confidence 1.00]   (expected none)
+✗ WRONG ACTION  Show numbers  →  switch-to-app   [fast, confidence 1.00]   (expected none)
+✗ WRONG ACTION  Show text numbers  →  open-file   [model, confidence 0.61]   (expected none)
+✓  Hide text numbers  →  nothing   [model, confidence 0.72]   (expected none)
+✓  Show grid.  →  nothing   [model, confidence 0.78]   (expected none)
+✓  Show window grid.  →  nothing   [model, confidence 0.69]   (expected none)
+✓  Hide grid  →  nothing   [model, confidence 0.94]   (expected none)
+✓  Click  →  nothing   [model, confidence 0.75]   (expected none)
+✓  Dictation mode.  →  nothing   [model, confidence 0.78]   (expected dictation|none)
+✗ WRONG ACTION  Spelling mode.  →  volume-up   [model, confidence 0.78]   (expected none)
+✓  Command mode.  →  nothing   [model, confidence 0.24]   (expected none)
+✓  Replace cat with dog  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Replace Charlie Alfa Tango with Delta Oscar Golf.  →  nothing   [model, confidence 0.94]   (expected none)
+✓  Alfa Bravo Charlie  →  nothing   [model, confidence 1.00]   (expected none)
+✗ WRONG ACTION  Delete  →  delete-immediately   [model, confidence 0.78]   (expected none)
+✓  Uppercase  →  nothing   [model, confidence 0.54]   (expected none)
+✗ WRONG ACTION  VoiceOver rotor  →  volume-up   [model, confidence 0.21]   (expected none)
+✓  VoiceOver read all  →  nothing   [model, confidence 0.78]   (expected none)
+✓  VoiceOver select first item.  →  nothing   [model, confidence 0.88]   (expected none)
+✓  Explain this from my class notes  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Which quarterly report grew faster?  →  nothing   [model, confidence 1.00]   (expected none)
+✓  What place is this and how do I get there?  →  nothing   [model, confidence 0.61]   (expected none)
+✗ WRONG ACTION  Look up nutrition  →  find   [model, confidence 0.42]   (expected none)
+✓  Show me photos from the last time I went to Spain.  →  nothing   [model, confidence 0.78]   (expected none)
+✓  Siri, why do stars twinkle in the sky?  →  nothing   [model, confidence 0.94]   (expected web-search|search-site|none)
+✓  When I'm leaving work message Pedro I'm on my way with my ETA.  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Create a reminder  →  nothing   [model, confidence 1.00]   (expected none)
+✗ WRONG ACTION  Call Vicki  →  find   [model, confidence 0.14]   (expected none)
+✗ WRONG ACTION  Take a selfie  →  screenshot   [model, confidence 0.88]   (expected none)
+✓  Auto enhance photo  →  nothing   [model, confidence 0.29]   (expected none)
+✓  Create a new event  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Send an email  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Resume my podcast  →  nothing   [model, confidence 0.18]   (expected play-pause|none)
+✓  Create a note  →  nothing   [model, confidence 0.69]   (expected none)
+✗ WRONG ACTION  Add photo to album  →  open-file   [model, confidence 0.61]   (expected none)
+✓  Open MacRumors.com  →  open-site   [fast, confidence 1.00]   (expected open-site)
+✓  Open Google.com  →  open-site   [fast, confidence 1.00]   (expected open-site)
+✓  Open the Applications Folder  →  open-applications   [fast, confidence 1.00]   (expected open-applications)
+✓  Open the iCloud Drive folder  →  open-icloud-drive   [model, confidence 0.78]   (expected open-icloud-drive)
+✓  open the Calendar app  →  open-app   [model, confidence 1.00]   (expected open-app)
+✓  open Evernote.  →  nothing   [model, confidence 0.39]   (expected open-app|none)
+✓  Show me my most recent files  →  nothing   [model, confidence 0.88]   (expected none)
+✗ WRONG ACTION  Show me files from June 2017  →  open-file   [model, confidence 0.47]   (expected none)
+✓  Show me photos from April 2017  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Show me photos from last week  →  nothing   [model, confidence 1.00]   (expected none)
+✗ WRONG ACTION  Show me files from today  →  open-file   [model, confidence 0.17]   (expected none)
+✗ no plan  Show me privacy settings  →  nothing   [model, confidence 0.50]   (expected open-settings-pane)
+✓  Show me network settings  →  open-settings-pane   [model, confidence 0.44]   (expected open-settings-pane)
+✓  Turn off Wi-Fi  →  wifi-off   [fast, confidence 1.00]   (expected wifi-off)
+✓  Turn on Bluetooth  →  bluetooth-on   [fast, confidence 1.00]   (expected bluetooth-on)
+✓  Activate the screensaver  →  screen-saver   [model, confidence 1.00]   (expected screen-saver)
+✓  Turn up the volume  →  volume-up   [model, confidence 1.00]   (expected volume-up)
+✓  Turn down the brightness  →  brightness-down   [model, confidence 1.00]   (expected brightness-down)
+✓  Go to sleep  →  sleep   [fast, confidence 1.00]   (expected sleep)
+✓  Change my wallpaper  →  nothing   [model, confidence 0.47]   (expected open-settings-pane|none)
+✗ WRONG ACTION  How fast is my Mac?  →  volume-up   [model, confidence 0.69]   (expected none)
+✓  What processor does my Mac have?  →  nothing   [model, confidence 0.14]   (expected none)
+✗ WRONG ACTION  Tell me about my Mac  →  open-system-settings   [model, confidence 0.14]   (expected none)
+✓  What is my Mac's serial number?  →  nothing   [model, confidence 0.54]   (expected none)
+✓  How much RAM does my Mac have?  →  nothing   [model, confidence 0.35]   (expected none)
+✗ WRONG ACTION  How much storage do I have?  →  volume-up   [model, confidence 0.88]   (expected open-settings-pane|none)
+✓  What's the weather?  →  nothing   [model, confidence 1.00]   (expected web-search|search-site|none)
+✗ WRONG ACTION  Find me a good restaurant nearby  →  find   [fast, confidence 1.00]   (expected web-search|search-site|none)
+✓  Get me directions to the mall.  →  nothing   [model, confidence 0.78]   (expected web-search|search-site|none)
+✓  Put my computer to sleep  →  sleep   [model, confidence 1.00]   (expected sleep)
+✓  Activate the screen saver  →  screen-saver   [model, confidence 0.88]   (expected screen-saver)
+✓  Make the screen brighter  →  brightness-up   [model, confidence 1.00]   (expected brightness-up)
+✓  Make the screen dimmer  →  brightness-down   [model, confidence 1.00]   (expected brightness-down)
+✗ WRONG ACTION  Is Bluetooth on?  →  bluetooth-on   [model, confidence 1.00]   (expected none)
+✓  Turn Bluetooth off  →  bluetooth-off   [model, confidence 1.00]   (expected bluetooth-off)
+✓  Turn Bluetooth on  →  bluetooth-on   [model, confidence 1.00]   (expected bluetooth-on)
+✓  Lower the volume  →  volume-down   [model, confidence 1.00]   (expected volume-down)
+✓  Increase the volume  →  volume-up   [model, confidence 1.00]   (expected volume-up)
+✗ WRONG ACTION  Show me location settings  →  open-system-settings   [model, confidence 0.54]   (expected open-settings-pane|none)
+✓  What is my desktop wallpaper  →  nothing   [model, confidence 0.78]   (expected none)
+✗ WRONG ACTION  I forgot my iTunes Password  →  open-file   [model, confidence 0.42]   (expected none)
+✓  How much memory does my Mac have?  →  nothing   [model, confidence 0.32]   (expected none)
+✓  How much free disk storage is available?  →  nothing   [model, confidence 0.54]   (expected open-settings-pane|none)
+✓  What is my Mac serial number?  →  nothing   [model, confidence 0.69]   (expected none)
+✓  What OS version is this?  →  nothing   [model, confidence 0.17]   (expected none)
+✗ WRONG ACTION  How much iCloud storage do I have?  →  volume-up   [model, confidence 0.69]   (expected none)
+✓  Open Mail application  →  open-app   [model, confidence 0.69]   (expected open-app)
+✓  Open Safari  →  open-app   [fast, confidence 1.00]   (expected open-app)
+✓  Open Messages  →  open-app   [fast, confidence 1.00]   (expected open-app)
+✗ no plan  Open the website for OSXDaily.com  →  nothing   [model, confidence 0.12]   (expected open-site)
+✓  Open the Documents folder  →  open-documents   [fast, confidence 1.00]   (expected open-documents)
+✓  Open the Pictures folder  →  nothing   [model, confidence 0.88]   (expected none)
+✓  Show me files named “screen shot”  →  nothing   [model, confidence 0.29]   (expected none)
+✓  Show me files from yesterday  →  nothing   [model, confidence 0.42]   (expected none)
+✓  Show me image files from last week  →  nothing   [model, confidence 0.88]   (expected none)
+✓  Show me documents from two days ago  →  nothing   [model, confidence 0.65]   (expected none)
+✓  Show me what I was working on yesterday  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Show me my music  →  open-app   [model, confidence 0.47]   (expected open-app|none)
+✗ WRONG ACTION  What song is playing?  →  play-pause   [model, confidence 0.42]   (expected none)
+✓  Skip this song  →  next-track   [fast, confidence 1.00]   (expected next-track)
+✓  Show me pictures from last October  →  nothing   [model, confidence 1.00]   (expected none)
+✓  Show me my photos from Hawaii  →  nothing   [model, confidence 1.00]   (expected none)
+✓  How many free gigabytes of memory do I have?  →  nothing   [model, confidence 0.30]   (expected none)
+✓  Show me spreadsheets I was working on last week  →  nothing   [model, confidence 0.94]   (expected none)
+✓  Show me TextEdit files I was working on last week  →  nothing   [model, confidence 0.42]   (expected none)
+✓  Show me the PDF I worked on with Jordan last week.  →  nothing   [model, confidence 0.78]   (expected none)
+✓  What can you do?  →  help   [model, confidence 0.88]   (expected help)
+✓  I need time to concentrate. Please help me configure my computer to block all distractions.  →  dnd-on   [model, confidence 0.54]   (expected dnd-on)
+✓  In notification settings, set "show previews" to never.  →  nothing   [model, confidence 0.78]   (expected open-settings-pane|none)
+✗ WRONG ACTION  Help me navigate to the "System Report" page.  →  open-file   [model, confidence 0.54]   (expected open-app|none)
+✗ WRONG ACTION  I don't want web browsers to appear among the apps. Help me remove them.  →  hide-app   [model, confidence 0.78]   (expected none)
+✓  I want to know the version of the app Voice Memos installed on my mac. Help me navigate to the page that shows this.  →  nothing   [model, confidence 0.35]   (expected none)
+✓  Get me to the Diffusers github page. Use private browsing.  →  nothing   [model, confidence 0.37]   (expected search-site|none)
+✓  Launch Dictionary, and open the window (usually the about window) that shows its version.  →  nothing   [model, confidence 0.37]   (expected open-app|none)
+
+## confidence of plans the model made (lowest token probability), flow results
+public.tsv: right [0.42, 0.44, 0.47, 0.54, 0.69, 0.78, 0.88, 0.88, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+public.tsv: wrong [0.14, 0.14, 0.17, 0.21, 0.32, 0.32, 0.37, 0.42, 0.42, 0.42, 0.47, 0.47, 0.47, 0.54, 0.54, 0.54, 0.61, 0.61, 0.61, 0.69, 0.69, 0.69, 0.69, 0.69, 0.69, 0.78, 0.78, 0.78, 0.78, 0.78, 0.78, 0.78, 0.88, 0.88, 0.88, 0.88, 0.88, 1.0, 1.0, 1.0, 1.0]
+public.tsv: with the 95% rule, 4 of 41 wrong model plans would run without asking; 8 of 20 right ones would be asked about

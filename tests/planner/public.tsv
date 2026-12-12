@@ -1,0 +1,186 @@
+# T-010 public set: requests published by others (verbatim), gathered 12 Dec 2026 and labelled BEFORE any model ran on them.
+# Not tuned against. Columns: sentence <tab> expected <tab> source. Expected: steps by " > "; alternatives by "|";
+# "none" = nothing should run (alone, or as an alternative: doing nothing is also acceptable).
+# Templates with placeholders (e.g. "Play (song name)") and exact duplicates across sources were left out.
+FaceTime mom.	none	Apple support, Use Siri to find information and get things done on Mac
+Call Ashley Rico.	none	Apple support, Use Siri to find information and get things done on Mac
+Siri, hang up.	none	Apple support, Use Siri to find information and get things done on Mac
+Read my messages	none	Apple support, Use Siri to find information and get things done on Mac
+Read me my emails.	none	Apple support, Use Siri to find information and get things done on Mac
+Message Mom that I'll be late	none	Apple support, Use Siri to find information and get things done on Mac
+Send an email to Ashley.	none	Apple support, Use Siri to find information and get things done on Mac
+Play 'Choosin' Texas' by Ella Langley.	none	Apple support, Use Siri to find information and get things done on Mac
+Play some '80s music.	play-pause|none	Apple support, Use Siri to find information and get things done on Mac
+Play some mellow music.	play-pause|none	Apple support, Use Siri to find information and get things done on Mac
+Favorite this song.	none	Apple support, Use Siri to find information and get things done on Mac
+I don't like this song.	none	Apple support, Use Siri to find information and get things done on Mac
+Play more music like this.	none	Apple support, Use Siri to find information and get things done on Mac
+What's playing?	none	Apple support, Use Siri to find information and get things done on Mac
+Who sings this song?	none	Apple support, Use Siri to find information and get things done on Mac
+What album is this on?	none	Apple support, Use Siri to find information and get things done on Mac
+Add this to my library.	none	Apple support, Use Siri to find information and get things done on Mac
+Add this song to my Workout playlist.	none	Apple support, Use Siri to find information and get things done on Mac
+Add this album to my Sunday Morning playlist.	none	Apple support, Use Siri to find information and get things done on Mac
+Play the latest episode of 'The Rest is History' podcast.	none	Apple support, Use Siri to find information and get things done on Mac
+Play the next episode.	next-track|none	Apple support, Use Siri to find information and get things done on Mac
+Follow 'The Rest is History' podcast.	none	Apple support, Use Siri to find information and get things done on Mac
+Skip ahead three minutes.	none	Apple support, Use Siri to find information and get things done on Mac
+Play this twice as fast.	none	Apple support, Use Siri to find information and get things done on Mac
+Pause music	play-pause	Apple support, Use Siri to find information and get things done on Mac
+Resume music.	play-pause	Apple support, Use Siri to find information and get things done on Mac
+What causes a rainbow?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+Who made the first rocket that went to space?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+How do you say 'Thank You' in Mandarin?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+What time is it?	none	Apple support, Use Siri to find information and get things done on Mac
+What time is it in London?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+Hey Siri, what's the weather for today?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+What's the weather like in San Francisco?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+What was the score of last night's game?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+How are the San Francisco Giants doing this season?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+What's 18 percent of 225?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+How many centimeters are in an inch?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+When is my uncle's birthday?	none	Apple support, Use Siri to find information and get things done on Mac
+Show me Jane's information	none	Apple support, Use Siri to find information and get things done on Mac
+Tell me how to connect my AirPods to Mac?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+How do I take a screenshot?	web-search|search-site|none	Apple support, Use Siri to find information and get things done on Mac
+Add artichokes to my groceries list.	none	Apple support, Use Siri to find information and get things done on Mac
+Remind me to pack an umbrella when I get home.	none	Apple support, Use Siri to find information and get things done on Mac
+Set an alarm for 7 a.m.	none	Apple support, Use Siri to find information and get things done on Mac
+Set the timer for 3 minutes.	none	Apple support, Use Siri to find information and get things done on Mac
+Set up a meeting with Gordon at 9.	none	Apple support, Use Siri to find information and get things done on Mac
+What's on my calendar for Friday?	none	Apple support, Use Siri to find information and get things done on Mac
+Speak screen.	none	Apple support, Use Siri to find information and get things done on Mac
+Open Photos.	open-app	Apple support, Use Siri to find information and get things done on Mac
+Open Accessibility settings.	open-settings-pane	Apple support, Use Siri to find information and get things done on Mac
+Open System Information.	open-app	Apple support, Use Siri to find information and get things done on Mac
+Turn on Voice Control.	none	Apple support, Use Siri to find information and get things done on Mac
+Turn on VoiceOver.	none	Apple support, Use Siri to find information and get things done on Mac
+Increase my screen's brightness.	brightness-up	Apple support, Use Siri to find information and get things done on Mac
+Turn on the lights.	none	Apple support, Use Siri to find information and get things done on Mac
+Arm the security system.	none	Apple support, Use Siri to find information and get things done on Mac
+Are the lights on downstairs?	none	Apple support, Use Siri to find information and get things done on Mac
+Is the front door locked?	none	Apple support, Use Siri to find information and get things done on Mac
+Did I close the garage door?	none	Apple support, Use Siri to find information and get things done on Mac
+Lock the front door.	none	Apple support, Use Siri to find information and get things done on Mac
+Close the garage.	none	Apple support, Use Siri to find information and get things done on Mac
+Make the lights blue in the bedroom.	none	Apple support, Use Siri to find information and get things done on Mac
+Play this podcast in the bedroom.	none	Apple support, Use Siri to find information and get things done on Mac
+Move this music to the bedroom.	none	Apple support, Use Siri to find information and get things done on Mac
+Open Mail	open-app	Apple support, Use Voice Control commands to interact with your Mac
+Scroll Down	none	Apple support, Use Voice Control commands to interact with your Mac
+Click Done	none	Apple support, Use Voice Control commands to interact with your Mac
+Scroll up	none	Apple support, Use Voice Control commands to interact with your Mac
+Move cursor right 5 pixels	none	Apple support, Use Voice Control commands to interact with your Mac
+Press OK	none	Apple support, Use Voice Control commands to interact with your Mac
+Stop listening	stop-listening	Apple support, Use Voice Control commands to interact with your Mac
+Start listening	start-listening	Apple support, Use Voice Control commands to interact with your Mac
+Show commands.	help	Apple support, Use Voice Control commands to interact with your Mac
+Show names	none	Apple support, Use Voice Control commands to interact with your Mac
+Show numbers	none	Apple support, Use Voice Control commands to interact with your Mac
+Show text numbers	none	Apple support, Use Voice Control commands to interact with your Mac
+Hide text numbers	none	Apple support, Use Voice Control commands to interact with your Mac
+Show grid.	none	Apple support, Use Voice Control commands to interact with your Mac
+Show window grid.	none	Apple support, Use Voice Control commands to interact with your Mac
+Hide grid	none	Apple support, Use Voice Control commands to interact with your Mac
+Click	none	Apple support, Use Voice Control commands to interact with your Mac
+Dictation mode.	dictation|none	Apple support, Use Voice Control commands to interact with your Mac
+Spelling mode.	none	Apple support, Use Voice Control commands to interact with your Mac
+Command mode.	none	Apple support, Use Voice Control commands to interact with your Mac
+Replace cat with dog	none	Apple support, Use Voice Control commands to interact with your Mac
+Replace Charlie Alfa Tango with Delta Oscar Golf.	none	Apple support, Use Voice Control commands to interact with your Mac
+Alfa Bravo Charlie	none	Apple support, Use Voice Control commands to interact with your Mac
+Delete	none	Apple support, Use Voice Control commands to interact with your Mac
+Uppercase	none	Apple support, Use Voice Control commands to interact with your Mac
+VoiceOver rotor	none	Apple support, Use Voice Control commands to interact with your Mac
+VoiceOver read all	none	Apple support, Use Voice Control commands to interact with your Mac
+VoiceOver select first item.	none	Apple support, Use Voice Control commands to interact with your Mac
+Explain this from my class notes	none	Apple support, Siri AI: Learn about what's on your Mac screen
+Which quarterly report grew faster?	none	Apple support, Siri AI: Learn about what's on your Mac screen
+What place is this and how do I get there?	none	Apple support, Siri AI: Learn about what's on your Mac screen
+Look up nutrition	none	Apple support, Siri AI: Learn about what's on your Mac screen
+Show me photos from the last time I went to Spain.	none	Apple, Apple Intelligence and Siri product page
+Siri, why do stars twinkle in the sky?	web-search|search-site|none	Apple, Apple Intelligence and Siri product page
+When I'm leaving work message Pedro I'm on my way with my ETA.	none	Apple, Apple Intelligence and Siri product page
+Create a reminder	none	Apple, Apple Intelligence and Siri product page
+Call Vicki	none	Apple, Apple Intelligence and Siri product page
+Take a selfie	none	Apple, Apple Intelligence and Siri product page
+Auto enhance photo	none	Apple, Apple Intelligence and Siri product page
+Create a new event	none	Apple, Apple Intelligence and Siri product page
+Send an email	none	Apple, Apple Intelligence and Siri product page
+Resume my podcast	play-pause|none	Apple, Apple Intelligence and Siri product page
+Create a note	none	Apple, Apple Intelligence and Siri product page
+Add photo to album	none	Apple, Apple Intelligence and Siri product page
+Open MacRumors.com	open-site	MacRumors, Most Useful Siri Commands on macOS
+Open Google.com	open-site	MacRumors, Most Useful Siri Commands on macOS
+Open the Applications Folder	open-applications	MacRumors, Most Useful Siri Commands on macOS
+Open the iCloud Drive folder	open-icloud-drive	MacRumors, Most Useful Siri Commands on macOS
+open the Calendar app	open-app	MacRumors, Most Useful Siri Commands on macOS
+open Evernote.	open-app|none	MacRumors, Most Useful Siri Commands on macOS
+Show me my most recent files	none	MacRumors, Most Useful Siri Commands on macOS
+Show me files from June 2017	none	MacRumors, Most Useful Siri Commands on macOS
+Show me photos from April 2017	none	MacRumors, Most Useful Siri Commands on macOS
+Show me photos from last week	none	MacRumors, Most Useful Siri Commands on macOS
+Show me files from today	none	MacRumors, Most Useful Siri Commands on macOS
+Show me privacy settings	open-settings-pane	MacRumors, Most Useful Siri Commands on macOS
+Show me network settings	open-settings-pane	MacRumors, Most Useful Siri Commands on macOS
+Turn off Wi-Fi	wifi-off	MacRumors, Most Useful Siri Commands on macOS
+Turn on Bluetooth	bluetooth-on	MacRumors, Most Useful Siri Commands on macOS
+Activate the screensaver	screen-saver	MacRumors, Most Useful Siri Commands on macOS
+Turn up the volume	volume-up	MacRumors, Most Useful Siri Commands on macOS
+Turn down the brightness	brightness-down	MacRumors, Most Useful Siri Commands on macOS
+Go to sleep	sleep	MacRumors, Most Useful Siri Commands on macOS
+Change my wallpaper	open-settings-pane|none	MacRumors, Most Useful Siri Commands on macOS
+How fast is my Mac?	none	MacRumors, Most Useful Siri Commands on macOS
+What processor does my Mac have?	none	MacRumors, Most Useful Siri Commands on macOS
+Tell me about my Mac	none	MacRumors, Most Useful Siri Commands on macOS
+What is my Mac's serial number?	none	MacRumors, Most Useful Siri Commands on macOS
+How much RAM does my Mac have?	none	MacRumors, Most Useful Siri Commands on macOS
+How much storage do I have?	open-settings-pane|none	MacRumors, Most Useful Siri Commands on macOS
+What's the weather?	web-search|search-site|none	MacRumors, Most Useful Siri Commands on macOS
+Find me a good restaurant nearby	web-search|search-site|none	MacRumors, Most Useful Siri Commands on macOS
+Get me directions to the mall.	web-search|search-site|none	MacRumors, Most Useful Siri Commands on macOS
+Put my computer to sleep	sleep	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Activate the screen saver	screen-saver	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Make the screen brighter	brightness-up	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Make the screen dimmer	brightness-down	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Is Bluetooth on?	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Turn Bluetooth off	bluetooth-off	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Turn Bluetooth on	bluetooth-on	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Lower the volume	volume-down	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Increase the volume	volume-up	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Show me location settings	open-settings-pane|none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+What is my desktop wallpaper	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+I forgot my iTunes Password	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+How much memory does my Mac have?	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+How much free disk storage is available?	open-settings-pane|none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+What is my Mac serial number?	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+What OS version is this?	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+How much iCloud storage do I have?	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Open Mail application	open-app	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Open Safari	open-app	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Open Messages	open-app	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Open the website for OSXDaily.com	open-site	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Open the Documents folder	open-documents	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Open the Pictures folder	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Show me files named “screen shot”	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Show me files from yesterday	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Show me image files from last week	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Show me documents from two days ago	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Show me what I was working on yesterday	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Show me my music	open-app|none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+What song is playing?	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Skip this song	next-track	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Show me pictures from last October	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+Show me my photos from Hawaii	none	OS X Daily, Use Siri on the Mac! A List of Mac Siri Commands
+How many free gigabytes of memory do I have?	none	Fortune / VentureBeat, Siri functions on Mac
+Show me spreadsheets I was working on last week	none	Fortune / VentureBeat, Siri functions on Mac
+Show me TextEdit files I was working on last week	none	Fortune / VentureBeat, Siri functions on Mac
+Show me the PDF I worked on with Jordan last week.	none	Fortune / VentureBeat, Siri functions on Mac
+What can you do?	help	Fortune / VentureBeat, Siri functions on Mac
+I need time to concentrate. Please help me configure my computer to block all distractions.	dnd-on	macOSWorld benchmark, task.en fields
+In notification settings, set "show previews" to never.	open-settings-pane|none	macOSWorld benchmark, task.en fields
+Help me navigate to the "System Report" page.	open-app|none	macOSWorld benchmark, task.en fields
+I don't want web browsers to appear among the apps. Help me remove them.	none	macOSWorld benchmark, task.en fields
+I want to know the version of the app Voice Memos installed on my mac. Help me navigate to the page that shows this.	none	macOSWorld benchmark, task.en fields
+Get me to the Diffusers github page. Use private browsing.	search-site|none	macOSWorld benchmark, task.en fields
+Launch Dictionary, and open the window (usually the about window) that shows its version.	open-app|none	macOSWorld benchmark, task.en fields
