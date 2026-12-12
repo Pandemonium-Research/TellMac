@@ -128,3 +128,18 @@ Code: View > Editor Layout > Flip Layout    ⌥⌘0
   - recent files and folders.
 
   Raw lists are kept out of the repo. Any later step that sends the catalog to an online LLM must remove these or ask first.
+
+## F-007 · What the menu catalog doesn't reach: system control (12 Dec 2026)
+The user asked whether TellMac could handle "open Mission Control", "open Settings", "move left/right" (between desktops), "go to Desktop 2" and "move this window to Desktop 2". Menus cover only "open Settings" (Apple > System Settings…, present in every app). The rest are system actions with no menu item. The settings below were read from this Mac without changing anything (`defaults export com.apple.symbolichotkeys`, `com.apple.spaces`).
+
+| Command | In menus? | How TellMac could do it | On this Mac |
+|---|---|---|---|
+| Open Mission Control | No | `open -a "Mission Control"`, or send its shortcut | `/System/Applications/Mission Control.app` exists |
+| Open Settings, or one pane of it | Yes (Apple menu) | also `open -b com.apple.systempreferences`; `x-apple.systempreferences:` URLs for single panes | Pane URLs change between macOS versions (not checked) |
+| Move left / right a desktop | No | send the "Move left/right a space" shortcut (default ⌃← / ⌃→) as a synthetic key press. There is no public API to switch desktops directly | Both shortcuts are switched on (hotkey IDs 79, 81) |
+| Go to Desktop 2 | No | send "Switch to Desktop 2" (default ⌃2) | IDs 118–133 aren't in the prefs, so the system default applies; they may need switching on in Keyboard Shortcuts › Mission Control (not checked) |
+| Move this window to Desktop 2 | No | no public API. Options: (a) hold the window's title bar with a synthetic mouse press and send ⌃2; (b) drag it in Mission Control; (c) private APIs, which yabai uses only with System Integrity Protection partly off | Hardest and most fragile |
+
+- This Mac's main display has 5 spaces, of types 4, 4, 0, 4, 4 in order. Type 0 is a normal desktop; type 4 is believed to be a full-screen app. So there may be no "Desktop 2" right now.
+- Synthetic key and mouse presses are believed to need the same Accessibility permission (not verified).
+- **Conclusion:** menus give each app's own commands. Control of the system needs a separate, hand-made set of system actions run through shell commands, URLs, key presses and AppleScript. "Complete control" also needs a fallback that works the on-screen interface. There is no such list in the repo yet (BACKLOG: starter command list).

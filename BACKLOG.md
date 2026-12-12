@@ -9,6 +9,13 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Part 2: speech to text** (D-005). Scope and done-check still to be agreed; see the speech comparison below.
 
 ## Candidates
+- **Starter command list.** Requested by the user on 12 Dec 2026: TellMac should be useful straight away. A hand-made list of system commands that menus don't cover (F-007):
+  - Mission Control, moving between desktops, going to Desktop N;
+  - Settings panes;
+  - apps and windows, volume, brightness, Wi-Fi, Bluetooth, Focus;
+  - screenshots, lock and sleep.
+
+  Each command records how it runs (shell, URL, key press, AppleScript), the permission it needs, and whether to confirm first. Scope, sources and order relative to Part 2 are not decided.
 - **Speech-to-text comparison on our own commands.** Record 50–100 spoken commands, including menu-item and app names.
   - **Engines:**
     - Apple `SpeechTranscriber`;
