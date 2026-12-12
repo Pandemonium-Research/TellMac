@@ -80,8 +80,8 @@ public final class CommandModel: @unchecked Sendable {
 
     public static func load(catalog: Catalog, values: SlotValues, from folder: URL = defaultFolder) async throws -> CommandModel {
         let container = try await LLMModelFactory.shared.loadContainer(from: folder, using: LocalTokenizerLoader())
-        let stops: Set<Int> = await container.perform { _, tokenizer in
-            Set(["<end_of_turn>", "<start_function_response>", "<eos>"].compactMap { tokenizer.convertTokenToId($0) })
+        let stops: Set<Int> = await container.perform { (context: ModelContext) in
+            Set(["<end_of_turn>", "<start_function_response>", "<eos>"].compactMap { context.tokenizer.convertTokenToId($0) })
         }
         return CommandModel(container: container, catalog: catalog, values: values, stopIDs: stops)
     }
@@ -97,7 +97,8 @@ public final class CommandModel: @unchecked Sendable {
         let start = Date()
         let box = LowestProbability()
         let stops = stopIDs
-        let raw: String = try await container.perform { model, tokenizer in
+        let raw: String = try await container.perform { (context: ModelContext) in
+            let model = context.model, tokenizer = context.tokenizer
             let messages: [[String: any Sendable]] = [["role": "developer", "content": CommandModel.system],
                                                       ["role": "user", "content": sentence]]
             let prompt = try tokenizer.applyChatTemplate(messages: messages, tools: nil, additionalContext: nil)

@@ -320,7 +320,19 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - **Dry-run learning:** the first run learned 2 sentences during the dry run. That was a bug; it's fixed, and the 2 entries were removed. After the fix, 0 were learned.
   - **First-sentence delay:** 6.1 s in the first run (room-level bug, F-018); 0.70 s after the fix.
   - **Also after the change:** 44 unit tests pass (`tests/run-unit-tests.sh` now uses Xcode's tools); `tellmac check` is clean; 160 of 160 dry runs pass.
-- **Still to run:** the user's own voice with the model; a confirm-level command proposed by the model.
+- **The user's own voice, 12 Dec 2026** (`tellmac listen --wake`, release build, 26 sentences):
+  - **22 did something; nothing wrong ran.**
+    - The model handled phrasings the fast matcher doesn't know at 95–99% confidence, in 80–200 ms: "what's the battery percentage", "can you go to the downloads folder", "turn up / turn down the volume", "open a new tab in Safari", "God, mission control" (misheard).
+    - The fast matcher handled close Safari, move left/right, Mission Control, open and close Activity Monitor, and searches.
+    - The user confirmed two unsure plans ("open Safari again", 94%; "please open Safari and then YouTube", 53%, which did only the first step).
+  - **The 95% rule stopped three wrong guesses on misheard speech**, and the user cancelled each: "Mo left" → left half (51%), "Moo, right?" → volume up (21%), "open my VS code session" → open a file (13%).
+  - **Nothing was done for 4:** "what's the weather" (correct), "open Microme" (misheard), "switch to energy and activity monitor" (unclear), "go to Chrome window" (should have switched to Chrome).
+  - **Time:** after the user stopped talking, TellMac waits 0.75 s for a pause, then the command started 0.1–0.3 s later, up to about 1.4 s when the model had more to do.
+  - **Found:**
+    - app nicknames aren't known ("VS Code", "Chrome window");
+    - a one-word second step ("…and then YouTube") is dropped;
+    - saying "Hey Mac" every time is tiring. The user asked for a mode that listens to everything until turned off by voice or click.
+- **Still to run:** a confirm-level command proposed by the model.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.
