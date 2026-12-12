@@ -201,7 +201,7 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - Holding ⌥Space keeps working without a wake word.
   - **Done-check to include:** false triggers from background speech, and CPU and battery use.
 - **Later, user's idea:** a real TellMac.app (menu bar, its own permissions), packaged as a .dmg once things work.
-- **Result:** the panel is built and tested (T-011, F-016). Always-on listening is next.
+- **Result:** the panel is built and tested (T-011, F-016). Always-on is built and tested with macOS's voices (T-012, F-017): 12 of 12 wake words heard, 0 false triggers in 144 s. The first version failed (fragmented results) and was redesigned.
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.

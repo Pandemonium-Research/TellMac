@@ -49,6 +49,15 @@ public final class Listener: @unchecked Sendable {
     var preroll: [AVAudioPCMBuffer] = []
     var prerollFrames = 0
     var utterance: Utterance?
+    /// Always-on listening (D-014): a recognizer fed all the time, except while a command is being recorded.
+    var continuous: Utterance?
+    var continuousTasks: [Task<Void, Never>] = []
+    /// Seconds of audio kept before a recording starts: 0.5 for the talk key, more while always-on, so a
+    /// command spoken straight after the wake word isn't cut off.
+    var keepSeconds: Double = 0.5
+    /// Speech level tracking, for noticing when someone stops talking.
+    var noiseFloor: Float = 0.003
+    var lastLoudAt: Double = 0
 
     /// One press of the talk key: a recognizer fed while the key is held.
     final class Utterance: @unchecked Sendable {
@@ -128,14 +137,20 @@ public final class Listener: @unchecked Sendable {
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0 else { throw ListenerError.noMicrophone }
-        let keep = Int(format.sampleRate / 2)
+        let rate = format.sampleRate
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
             guard let self, let copy = Listener.copy(buffer) else { return }
+            let level = Listener.rms(copy)
             self.lock.lock()
             defer { self.lock.unlock() }
+            // Loud means clearly above the room's background (adapts slowly to steady noise).
+            if level < self.noiseFloor * 2 { self.noiseFloor = 0.995 * self.noiseFloor + 0.005 * max(level, 0.0005) }
+            if level > max(self.noiseFloor * 3.2, 0.004) { self.lastLoudAt = ProcessInfo.processInfo.systemUptime }
+            let keep = Int(rate * self.keepSeconds)
             if let u = self.utterance {
                 u.feed(copy)
             } else {
+                self.continuous?.feed(copy)
                 self.preroll.append(copy)
                 self.prerollFrames += Int(copy.frameLength)
                 while self.prerollFrames - Int(self.preroll[0].frameLength) >= keep {
@@ -148,7 +163,7 @@ public final class Listener: @unchecked Sendable {
     }
 
     /// Key down: start a recognizer and feed it the half-second before the press, then live audio.
-    public func begin() throws {
+    public func begin(prerollSeconds: Double = 0.5) throws {
         guard let target else { throw ListenerError.modelUnavailable("not prepared") }
         let micFormat = engine.inputNode.outputFormat(forBus: 0)
         guard let converter = AVAudioConverter(from: micFormat, to: target) else { throw ListenerError.noMicrophone }
@@ -159,7 +174,11 @@ public final class Listener: @unchecked Sendable {
         let collector = Task { try await Listener.collect(transcriber) }
         let u = Utterance(analyzer: analyzer, input: input, converter: converter, target: target, started: started, collector: collector)
         lock.lock()
-        for b in preroll { u.feed(b) }
+        // Only the last `prerollSeconds` of what was kept.
+        var frames = 0, first = preroll.count
+        let want = Int(micFormat.sampleRate * prerollSeconds)
+        while first > 0, frames < want { first -= 1; frames += Int(preroll[first].frameLength) }
+        for b in preroll[first...] { u.feed(b) }
         preroll = []
         prerollFrames = 0
         utterance = u
@@ -185,6 +204,77 @@ public final class Listener: @unchecked Sendable {
         utterance = nil
         if let u, let empty = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 1) { u.feed(empty, last: true) }
         return u
+    }
+
+    // MARK: Always-on (D-014)
+
+    /// Starts recognizing everything the microphone hears, passing the recognizer's running text (its
+    /// best guess so far, updated as speech comes in) to `onText`, to spot a wake word quickly. Nothing
+    /// is kept or written anywhere.
+    public func startContinuous(onText: @escaping @Sendable (String) -> Void) throws {
+        guard let target else { throw ListenerError.modelUnavailable("not prepared") }
+        let micFormat = engine.inputNode.outputFormat(forBus: 0)
+        guard let converter = AVAudioConverter(from: micFormat, to: target) else { throw ListenerError.noMicrophone }
+        let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [],
+                                            reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
+        let analyzer = SpeechAnalyzer(modules: [transcriber])
+        let (stream, input) = AsyncStream<AnalyzerInput>.makeStream()
+        let started = Task { try await analyzer.start(inputSequence: stream) }
+        let results = Task {
+            do {
+                for try await result in transcriber.results {
+                    let text = String(result.text.characters).trimmingCharacters(in: .whitespaces)
+                    if !text.isEmpty { onText(text) }
+                }
+            } catch {}
+        }
+        let u = Utterance(analyzer: analyzer, input: input, converter: converter, target: target, started: started,
+                          collector: Task { Heard(candidates: []) })
+        setContinuous(u, tasks: [results, Task { _ = try? await started.value }])
+    }
+
+    public func stopContinuous() {
+        guard let (u, tasks) = takeContinuous() else { return }
+        u.input.finish()
+        Task {
+            await u.analyzer.cancelAndFinishNow()
+            for t in tasks { t.cancel() }
+        }
+    }
+
+    public var isContinuous: Bool { lock.lock(); defer { lock.unlock() }; return continuous != nil }
+
+    /// Seconds since the microphone last heard speech-level sound.
+    public var secondsSinceSpeech: Double {
+        lock.lock(); defer { lock.unlock() }
+        return ProcessInfo.processInfo.systemUptime - lastLoudAt
+    }
+
+    /// How much audio to keep before a recording starts (see `keepSeconds`).
+    public func setKeepSeconds(_ seconds: Double) { lock.lock(); keepSeconds = seconds; lock.unlock() }
+
+    static func rms(_ buffer: AVAudioPCMBuffer) -> Float {
+        let n = Int(buffer.frameLength)
+        guard n > 0 else { return 0 }
+        var sum: Float = 0
+        if let d = buffer.floatChannelData?[0] { for i in 0..<n { sum += d[i] * d[i] } }
+        else if let d = buffer.int16ChannelData?[0] { for i in 0..<n { let v = Float(d[i]) / 32768; sum += v * v } }
+        return (sum / Float(n)).squareRoot()
+    }
+
+    func setContinuous(_ u: Utterance, tasks: [Task<Void, Never>]) {
+        lock.lock(); defer { lock.unlock() }
+        continuous = u
+        continuousTasks = tasks
+    }
+
+    func takeContinuous() -> (Utterance, [Task<Void, Never>])? {
+        lock.lock(); defer { lock.unlock() }
+        guard let u = continuous else { return nil }
+        let tasks = continuousTasks
+        continuous = nil
+        continuousTasks = []
+        return (u, tasks)
     }
 
     /// Recognizes a whole clip at once (files, tests).

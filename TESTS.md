@@ -17,6 +17,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-009 | Live listening (`tellmac listen`, D-009, D-010) | Scripted + manual | 12 Dec 2026 | ⚠️ Spoken tries: 3 of 6, then 10 of 16. Fixed (D-010); the 6 misses now match in tests; retest pending |
 | T-010 | Free-form sentences → commands (D-011, D-012) | Scripted | 12 Dec 2026 | ⚠️ Held-out 32: Apple 22, FunctionGemma 25. Public 182: Apple 134 (46 wrong actions), FunctionGemma 137 (43 wrong, 4 past the 95% rule) |
 | T-011 | Notch panel: states, confirming by click and ⌥Return / ⌥Esc, focus (D-014) | Scripted + screenshots | 12 Dec 2026 | ✅ All states shown; 6 of 6 confirm paths right; focus never taken |
+| T-012 | Always-on listening with wake words (D-014) | Scripted (speech through the speakers) | 12 Dec 2026 | ✅ Wake word 12 of 12; 0 false triggers in 144 s; command matched 8 of 12 (the other 4 are matcher phrasings) |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -272,6 +273,22 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - Finder stayed in front through every question and click. Over full-screen VS Code the panel showed and VS Code kept focus.
   - Spoken commands in `tellmac listen --dry-run` (speech played through the speakers): "Listening…" with a pulsing orange dot, then "Take a screenshot." in the done state, and "What is the weather in London?" in the no-match state. Front app and desktop were unchanged.
   - Accessibility could not read the panel until the process finished starting up as an app (`finishLaunching`). Fixed in `try-confirm`; `tellmac listen` already starts up fully.
+
+## T-012 · Always-on listening with wake words (D-014)
+- **Checks:**
+  - "Hey Mac, …" and "TellMac, …" run the command; the wake word alone followed by the command works;
+  - everyday speech without a wake word triggers nothing;
+  - CPU use.
+- **Setup:** `tellmac listen --wake --dry-run`, with Finder in front and macOS's voices (Samantha, US; Daniel, UK) played through the speakers. The test script lives in the scratchpad; the sentences are listed below.
+- **First version:** ❌. It acted on the recognizer's final results while listening continuously, and those arrive in fragments ("Hey Mac" | "open" | "downloads"), about 2.5–3 s late. The user saw it fail. Redesigned (F-017).
+- **Result after the redesign, 12 Dec 2026:**
+  - **Wake word heard:** 12 of 12 ("Hey Mac, open downloads / take a screenshot / turn up the volume"; "TellMac, open Safari / show the desktop / what's the battery level?", in both voices). The whole sentence was recognized each time.
+  - **Command matched:** 8 of 12. "Turn up the volume" and "what's the battery level" aren't phrasings the fast matcher knows; that's the matcher, not the wake word. The trained model is meant for these.
+  - **The command started** about 0.6 s after the speech ended, about 1.3–1.6 s after the wake word.
+  - **Wake word alone ("Hey Mac." … "Open downloads."):** 2 of 2.
+  - **False triggers:** 0 in 144 s of everyday speech, read in both voices. It included "Hey Max", "I told Mac, my cousin", "Tell Michael", "Mac and cheese", "My Mac keeps asking me to update" and command-like sentences ("Open the window a little", "turn the music down").
+  - **CPU:** TellMac's process used 1.5–2.5% with always-on and 1.9% without it; memory 21 MB against 15 MB. Apple's `mediaanalysisd` service read 85% and 86% with always-on, 72% and 99% without it, and 84% with TellMac not running at all, so its load is mostly its own background work (Photos analysis). Always-on's extra cost is smaller than that variation. A battery figure needs a longer test on battery power.
+- **Still to run:** the user's own voice, in a normal room; a longer false-trigger test (a podcast or video playing); battery drain over an hour.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

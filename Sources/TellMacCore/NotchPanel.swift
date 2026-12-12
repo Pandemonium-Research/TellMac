@@ -9,6 +9,8 @@ import Carbon.HIToolbox
 
 public enum PanelState: Sendable {
     case listening
+    /// Listening with your own words, e.g. after a wake word.
+    case prompt(title: String, detail: String)
     case working(String)
     case done(heard: String, did: String)
     case nothing(heard: String, why: String)
@@ -137,6 +139,10 @@ public final class NotchPanel: NSObject {
         case .listening:
             set(dot: .systemOrange, title: "Listening…", detail: "Let go of ⌥Space when you're done")
             pulse()
+        case .prompt(let t, let d):
+            set(dot: .systemOrange, title: t, detail: d)
+            pulse()
+            autoHide = 7
         case .working(let text):
             set(dot: .systemBlue, title: text.isEmpty ? "…" : "“\(text)”", detail: "Working it out…")
         case .done(let heard, let did):

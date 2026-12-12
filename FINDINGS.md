@@ -428,3 +428,26 @@ From T-011.
 - **Notch size:** the notch height is `NSScreen.safeAreaInsets.top`. Its width is the screen width minus `auxiliaryTopLeftArea` and `auxiliaryTopRightArea`.
 - **Activating an app with no window** (Finder here) makes it the active app without switching desktops.
 
+## F-017 · Always-on listening: what works (measured, 12 Dec 2026)
+From T-012.
+- **How Apple's recognizer writes the wake words** (macOS voices, en_IN model):
+
+  | Said | Written as |
+  |---|---|
+  | Hey Mac | "Hey Mac", "Hey, Mac", "K Mac" |
+  | TellMac | "Tell Mac", "Hotel Mac" |
+  | Hey TellMac | "Hey, tell Mac", "They tell Mac" |
+
+  Said on its own by the Indian-English voice, "Hey Mac" once came out as "The 2nd Ducky Mac".
+  - TellMac accepts these forms only at the start of speech or after a pause (punctuation). "Tell me" is never accepted.
+- **When recognizing continuously, final results come in fragments,** not sentences: "Hey Mac," then "open", then "downloads". Acting on them failed.
+- **What works instead:**
+  1. Spot the wake word in the recognizer's running "volatile" text (`reportingOptions: [.volatileResults, .fastResults]`).
+  2. At the wake word, start a recording the same way a ⌥Space press does, beginning with the last 3 s of audio kept in memory, so the command isn't cut off.
+  3. End the recording when the speech level stays below the room's level for 0.75 s (or after 9 s).
+  4. Recognize the recording in one go, and keep the words after the last wake word.
+
+  The continuous recognizer is stopped while recording and started fresh afterwards, so the same wake word can't trigger twice.
+- **The speech level:** loud means more than 3.2 times the room's slowly-tracked background level, and at least 0.004 (about −48 dBFS).
+- **Privacy:** speech without a wake word is never printed, logged or stored. Only the last 3 s of audio stay in memory, overwritten continuously.
+

@@ -31,8 +31,8 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
       - use the chosen model inside `tellmac listen`;
       - the user's live test.
   - Done (D-014): the notch panel in `tellmac listen` (T-011).
-  - Next (D-014): always-on listening with the wake words "TellMac" and "Hey Mac".
-  - Waiting on the Xcode 27.2 update (the user is installing it): its Metal compiler, then mlx-swift and the trained model inside TellMac (D-013).
+  - Done (D-014): always-on listening with "Hey Mac" / "TellMac" (T-012). Still to check: the user's own voice, a longer false-trigger test with a podcast playing, and battery drain over an hour.
+  - In progress: the trained model inside TellMac (D-013). Xcode 27.2 is updated and its licence and first-launch components are installed; its Metal compiler is downloading. Then mlx-swift.
   - Open questions from the comparison:
     - whether a long-lived Apple analyzer makes the custom vocabulary fast;
     - a more forgiving matcher ("Wi-Fi of" → "wi-fi off");

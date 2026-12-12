@@ -52,6 +52,153 @@ final class ListenSession {
         if usePanel { NotchPanel.shared.show(state) }
     }
 
+    // MARK: Always-on with wake words (D-014)
+
+    /// How the recognizer writes the wake words "TellMac" and "Hey Mac" (measured with three voices,
+    /// F-017), longest first. Only at the start of a stretch of speech; "tell me" is not one of them.
+    static let wakeForms: [[String]] = [
+        ["hey", "tell", "mac"], ["they", "tell", "mac"], ["ok", "tell", "mac"], ["okay", "tell", "mac"],
+        ["hey", "tellmac"], ["ok", "tellmac"], ["okay", "tellmac"],
+        ["hey", "mac"], ["k", "mac"], ["tell", "mac"], ["hotel", "mac"], ["tellmac"], ["telmac"],
+    ]
+    var wakeOn = false
+    var wakeCount = 0
+    /// Recording a command after a wake word: when it started, and whether we're still waiting for speech
+    /// (after a wake word said on its own).
+    var capturing: (start: Double, waitingForSpeech: Bool)?
+    var captureTimer: Timer?
+    var wakeHeardAt = 0.0
+
+    /// Where a wake word starts in a stretch of text: at the start, or right after a pause
+    /// (punctuation). Returns the index of the word after it, or nil.
+    static func wakeWord(in text: String, anywhere: Bool = false) -> Int? {
+        let raw = text.split(separator: " ").map(String.init)
+        var words: [String] = [], boundary: [Bool] = []
+        var afterPunctuation = true
+        for token in raw {
+            let parts = Matcher.normalize(token)
+            for (k, w) in parts.enumerated() { words.append(w); boundary.append(k == 0 && afterPunctuation) }
+            afterPunctuation = token.last.map { ".,?!;:".contains($0) } ?? false
+        }
+        var found: Int?
+        for i in words.indices where anywhere || boundary[i] {
+            for form in wakeForms where i + form.count <= words.count && Array(words[i..<(i + form.count)]) == form {
+                found = i + form.count  // the last one wins
+                break
+            }
+        }
+        return found
+    }
+
+    /// The words after the last wake word, or nil when there is none.
+    static func afterWakeWord(_ text: String) -> [String]? {
+        guard let end = wakeWord(in: text, anywhere: true) else { return nil }
+        let words = text.split(separator: " ").flatMap { Matcher.normalize(String($0)) }
+        return Array(words[min(end, words.count)...])
+    }
+
+    func startWake() throws {
+        listener.setKeepSeconds(3)
+        try listener.startContinuous { text in
+            DispatchQueue.main.async { MainActor.assumeIsolated { ListenSession.current?.heardInBackground(text) } }
+        }
+        wakeOn = true
+        print("Always-on: listening for \"TellMac, …\" and \"Hey Mac, …\". Other speech is ignored and not kept.")
+    }
+
+    func stopWake() {
+        listener.stopContinuous()
+        listener.setKeepSeconds(0.5)
+        wakeOn = false
+    }
+
+    /// The recognizer's running text while always-on. Starts recording a command at a wake word.
+    func heardInBackground(_ text: String) {
+        guard wakeOn, !busy, !held, capturing == nil, listener.isContinuous else { return }
+        guard Self.wakeWord(in: text) != nil else { return }
+        wakeCount += 1
+        wakeHeardAt = Self.now()
+        listener.stopContinuous()
+        do {
+            // The command may already be under way: start from 3 s back; the wake word is removed later.
+            try listener.begin(prerollSeconds: 3)
+        } catch {
+            print("  Couldn't start recording: \(error)")
+            restartWake()
+            return
+        }
+        print("● Heard a wake word; listening for the command…")
+        panel(.prompt(title: "Listening…", detail: "Say the command"))
+        startCapture(waitingForSpeech: false)
+    }
+
+    func startCapture(waitingForSpeech: Bool) {
+        capturing = (Self.now(), waitingForSpeech)
+        captureTimer?.invalidate()
+        captureTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { _ in
+            MainActor.assumeIsolated { ListenSession.current?.captureTick() }
+        }
+    }
+
+    /// Ends the recording when the speaker pauses for 0.75 s (or after 9 s); gives up after 5 s of nothing.
+    func captureTick() {
+        guard let c = capturing else { return }
+        let elapsed = (Self.now() - c.start) / 1000
+        let quiet = listener.secondsSinceSpeech
+        if c.waitingForSpeech {
+            if quiet < 0.2 { capturing = (c.start, false); return }
+            if elapsed > 5 { endCapture(discard: true) }
+            return
+        }
+        if (quiet >= 0.75 && elapsed >= 0.8) || elapsed >= 9 { endCapture(discard: false) }
+    }
+
+    func endCapture(discard: Bool) {
+        captureTimer?.invalidate()
+        captureTimer = nil
+        capturing = nil
+        busy = true
+        let endedAt = Self.now()
+        Task { @MainActor in
+            let heard = (try? await self.listener.end())?.0 ?? Heard(candidates: [])
+            if discard {
+                print("  No command followed the wake word.")
+                self.panel(.nothing(heard: "", why: "No command followed the wake word"))
+                self.busy = false
+                self.restartWake()
+                return
+            }
+            let rests = heard.candidates.compactMap { Self.afterWakeWord($0) }
+            if let rest = rests.first, rest.isEmpty || heard.best.isEmpty {
+                // Only the wake word: wait for the command.
+                print("  Heard \"\(heard.best)\"; say the command.")
+                self.busy = false
+                do { try self.listener.begin(prerollSeconds: 0.3) } catch { self.restartWake(); return }
+                self.panel(.prompt(title: "Listening…", detail: "Say the command"))
+                self.startCapture(waitingForSpeech: true)
+                return
+            }
+            // The words after the wake word; if the second listen wrote the wake word differently, all of it.
+            let commands = rests.filter { !$0.isEmpty }.map { $0.joined(separator: " ") }
+            print("● Heard \"\(heard.best)\"")
+            self.handle(Heard(candidates: commands.isEmpty ? heard.candidates : commands), releasedAt: endedAt)
+            print(String(format: "  (%.0f ms from the wake word to the command starting)", Self.now() - self.wakeHeardAt))
+            self.restartWake()
+        }
+    }
+
+    func restartWake() {
+        guard wakeOn else { return }
+        do {
+            try listener.startContinuous { text in
+                DispatchQueue.main.async { MainActor.assumeIsolated { ListenSession.current?.heardInBackground(text) } }
+            }
+        } catch {
+            print("  Always-on stopped: \(error)")
+            wakeOn = false
+        }
+    }
+
     static func now() -> Double { Double(DispatchTime.now().uptimeNanoseconds) / 1e6 }
 
     // MARK: Hotkey
@@ -83,7 +230,7 @@ final class ListenSession {
     var pressedAt = 0.0
 
     func pressed() {
-        guard !busy, !held else { return }
+        guard !busy, !held, capturing == nil else { return }  // not while a wake-word command is being recorded
         do {
             try listener.begin()
             held = true
@@ -148,13 +295,29 @@ final class ListenSession {
         print("  Heard \"\(heardText)\" → \(match.command.id)\(slots.isEmpty ? "" : " (\(slots))")")
         record(heardText, match.command.id, releasedAt, transcribed)
         switch match.command.id {
+        case "stop-listening" where wakeOn:
+            stopWake()
+            print("  Always-on is off; holding ⌥Space still works.")
+            panel(.done(heard: heardText, did: "Stopped listening for the wake words; ⌥Space still works"))
+            return true
         case "stop-listening":
             summary()
             panel(.done(heard: heardText, did: "Stopped listening"))
             RunLoop.current.run(until: Date().addingTimeInterval(1.2))
             exit(0)
         case "start-listening":
-            print("  Already listening: hold ⌥Space and speak.")
+            if wakeOn {
+                print("  Already listening for \"TellMac\" and \"Hey Mac\".")
+                panel(.done(heard: heardText, did: "Already listening for “TellMac” and “Hey Mac”"))
+            } else {
+                do {
+                    try startWake()
+                    panel(.done(heard: heardText, did: "Listening for “TellMac, …” and “Hey Mac, …”"))
+                } catch {
+                    print("  Couldn't start always-on: \(error)")
+                    panel(.error("Couldn't start always-on: \(error)"))
+                }
+            }
             return true
         case "cancel":
             print("  Nothing to cancel.")
@@ -197,6 +360,9 @@ final class ListenSession {
         let median = times.isEmpty ? 0 : times[times.count / 2]
         print(String(format: "\n%d heard, %d matched a command, %d didn't. Median from letting go to the command starting: %.0f ms.",
                      entries.count, matched.count, entries.count - matched.count, median))
+        if wakeCount > 0 {
+            print("Always-on: \(wakeCount) wake word\(wakeCount == 1 ? "" : "s") heard. Other speech was ignored and not kept.")
+        }
     }
 }
 
@@ -207,12 +373,14 @@ enum Listen {
         setvbuf(stdout, nil, _IOLBF, 0)  // one line at a time, also when the output goes to a file
         var dryRun = false
         var usePanel = true
+        var wake = false
         var file: String?
         var i = 0
         while i < args.count {
             switch args[i] {
             case "--dry-run": dryRun = true
             case "--no-panel": usePanel = false
+            case "--wake": wake = true
             case "--file" where i + 1 < args.count: file = args[i + 1]; i += 1
             default: TellMac.fail("Unknown option for listen: \(args[i])")
             }
@@ -250,9 +418,10 @@ enum Listen {
                 try await session.listener.prepare()
                 try session.listener.startMicrophone()
                 try session.registerHotKey()
+                if wake { try session.startWake() }
                 print("""
                     Ready\(dryRun ? " (dry run: commands are described, not run)" : ""). Hold ⌥Space, say a command, let go.
-                    Commands act on the app in front. Say "stop listening" or press Ctrl-C to quit.
+                    Commands act on the app in front. \(wake ? "Or say \"Hey Mac, …\" or \"TellMac, …\". \"Hey Mac, stop listening\" turns that off." : "Say \"start listening\" for always-on with \"Hey Mac\" / \"TellMac\".") Ctrl-C quits.
                     The microphone stays on while this runs; only the half-second before each press and the press itself are used.
                     """)
             } catch {
