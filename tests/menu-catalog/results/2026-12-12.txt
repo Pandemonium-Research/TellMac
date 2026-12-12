@@ -1,0 +1,93 @@
+Part 1 check (D-004): tellmac-menus on Safari, Finder, Notes and VS Code, 12 December 2026
+Machine: Mac15,3 (Apple M3, 8 GB), macOS 27.2.1. Run from VS Code's terminal (Accessibility allowed for VS Code).
+Safari and Notes were opened in the background (open -g -a) with no window in front, then quit afterwards.
+Only summaries are kept: the full item lists contain personal content.
+
+Run 0 (before the fix, Finder only, BEFORE the shortcut fix: no Globe/fn bit, no virtual-key fallback, no 🌐/🎤 glyphs)
+Summary for Finder
+  Menu items:               273  (211 in the app's menus, 62 in the Apple menu)
+  With a keyboard shortcut: 112
+  Disabled right now:       158
+  Duplicate paths:          6
+  Submenus:                 13  (0 empty when read; these may fill in only when opened)
+  Separators / untitled:    61
+  Deepest path:             3 levels
+  Accessibility calls:      380 in 363.8 ms (0.96 ms per call)
+  Failed reads:             0
+  (2 shortcuts printed as "glyph 0x95" / "glyph 0x96"; Window > Centre printed as ⌃C instead of 🌐⌃C;
+   Window > Move & Resize > Left/Right/Top/Bottom etc. printed with no shortcut)
+
+Run 1 (after the fix)
+Summary for Safari
+  Menu items:               468  (406 in the app's menus, 62 in the Apple menu)
+  With a keyboard shortcut: 116
+  Disabled right now:       217
+  Duplicate paths:          16
+  Submenus:                 35  (0 empty when read; these may fill in only when opened)
+  Separators / untitled:    127
+  Deepest path:             4 levels
+  Accessibility calls:      687 in 947.6 ms (1.38 ms per call)
+  Failed reads:             0
+
+Summary for Finder
+  Menu items:               273  (211 in the app's menus, 62 in the Apple menu)
+  With a keyboard shortcut: 124
+  Disabled right now:       158
+  Duplicate paths:          6
+  Submenus:                 13  (0 empty when read; these may fill in only when opened)
+  Separators / untitled:    61
+  Deepest path:             3 levels
+  Accessibility calls:      380 in 128.3 ms (0.34 ms per call)
+  Failed reads:             0
+
+Summary for Notes
+  Menu items:               267  (205 in the app's menus, 62 in the Apple menu)
+  With a keyboard shortcut: 99
+  Disabled right now:       179
+  Duplicate paths:          7
+  Submenus:                 26  (3 empty when read; these may fill in only when opened)
+  Separators / untitled:    64
+  Deepest path:             4 levels
+  Accessibility calls:      401 in 151.5 ms (0.38 ms per call)
+  Failed reads:             0
+  Empty submenus: File > Share; File > <<Import From Device - unlocalized>>; View > Recent Notes
+
+Summary for Code
+  Menu items:               362  (300 in the app's menus, 62 in the Apple menu)
+  With a keyboard shortcut: 120
+  Disabled right now:       54
+  Duplicate paths:          3
+  Submenus:                 22  (0 empty when read; these may fill in only when opened)
+  Separators / untitled:    81
+  Deepest path:             4 levels
+  Accessibility calls:      511 in 307.1 ms (0.60 ms per call)
+  Failed reads:             0
+
+Runs 2 and 3 (one line each)
+run 2  Safari               items=468 shortcuts=116 calls=688 time=569.0 ms
+run 2  Finder               items=273 shortcuts=124 calls=380 time=112.7 ms
+run 2  Notes                items=267 shortcuts=99 calls=401 time=86.0 ms
+run 2  Visual Studio Code   items=362 shortcuts=120 calls=511 time=65.3 ms
+run 3  Safari               items=469 shortcuts=116 calls=692 time=268.3 ms
+run 3  Finder               items=273 shortcuts=124 calls=380 time=61.0 ms
+run 3  Notes                items=267 shortcuts=99 calls=401 time=38.8 ms
+run 3  Visual Studio Code   items=362 shortcuts=120 calls=511 time=46.8 ms
+
+The user's own content inside those counts (counted from run 1 output with grep)
+  Apple > Recent Items                 48 of the Apple menu's 62 (same in every app)
+  Safari Bookmarks                     95 items: 10 commands, ~85 bookmarks
+  Safari History                       65 items: 9 commands, ~56 pages (24 under Recently Closed)
+  Finder Go > Recent Folders           11
+  VS Code File > Open Recent           23 (about 21 recent files/folders plus commands such as More…)
+  Odd shortcuts (glyph 0x / key code / U+) after the fix: 0 in all four apps
+
+Command-line behaviour (bash, exit codes)
+  --help                         exit 0
+  --bogus                        exit 1, prints "Unknown argument"
+  --app (no value)               exit 1
+  --app NoSuchAppXYZ             exit 1, prints "No running app matches" and the running apps
+  --app com.apple.finder         exit 0 (match by bundle id)
+  --app finder                   exit 0 (case-insensitive name)
+  --app "Visual Studio Code"     exit 0 (match by .app file name; the app's own name is "Code")
+  no --app                       reads the app in front (VS Code)
+  no permission (before it was granted)   printed the permission message; exit code not captured

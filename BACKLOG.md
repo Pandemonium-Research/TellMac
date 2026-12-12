@@ -2,8 +2,11 @@
 
 Work that could come next. **Not prioritized:** the user picks the order and agrees each item's scope and done-check before it starts. Items needing a new install say so; installs happen only after asking.
 
-## Awaiting review
-- **Part 1: menu-item lister** (D-004). Built and checked on Safari, Finder, Notes and VS Code; results in F-005 and F-006.
+## Done
+- **Part 1: menu-item lister** (D-004). Checked on Safari, Finder, Notes and VS Code (TESTS.md T-002, T-003); results in F-005 and F-006.
+
+## Next
+- **Part 2: speech to text** (D-005). Scope and done-check still to be agreed; see the speech comparison below.
 
 ## Candidates
 - **Speech-to-text comparison on our own commands.** Record 50–100 spoken commands, including menu-item and app names.
@@ -33,6 +36,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - Mark Option-key alternates.
   - Menus that fill in only when opened (Notes: Share, Recent Notes).
   - Section headings counted as items.
+- **Automated tests for shortcut decoding.** Cover `Shortcut.format` and the glyph and key-code tables using Swift Testing, which the Command Line Tools include (TESTS.md).
 - **Python re-measure (optional).** Repeat F-001 for Python with `pyobjc-framework-ApplicationServices`. *Needs install.*
 - **Later, if data allows.** Fine-tune a speech model or train an intent model on logged misses, with the user's consent.
 - **Windows.** Only if D-002 changes.

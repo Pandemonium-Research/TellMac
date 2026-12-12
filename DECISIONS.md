@@ -33,6 +33,11 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Done when:** it runs on Safari, Finder, Notes and VS Code, and reports item counts, shortcut counts, scan time and a sample from each.
 - **Working name:** `tellmac-menus`. Proposed, not confirmed.
 - **Alternative considered:** start with speech to text.
+- **Result:** done on 12 Dec 2026. Checked in TESTS.md T-002 and T-003; results in FINDINGS F-005 and F-006.
+
+## D-005 · Next part: speech to text
+- **Date:** 12 Dec 2026 · **Decided by:** the user ("then we can start speech")
+- **Scope and done-check:** not agreed yet. The proposed starting point is the comparison in BACKLOG.md.
 
 ## Open, not decided
 - **Speech-to-text engine.** Apple's built-in recognizers, Parakeet, Whisper, or something else. Published comparisons conflict and none tests short commands (F-004). Proposed: measure on our own command phrases first (BACKLOG).
