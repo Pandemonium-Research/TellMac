@@ -1,120 +1,90 @@
 # TellMac
 
-Say what you want, and your Mac does it.
+**Say what you want, and your Mac does it.**
 
-TellMac turns a spoken command into an action on a Mac. Commands it already knows are matched on the device and run straight away. A new task goes to an LLM once, and the result is saved as a new fast command, so the set of instant commands grows with use.
+Fast, private voice commands for your Mac. Nothing you say leaves it.
 
-**Status:** Mac only, written in Swift.
-- **Part 1 is done:** `tellmac-menus`, a command-line tool that lists an app's menu items (results in [FINDINGS.md](FINDINGS.md), F-005 and F-006).
-- **Part 2 is built:** `tellmac`, which runs the 160 starter commands by name, with the safety levels built in (D-007). 125 are verified on this Mac (TESTS.md T-005). The 8 confirm-level ones (restart, empty the Bin and others) have only been dry-run.
-- **Part 3 (speech to text) is under way:**
-  - Done: a matcher that turns recognized text into a command, and a comparison of 8 speech engines on TellMac's commands ([bench/speech](bench/speech/), FINDINGS.md F-011).
-  - On the user's own voice, Apple's built-in recognizer got every command right in 63 ms.
-  - Engine chosen: Apple SpeechTranscriber (DECISIONS.md D-008).
-  - Live listening: `tellmac listen` (hold ⌥Space), made dependable over three spoken tests (D-010):
-    - the first word is kept;
-    - recognition runs while the key is held (about 50–130 ms after letting go);
-    - small mishearings are tolerated;
-    - desktops switch with real ⌃←/⌃→.
-  - **In progress: understanding free-form sentences** (D-011, D-012):
-    - Apple's on-device model got 22 of 32 held-out sentences, with some confidently wrong actions (F-013).
-    - Google's FunctionGemma 270M, trained on TellMac's commands on this Mac in about 10 minutes, got 25 of 32 in about 140 ms each (F-015).
-    - It now runs inside `tellmac` (mlx-swift, D-013), 8-bit, about 60 ms per sentence. Version 2 (D-015) was retrained with more "nothing fits" examples, and wrongly picks something on everyday requests TellMac can't do 3.0% of the time instead of 7.0%, and gets 53 of 58 fresh published requests right (F-019). Sentences the fast matcher doesn't know go to it. Plans at least 95% sure run; others wait on the panel for a click or ⌥Return (T-013).
-  - **Notch panel (D-014, D-017):** `tellmac listen` shows a black pill that springs out of the notch.
-    - **Compact,** like the notch widened, while listening (with a live sound wave), working, in conversation or typing mode (with Stop), and for short results ("Opened Safari").
-    - **Expanded** for answers, errors, questions, and for words heard that no command matched. Confirm-level commands are confirmed there by a click or ⌥Return.
-    - **What it heard** shows while it works, for at least 0.8 s, before the result replaces it.
-    - **Live words** appear under the notch while you speak: your words without "Hey Mac" and "um" (the default), or the command they match so far: `tellmac settings caption intent`.
-    - Each kind of command has its own icon.
-    - Without a notch, it floats below the menu bar.
-    - Pictures: [with a notch](docs/images/pill.png), [without](docs/images/pill-no-notch.png).
-  - **Typing (D-016):**
-    - "type …" types into the field with the cursor;
-    - "type … in the search bar / prompt box / address bar" finds the field first;
-    - "press enter" or "send it" submits;
-    - "ask ChatGPT / Claude / Gemini …" asks an assistant;
-    - "start typing" … "stop typing" types everything you say.
-    - Password fields are never typed into.
-  - **Clicking inside windows (D-018):**
-    - "click Done", "press the Send button", "click the Downloads link": by name;
-    - "open the top note on the left", "click the second result", "open the first video": by position;
-    - "show numbers", then "click 7" (or just "seven"): numbered badges on everything clickable, like Voice Control.
-    - Risky buttons (Delete, Send, Erase…) are asked about on the panel first; voice can't confirm them.
-    - `tellmac targets <app> ["<command>"]` shows what would be clicked, without clicking.
-  - **Conversation mode (D-015):** press ⌥⇧Space or say "Hey Mac, keep listening". Everything you say is then a command, with no wake word, until you say "that's all", click Stop on the panel, press ⌥⇧Space, or a minute passes with no command.
-  - **Always-on (D-014):** `tellmac listen --wake`, or say "start listening". Say "Hey Mac, …" or "TellMac, …" without touching the keyboard; "Hey Mac, stop listening" turns it off. In tests, 12 of 12 wake words were heard and nothing triggered in 144 s of everyday speech (T-012).
-- The rest of the design is not decided.
+<p align="center"><img src="docs/images/hero.png" width="560" alt="TellMac's pill under the notch: your words as you speak, then the result, then an answer"></p>
 
-- [`DECISIONS.md`](DECISIONS.md): what has been decided, by whom and why.
-- [`FINDINGS.md`](FINDINGS.md): measurements and published facts, each with its source.
-- [`BACKLOG.md`](BACKLOG.md): possible next parts, not prioritized.
-- [`TESTS.md`](TESTS.md): every check run so far, how to repeat it and its result.
-- [`docs/command-survey.md`](docs/command-survey.md): which commands Voice Control, Raycast, Talon, Rectangle, Atticus and Alfred offer.
-- [`docs/starter-commands.md`](docs/starter-commands.md): the approved starter command list, with safety levels, and what changed while building it.
-- [`docs/research.md`](docs/research.md): what exists already, where Mac actions come from, a first architecture sketch and the name check (12 December 2026).
-- [`tests/language-benchmark/`](tests/language-benchmark/): the start-up and memory benchmark behind the choice of Swift.
-- [`tests/menu-catalog/`](tests/menu-catalog/): the Part 1 check, the probe scripts and their results.
-- [`tests/TellMacCoreTests/`](tests/TellMacCoreTests/) and [`tests/starter-commands/`](tests/starter-commands/): the Part 2 unit tests and command checks.
-- [`bench/speech/`](bench/speech/) and [`tests/speech/`](tests/speech/): the Part 3 speech engine comparison and its results.
-- [`tests/planner/`](tests/planner/): the sentences for testing free-form understanding (a frozen held-out set and a development set) and results.
-- [`training/`](training/): training data patterns and scripts for the small FunctionGemma model (D-012), with how the data is made.
+TellMac turns what you say into actions on your Mac. It opens apps, snaps windows into place, switches desktops, changes settings, types into fields and clicks buttons inside apps, while you hold a key or after you say "Hey Mac". Speech recognition, command matching and its small language model all run on your Mac, so nothing you say leaves it. Commands it knows start about a tenth of a second after you let go of the key. Anything risky waits for your click.
 
-## Building
+**[Download](#download)** · [What you can say](#what-you-can-say) · [Privacy](#privacy) · [FAQ](#faq) · [For developers](docs/DEVELOPMENT.md)
 
-TellMac needs **Xcode 27.2** with its Metal Toolchain (for the command model, D-013; setup in FINDINGS.md F-018). Either pass Xcode to each build, as below, or select it once with `sudo xcode-select -s /Applications/Xcode.app`.
+## Why TellMac
 
-```sh
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-```
+- **Private.** Everything runs on your Mac. No account, no API key, no internet needed.
+- **Fast.** About a tenth of a second after you let go of ⌥Space, for commands it knows.
+- **Say it your way.** "Make it louder", "put this window on the left". It understands everyday wording and remembers new phrasings.
+- **Safe.** Voice can never confirm anything risky; that takes a click or a key press.
 
-The command model's files live in `~/Library/Caches/TellMac/models` and are made with the steps in [training/README.md](training/README.md).
+## What you can say
 
-## Part 1: list an app's menu items
+| | For example |
+|---|---|
+| **Apps** | "open Safari", "switch to VS Code", "quit Music", "hide other apps" |
+| **Windows** | "left half", "top right", "fill the screen", "put Safari and Notes side by side" |
+| **Desktops** | "next desktop", "desktop 3", "Mission Control", "show the desktop" |
+| **Settings** | "volume to 40", "mute", "dark mode", "Wi-Fi off", "Bluetooth on", "Do Not Disturb on", "how much battery" |
+| **Files and web** | "open Downloads", "open the last download", "open YouTube", "search the web for lofi", "new tab" |
+| **Screenshots** | "take a screenshot", "screenshot this window", "screenshot to clipboard" |
+| **Typing** | "type hello world", "type lofi beats in the search bar", "press enter", "ask Claude how tall is Mount Everest" |
+| **Clicking** | "click Done", "open the top note on the left", "show numbers", then "click 7" |
+| **In your own words** | "make it louder", "I want to see my downloads", "put this window on the left", "how much charge is left" |
+| **Several steps** | "open Safari and then YouTube" |
 
-```sh
-swift build -c release
-.build/release/tellmac-menus --app Safari   # by name or bundle id; the app must be running
-.build/release/tellmac-menus                # the app in front
-```
+## How you talk to it
 
-It needs the Accessibility permission for the app you run it from (System Settings → Privacy & Security → Accessibility).
+- **Hold ⌥Space,** say the command, let go.
+- **Say "Hey Mac, …"** or "TellMac, …" without touching the keyboard.
+- **Conversation mode:** say "Hey Mac, keep listening", or press ⌥⇧Space. Everything you say is then a command, with no wake word, until you say "that's all".
+- **Typing mode:** say "start typing", and what you say is typed where the cursor is, until "stop typing". Password fields are never typed into.
+- **Numbers on screen:** say "show numbers" to put a number on everything clickable, then "click 7", or just "seven".
 
-## Part 2: run the starter commands
+## The pill
 
-```sh
-swift build
-.build/debug/tellmac list                      # every command: id, safety, status, first phrase
-.build/debug/tellmac show set-volume           # one command and every way to say it
-.build/debug/tellmac run set-volume n=40       # run it; slots are name=value
-.build/debug/tellmac run empty-trash --dry-run # say what would happen, change nothing
-.build/debug/tellmac run left-half --in Safari # bring an app forward first; act only if it's still in front
-.build/debug/tellmac check                     # check the command list for mistakes
-.build/debug/tellmac discover                  # apps, Settings panes and Shortcuts on this Mac
-.build/debug/tellmac match "open safari"       # which command a sentence means (Part 3's matcher)
-.build/debug/tellmac samples                   # one example sentence per command
-.build/debug/tellmac listen                    # hold ⌥Space, say a command, let go; shows the notch panel (--dry-run, --no-panel)
-.build/debug/tellmac listen --wake             # also always-on: "Hey Mac, open Safari" / "TellMac, …"
-.build/debug/tellmac try-confirm --panel       # try the panel's confirm question; runs nothing
-.build/debug/tellmac panel-demo                # every kind of pill, live on screen (45 s); runs nothing
-.build/debug/tellmac panel-preview <folder>    # pictures of every kind of pill, drawn off screen
-.build/debug/tellmac plan "open safari and go to youtube"   # free-form sentence → commands (Apple's model); --run to run
-.build/debug/tellmac plan-test tests/planner/heldout.tsv     # score the model on the frozen held-out sentences
-.build/debug/tellmac learned                    # sentences learned from the model; forget "<sentence>" removes one
-.build/release/tellmac model "what's the battery percentage"   # the trained command model: plan and how sure it is
-.build/release/tellmac model-test tests/planner/public.tsv     # score it on a test set (build with -c release first)
-.build/release/tellmac listen --wake           # fastest: the release build runs the model in about 60 ms (--no-model to leave it out; --pause 0.6 for a shorter end-of-speech pause)
-tests/run-unit-tests.sh                        # unit tests (works with only the Command Line Tools)
-```
+A small black pill grows out of the notch, or floats below the menu bar on a Mac without one. It shows your words as you speak, then what TellMac did. It opens up for answers, and for questions that wait for your click. It never takes the keyboard from the app you're using. [See every state](docs/images/pill.png).
 
-- **Safety levels:**
-  - **run** commands run at once.
-  - **confirm** commands (force quit, quit all, restart, shut down, log out, empty the Bin, move to the Bin) run only after you press Return in the terminal. Esc or 10 seconds cancels.
-  - **hands-only** commands never run; TellMac opens the place where you do it yourself, or explains.
-- **Where things are:**
-  - The commands are in `Sources/TellMacCore/Resources/commands.json`.
-  - The code that runs them is in `Sources/TellMacCore/`.
-- **Permissions:**
-  - Most commands need Accessibility.
-  - Screenshots need Screen Recording.
-  - Menu-bar auto-hide needs Automation for System Events.
+## Privacy
 
+- **Nothing you say leaves your Mac.** macOS turns your speech into text on the Mac, and TellMac's own model runs on the Mac too. TellMac makes no network requests of its own.
+- **The exceptions are web things you ask for,** such as "open YouTube" or "ask ChatGPT …", which open in your browser.
+- **Audio is never saved.** While TellMac runs, the microphone is on and macOS shows its orange dot. Only the last few seconds are kept in memory, so the start of a command isn't cut off.
+- **Speech that isn't for TellMac is ignored.** If it doesn't start with "Hey Mac", or come while you hold ⌥Space, it's never shown, logged or stored.
+
+## Download
+
+TellMac.app is coming soon for Macs with Apple silicon and macOS 26 or later. It's early: so far it has been tested on one Mac, mostly with one person's voice.
+
+Until then, you can build it yourself: see the [developer guide](docs/DEVELOPMENT.md).
+
+## FAQ
+
+**Could it do something I didn't mean?**
+Anything hard to undo waits for a click or a key press, never your voice: restart, shut down, empty the Bin, quit all apps, a Delete or Send button. So a video or someone nearby can't approve it. When TellMac isn't sure what you meant, it asks on the pill instead of guessing.
+
+**What if it mishears me?**
+The pill shows what it heard. If nothing matches, nothing runs, and plans it isn't sure of wait for your click.
+
+**How fast is it?**
+About 0.1 s after you let go of ⌥Space, for commands it knows. With "Hey Mac", it first waits for you to finish speaking (0.75 s of silence). Sentences in your own words add about 0.06 s.
+
+**How is it different from Siri?**
+Going by Apple's own example lists, Siri on the Mac opens apps and settings, and switches Wi-Fi, Bluetooth, Do Not Disturb, Night Shift, brightness and volume. Apple doesn't list arranging windows, switching desktops, several steps in one sentence, or learning your phrasing. TellMac does all of these, entirely on your Mac.
+
+**How is it different from Voice Control?**
+Voice Control is Apple's full hands-free tool: dictation, text editing and pointer control, with about 700 commands that you say in its own wording. It has no commands for Mission Control, Wi-Fi, Bluetooth, brightness, Focus, sleep, restart, the Bin or "desktop 3". TellMac covers those and understands your own wording; it's built for quick commands. If you need to run the whole Mac without your hands, Voice Control does more.
+
+**Which Macs and languages?**
+Apple silicon with macOS 26 or later; tested on an M3 with macOS 27.2. English only for now.
+
+**What does it cost?**
+To be announced.
+
+## Credits
+
+- **The command model** is built on Google's [FunctionGemma 270M](https://ai.google.dev/gemma/docs/functiongemma/model_card), used under the [Gemma Terms of Use](https://gemma.ai/resources/terms/).
+- **Its training data** includes Amazon's [MASSIVE](https://github.com/alexa/massive) and Google's [mobile-actions](https://huggingface.co/datasets/google/mobile-actions), both licensed CC BY 4.0.
+- **Speech recognition** is Apple's, built into macOS.
+- TellMac isn't affiliated with or endorsed by Google or Apple. Mac and macOS are trademarks of Apple Inc.
+
+Full credits, with the libraries TellMac uses: [developer guide](docs/DEVELOPMENT.md#credits).

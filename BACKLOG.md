@@ -79,7 +79,9 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
     - a fallback to the last clause after commas;
     - a "look again" for Electron and Spotify trees;
     - "what do you see on the screen" (only "what can I click" for now).
-- **README:** re-add the pill, live words, `tellmac settings`, typing, clicking, `panel-demo`, `panel-preview` and `targets` if the marketing session's rewrite dropped them.
+- **README as a product page (done, 12 Dec 2026):** the README is now the product page, and everything technical is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+  - Its copy is the marketing session's draft; the user hasn't chosen the positioning yet.
+  - Next: a real Download link once TellMac.app and the .dmg exist, and a demo GIF recorded without personal data on screen.
 - **A nicer-looking pill** (the user, 12 Dec 2026: "after functionality is good"). Ideas for the user to choose from:
   - grow out of the notch with a smooth spring animation instead of fading in;
   - a live sound-level wave while listening;

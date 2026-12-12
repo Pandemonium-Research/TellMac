@@ -1,0 +1,178 @@
+# TellMac: developer guide
+
+How to build and run TellMac from source, every `tellmac` command, how it works, what has been measured, and where the project stands. The product page is the [README](../README.md).
+
+> **Status:** TellMac is a command-line tool you build from source. TellMac.app (menu bar) and a .dmg are next ([BACKLOG.md](../BACKLOG.md)). So far it has been tested on one Mac, mostly with one person's voice.
+
+## Requirements
+
+- A Mac with Apple silicon, since the model runs through MLX. Tested on an M3 with 8 GB.
+- macOS 26 or later, for Apple's SpeechTranscriber. Tested on macOS 27.2.
+- English. The recognizer is set to English (India) for now (`Sources/TellMacCore/Listener.swift`); it doesn't yet follow the Mac's language setting.
+- To build: Xcode 27.2 with its Metal Toolchain. Setup is in [FINDINGS](../FINDINGS.md) F-018.
+- Permissions for the app you run `tellmac` from (Terminal, or VS Code for its built-in terminal), in System Settings → Privacy & Security:
+  - Microphone, to listen;
+  - Accessibility, for most commands;
+  - Screen Recording, for screenshots;
+  - Automation for System Events, only to hide the menu bar.
+
+## Building and running
+
+```sh
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer   # or once: sudo xcode-select -s /Applications/Xcode.app
+swift build -c release                                            # about 2.5 minutes the first time
+.build/release/tellmac listen --wake
+```
+
+Then hold ⌥Space and say "open Safari", or just say "Hey Mac, open Safari".
+
+- **The command model** isn't in this repo. Sentences TellMac doesn't know need it. Make it once with the steps in [training/README.md](../training/README.md): a Python setup, about 1.3 GB of downloads, and about 15 minutes of training on an M3. It's kept in `~/Library/Caches/TellMac/models`. Without it, `listen` says so, and known phrases still work.
+- **A debug build** (`swift build`) works too, but the model runs 3–4 times slower in it.
+
+### Every command
+
+Run these as `.build/release/tellmac …`.
+
+```sh
+# Listening
+tellmac listen                              # hold ⌥Space, say a command, let go
+tellmac listen --wake                       # also always-on: "Hey Mac, …" / "TellMac, …"
+#   --pause <s>  end-of-speech pause (default 0.75)    --caption words|intent  what the live words show
+#   --dry-run    run nothing                           --no-panel  --no-model  --file <audio> (a recording instead of the microphone)
+tellmac settings [<name> <value>]           # TellMac's settings, e.g. tellmac settings caption intent
+
+# Commands
+tellmac list [--group <g>] [--status <s>]   # every command: id, safety, status, first phrase
+tellmac show set-volume                     # one command and every way to say it
+tellmac run set-volume n=40                 # run one by id; values are name=value
+tellmac run empty-trash --dry-run           # say what would happen, change nothing
+tellmac run left-half --in Safari           # bring an app forward first; act only if it's still in front
+tellmac match "open safari"                 # which command a sentence means, and its values
+tellmac samples                             # one example sentence per command
+tellmac discover                            # what this Mac adds: apps, Settings panes, Shortcuts
+tellmac check                               # check the command list for mistakes
+
+# Sentences in your own words
+tellmac model "make it louder"              # the command model's plan, and how sure it is
+tellmac model-test tests/planner/fresh.tsv  # score the model on a test set
+tellmac learned                             # sentences learned from the model
+tellmac forget "<sentence>"                 # forget one
+tellmac plan "<sentence>" [--run]           # the same with Apple's on-device model, the earlier approach (D-011)
+tellmac plan-test tests/planner/heldout.tsv # score Apple's model on the frozen held-out sentences
+
+# Clicking and the pill
+tellmac targets Notes "open the top note on the left"   # what a click command would press, without pressing it (--click to press)
+tellmac try-confirm --panel                 # try the pill's confirm question; runs nothing
+tellmac panel-demo                          # every kind of pill, live on screen for 45 s; runs nothing
+tellmac panel-preview <folder>              # pictures of every kind of pill, drawn off screen
+
+# Tests
+tests/run-unit-tests.sh                     # unit tests (work with only the Command Line Tools)
+```
+
+The menu lister from Part 1 is a separate tool:
+
+```sh
+.build/release/tellmac-menus --app Safari   # every menu item of a running app, by name or bundle id
+.build/release/tellmac-menus                # the app in front
+```
+
+## How it works
+
+1. **Speech to text:** Apple's SpeechTranscriber recognizes speech while you hold the key, or after the wake word.
+2. **Learned sentences:** sentences the model worked out before run at once.
+3. **The fast matcher:** each command's phrases from `commands.json`. It accepts app nicknames ("VS Code"), tolerates small mishearings, and splits "X and then Y" into steps.
+4. **The command model:** for anything else, FunctionGemma 270M, fine-tuned on TellMac's commands, picks the commands and says how sure it is.
+5. **Safety check, then run:** through Accessibility (buttons, menu items, windows, text fields), key presses, macOS's own tools (`open`, `pmset`, `networksetup`, `screencapture`…) and links.
+
+**Where things are:**
+- `Sources/TellMacCore/Resources/commands.json`: every command, with its phrases, safety level and test status;
+- `Sources/TellMacCore/`: matching, running, safety, listening, typing, clicking and the pill;
+- `Sources/TellMacModel/`: the command model;
+- `Sources/tellmac/`: the `tellmac` command, including `listen`;
+- `Sources/tellmac-menus/`: the menu lister;
+- `training/`: how the model's training data is made, and the training steps.
+
+## Safety levels
+
+| Level | What happens | Commands |
+|---|---|---|
+| **run** | Runs at once. Reversible or harmless. | almost all |
+| **confirm** | Waits for you. In `tellmac listen`, click Run on the pill or press ⌥Return; click Cancel or press ⌥Esc to stop. With `tellmac run`, press Return in the terminal, or Esc to stop. After 10 s it's cancelled. Voice never confirms. | force quit, quit all, restart, shut down, log out, empty the Bin, move to the Bin |
+| **hands-only** | Never runs by voice. TellMac opens the place where you do it yourself, or explains how. | Low Power Mode, delete immediately |
+
+- **The same wait applies** to buttons with risky names (Delete, Send, Erase, Empty Bin and others) and to model plans that are less than 95% sure.
+- **Spoken words are passed only as values.** They never go into a shell command or AppleScript, so a sentence can't become code.
+
+The rules are in [DECISIONS.md](../DECISIONS.md) D-007 and in `Sources/TellMacCore/Safety.swift`.
+
+## Measured so far
+
+| What | Result | Details |
+|---|---|---|
+| Speech to text: 32 commands in a real voice | 32 right, 63 ms each, 28 MB (Apple SpeechTranscriber, chosen from 8 engines compared) | [FINDINGS](../FINDINGS.md) F-011 |
+| From letting go of ⌥Space to the command starting | about 50–130 ms, for phrases TellMac knows | [TESTS](../TESTS.md) T-009 |
+| People's own wording: 58 published requests, none seen in training | 53 right; the 5 wrong plans were all asked about on the pill, and none ran | F-019 |
+| Everyday requests TellMac can't do: 2,655 from Amazon's MASSIVE test set | a wrong command picked 3.0% of the time; 10 of those would have run without asking | F-019 |
+| The command model | about 60 ms per sentence; 304 MB on disk; trained on the Mac in about 15 minutes | F-018, F-019 |
+| Wake words | 12 of 12 heard; nothing triggered in 144 s of everyday speech (macOS's voices) | T-012 |
+
+All of this was measured on one Mac (Apple M3, 8 GB, macOS 27.2) in a quiet room, with one person's voice and macOS's synthetic voices. Other voices, accents, rooms and Macs are still to be tested.
+
+## What TellMac keeps on your Mac
+
+- **What TellMac keeps, all on your Mac:**
+  - `~/Library/Caches/TellMac/listen-log.tsv`: when you gave each command, what TellMac heard, what it ran and how long that took;
+  - `~/Library/Application Support/TellMac/`: the sentences it learned (`learned.json`), your settings (`settings.json`), and the last command plus anything it started, such as keep-awake (`state.json`).
+
+## Where it stands
+
+- **Part 1, done:** `tellmac-menus` lists any app's menu items (FINDINGS F-005, F-006).
+- **Part 2, done:** 173 commands with safety levels; 129 verified on a real Mac (TESTS T-005, T-012, T-014). The 8 confirm-level commands have only been dry-run.
+- **Part 3, done so far** (DECISIONS D-008 to D-018):
+  - listening with the key, wake words and conversation mode;
+  - typing and clicking;
+  - the command model (version 2);
+  - the pill's design pass.
+- **Next:**
+  - TellMac.app in the menu bar, and a .dmg;
+  - tests with more voices, a longer false-trigger test, and battery use ([BACKLOG.md](../BACKLOG.md)).
+- **Not built yet:**
+  - saying an app's menu items by voice: the lister reads them, but no spoken command presses them;
+  - moving a window to another desktop, clearing notifications, and Focus modes by name.
+
+## Project documents
+
+- [`DECISIONS.md`](../DECISIONS.md): what has been decided, by whom and why.
+- [`FINDINGS.md`](../FINDINGS.md): measurements and published facts, each with its source.
+- [`BACKLOG.md`](../BACKLOG.md): possible next parts, not prioritized.
+- [`TESTS.md`](../TESTS.md): every check run so far, how to repeat it, and its result.
+- [`docs/starter-commands.md`](starter-commands.md): the approved starter command list, with safety levels, and what changed while building it.
+- [`docs/command-survey.md`](command-survey.md): which commands Voice Control, Raycast, Talon, Rectangle, Atticus and Alfred offer.
+- [`docs/research.md`](research.md): what exists already, where Mac actions come from, a first architecture sketch, and the name check (12 December 2026).
+- [`training/`](../training/): the training data patterns and scripts for the command model (D-012), and how the data is made.
+- [`tests/planner/`](../tests/planner/): sentences for testing free-form understanding (frozen held-out, fresh, public and development sets) and the results.
+- [`bench/speech/`](../bench/speech/) and [`tests/speech/`](../tests/speech/): the speech engine comparison and its results.
+- [`tests/TellMacCoreTests/`](../tests/TellMacCoreTests/) and [`tests/starter-commands/`](../tests/starter-commands/): the unit tests and command checks.
+- [`tests/menu-catalog/`](../tests/menu-catalog/): the Part 1 check, its probe scripts and results.
+- [`tests/language-benchmark/`](../tests/language-benchmark/): the start-up and memory benchmark behind the choice of Swift.
+
+## Credits
+
+- **The command model** is fine-tuned from Google's [FunctionGemma 270M](https://ai.google.dev/gemma/docs/functiongemma/model_card), used under the [Gemma Terms of Use](https://gemma.ai/resources/terms/). TellMac isn't affiliated with or endorsed by Google. The model's files aren't in this repo.
+- **Training data:**
+  - Amazon's [MASSIVE](https://github.com/alexa/massive) (© Amazon.com, Inc. or its affiliates);
+  - Google's [mobile-actions](https://huggingface.co/datasets/google/mobile-actions).
+
+  Both are licensed CC BY 4.0, and both were turned into TellMac training examples ([training/README.md](../training/README.md)).
+- **Libraries:**
+  - Apple's [mlx-swift](https://github.com/ml-explore/mlx-swift) and [mlx-swift-lm](https://github.com/ml-explore/mlx-swift-lm) (MIT);
+  - Hugging Face's [swift-transformers](https://github.com/huggingface/swift-transformers) (Apache 2.0);
+  - their own dependencies (MIT or Apache 2.0).
+- **Speech recognition** is Apple's SpeechTranscriber, part of macOS.
+- **Command ideas** came from Voice Control, Raycast, Talon, Rectangle, Atticus and Alfred ([docs/command-survey.md](command-survey.md)).
+- Mac and macOS are trademarks of Apple Inc. TellMac isn't affiliated with Apple.
+
+## Licence
+
+No licence has been chosen yet.

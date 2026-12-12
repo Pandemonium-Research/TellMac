@@ -125,11 +125,30 @@ struct TellMac {
             MainActor.assumeIsolated {
                 for notch in [true, false] {
                     var images: [NSImage] = []
+                    var named: [String: NSImage] = [:]
                     for (name, png) in NotchPanel.shared.previewImages(notch: notch) {
                         let file = folder.appendingPathComponent((notch ? "" : "no-notch-") + name + ".png")
                         try? png.write(to: file)
-                        if let image = NSImage(data: png) { images.append(image) }
+                        if let image = NSImage(data: png) { images.append(image); named[name] = image }
                         print(file.path)
+                    }
+                    // A picture for the top of the README: hearing you live, the result, an answer.
+                    let heroParts = ["1b-listening-live-words", "5-done-short", "6-done-answer"].compactMap { named[$0] }
+                    if notch, heroParts.count == 3 {
+                        let w = heroParts[0].size.width, slices: [CGFloat] = [70, 52, 104]
+                        let hero = NSImage(size: NSSize(width: w, height: slices.reduce(0, +)), flipped: false) { _ in
+                            var y = slices.reduce(0, +)
+                            for (image, h) in zip(heroParts, slices) {
+                                y -= h
+                                image.draw(in: NSRect(x: 0, y: y, width: w, height: h),
+                                           from: NSRect(x: 0, y: image.size.height - h, width: w, height: h), operation: .copy, fraction: 1)
+                            }
+                            return true
+                        }
+                        if let tiff = hero.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
+                            try? png.write(to: folder.appendingPathComponent("hero.png"))
+                            print(folder.appendingPathComponent("hero.png").path)
+                        }
                     }
                     // All of them on one sheet: the top 120 points of each.
                     guard let first = images.first else { continue }
