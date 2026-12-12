@@ -1,0 +1,115 @@
+// Commands found on each Mac (docs/starter-commands.md, layer 1): installed apps,
+// System Settings panes, and the user's Shortcuts.
+
+import AppKit
+
+public enum Discovery {
+    public struct AppEntry: Sendable { public let name: String; public let bundleID: String?; public let path: String }
+    public struct Pane: Sendable { public let name: String; public let id: String }
+
+    /// Apps in the usual folders, by the name Finder shows.
+    public static func apps() -> [AppEntry] {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let folders = ["/Applications", "/Applications/Utilities", "/System/Applications",
+                       "/System/Applications/Utilities", home + "/Applications"]
+        var seen = Set<String>()
+        var out: [AppEntry] = []
+        for folder in folders {
+            for name in (try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? [] where name.hasSuffix(".app") {
+                let path = folder + "/" + name
+                let bundle = Bundle(path: path)
+                let display = FileManager.default.displayName(atPath: path).replacingOccurrences(of: ".app", with: "")
+                let key = bundle?.bundleIdentifier ?? path
+                if seen.insert(key).inserted { out.append(AppEntry(name: display, bundleID: bundle?.bundleIdentifier, path: path)) }
+            }
+        }
+        return out.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+    }
+
+    /// Names some panes give themselves that aren't what the Settings window shows.
+    static let paneRenames = [
+        "PowerPreferences": "Battery", "HeadphoneSettingsExtension": "Headphones", "FollowUps": "Follow-ups",
+    ]
+
+    /// System Settings panes: system extensions at the Settings extension point.
+    public static func settingsPanes() -> [Pane] {
+        let dir = URL(fileURLWithPath: "/System/Library/ExtensionKit/Extensions")
+        var out: [Pane] = []
+        for url in (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        where url.pathExtension == "appex" {
+            guard let b = Bundle(url: url), let info = b.infoDictionary, let id = b.bundleIdentifier,
+                  let ex = info["EXAppExtensionAttributes"] as? [String: Any],
+                  ex["EXExtensionPointIdentifier"] as? String == "com.apple.Settings.extension.ui" else { continue }
+            let local = b.localizedInfoDictionary ?? [:]
+            var name = local["CFBundleDisplayName"] as? String ?? info["CFBundleDisplayName"] as? String
+                ?? info["CFBundleName"] as? String ?? id
+            name = paneRenames[name] ?? name
+            out.append(Pane(name: name.replacingOccurrences(of: "\u{2011}", with: "-"), id: id))
+        }
+        return out.sorted { $0.name < $1.name }
+    }
+
+    /// Lowercase, plain hyphens, no "settings" or "the": how a spoken pane name is compared.
+    public static func normalize(_ s: String) -> String {
+        var t = s.lowercased().replacingOccurrences(of: "\u{2011}", with: "-")
+        for word in [" settings", " preferences", "the "] { t = t.replacingOccurrences(of: word, with: "") }
+        return t.replacingOccurrences(of: "wifi", with: "wi-fi").replacingOccurrences(of: " and ", with: " & ")
+            .trimmingCharacters(in: .whitespaces)
+    }
+
+    public static func pane(named spoken: String) -> Pane? {
+        let want = normalize(spoken)
+        let panes = settingsPanes()
+        return panes.first { normalize($0.name) == want } ?? panes.first { normalize($0.name).hasPrefix(want) }
+    }
+
+    /// The user's Shortcuts, from the `shortcuts` tool that comes with macOS.
+    public static func shortcuts() -> [String] {
+        guard let r = try? Proc.run("/usr/bin/shortcuts", ["list"]), r.status == 0 else { return [] }
+        return r.out.split(separator: "\n").map(String.init).filter { !$0.isEmpty }
+    }
+}
+
+/// Finding and controlling running apps by what the user calls them.
+@MainActor
+enum Apps {
+    static var regular: [NSRunningApplication] {
+        NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }
+    }
+
+    /// A running app by name ("safari"), bundle id or .app file name.
+    static func running(named name: String) -> NSRunningApplication? {
+        func same(_ s: String?) -> Bool { s?.caseInsensitiveCompare(name) == .orderedSame }
+        let apps = regular
+        return apps.first { same($0.localizedName) } ?? apps.first { same($0.bundleIdentifier) }
+            ?? apps.first { same($0.bundleURL?.deletingPathExtension().lastPathComponent) }
+            ?? apps.first { ($0.localizedName ?? "").lowercased().hasPrefix(name.lowercased()) }
+    }
+
+    static func name(_ app: NSRunningApplication) -> String { app.localizedName ?? app.bundleIdentifier ?? "the app" }
+
+    /// Activates an app and waits until it really has focus.
+    static func activate(_ app: NSRunningApplication) throws {
+        app.unhide()
+        app.activate()
+        guard AX.wait(2.0, { AX.frontApp()?.processIdentifier == app.processIdentifier ? true : nil }) != nil else {
+            throw RunError.failed("\(name(app)) didn't come to the front")
+        }
+    }
+
+    static func bringToFront(bundle: String) throws {
+        if let app = AX.running(bundle: bundle) { try activate(app); return }
+        let r = try Proc.run("/usr/bin/open", ["-b", bundle])
+        guard r.status == 0 else { throw RunError.notFound("\(bundle) isn't installed") }
+        guard let app = AX.wait(5.0, { AX.running(bundle: bundle) }) else { throw RunError.failed("\(bundle) didn't start") }
+        try activate(app)
+    }
+
+    /// Opens an app by name and waits until it's running.
+    static func open(named name: String) throws -> NSRunningApplication {
+        let r = try Proc.run("/usr/bin/open", ["-a", name])
+        guard r.status == 0 else { throw RunError.notFound("no app called \(name)") }
+        guard let app = AX.wait(5.0, { running(named: name) }) else { throw RunError.failed("\(name) didn't start") }
+        return app
+    }
+}

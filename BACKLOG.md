@@ -4,14 +4,17 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 
 ## Done
 - **Part 1: menu-item lister** (D-004). Checked on Safari, Finder, Notes and VS Code (TESTS.md T-002, T-003); results in F-005 and F-006.
+- **Part 2: starter command list, built** (D-006, D-007).
+  - What was built: `tellmac` and the `TellMacCore` library; 157 commands in `commands.json`; unit tests.
+  - Checks: TESTS.md T-005 to T-007.
+  - Not finished: the done-check is partly run (25 of 157 commands verified). See "Finish Part 2" below.
 
 ## Next
-- **Part 2: starter command list** (D-006, D-007). Survey done ([docs/command-survey.md](docs/command-survey.md)); the draft list ([docs/starter-commands.md](docs/starter-commands.md)) is waiting for the user's review.
-  - Proposed build after approval:
-    - a JSON data file of commands, with phrases, how each runs, its safety level and its sources;
-    - a command-line runner with `list`, `run` and `--dry-run`, where confirm-level commands need a key press;
-    - automatic discovery of apps, Settings panes and Shortcuts.
-  - Proposed done-check: every run-level command that is safe to try works on this Mac, recorded in TESTS.md T-005.
+- **Finish Part 2's done-check (T-005).** Needs the user's OK, because these commands take over the screen or the front app.
+  - Run the on-screen commands against TextEdit, Safari and Finder, never VS Code. Take screenshots to check Notification Center, the Apps view and show desktop.
+  - Run the disruptive ones only one at a time, with an explicit OK for each: lock, sleep, displays off, screen saver, Siri, Wi-Fi off.
+  - Try the confirmation prompt in a real terminal (`! .build/debug/tellmac try-confirm`).
+  - Optional: allow System Events (Automation) so menu-bar auto-hide can work.
 - **Part 3: speech to text** (D-005). Scope and done-check still to be agreed; see the speech comparison below. Its test phrases can come from the starter list.
 
 ## Candidates
@@ -31,6 +34,16 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - *Needs installs: the FluidAudio and WhisperKit Swift packages, plus model downloads.* See F-004.
 - **Push-to-talk capture.** Hotkey, microphone, end-of-speech detection.
 - **More catalog sources.** AppleScript dictionaries (`sdef`), Shortcuts (`shortcuts list`), about 100 hand-picked system actions.
+- **Starter-list follow-ups** (found while building Part 2; each needs the user's OK to add):
+  - clear notifications;
+  - Focus modes by name;
+  - move a window to another desktop (Talon's method);
+  - move to a display by name;
+  - Stage Manager: Control Center's switch didn't work;
+  - the Wi-Fi name, which needs the Location permission, so TellMac must be an app;
+  - the user's own search engine instead of Google;
+  - menu titles in other languages for Empty Bin;
+  - Raycast ideas: Maximize Height or Width, Reasonable Size, sixths (docs/command-survey.md).
 - **Intent matching.** Match spoken text to catalog entries and fill in parameters; measure hit rate and latency.
 - **Executor.** Press menu items (`AXPress`), send AppleEvents, run shell commands.
 - **Confirmation before irreversible actions.** Send, delete, pay.

@@ -1,12 +1,14 @@
-# Starter command list: draft for review (12 December 2026)
+# Starter command list (12 December 2026)
 
-**Status: approved by the user on 12 Dec 2026; being built.** The commands TellMac should know before it learns anything, so it's useful straight away (DECISIONS.md D-006). Drawn from the survey in [command-survey.md](command-survey.md).
+**Status: approved by the user on 12 Dec 2026, and built (Part 2).** The commands TellMac should know before it learns anything, so it's useful straight away (DECISIONS.md D-006). Drawn from the survey in [command-survey.md](command-survey.md).
+
+**The list as built** is [`Sources/TellMacCore/Resources/commands.json`](../Sources/TellMacCore/Resources/commands.json): 157 commands, each with its phrases, how it runs, its safety level, how far it has been tested, and its sources. `tellmac list` prints it. The tables below are the approved design; **[Changes while building](#changes-while-building)** at the end lists where the build differs from them.
 
 It has three layers:
 1. **Found automatically on each Mac:** apps, Settings panes, your Shortcuts, the front app's menus (Part 1), and a short list of websites.
 2. **Hand-written system commands:** the tables below, 106 rows (about 150 commands, since rows such as "Halves" hold 4) in 14 groups.
    - 7 rows need confirmation and 2 are hands-only.
-   - 13 rows have a method marked **verify**.
+   - 13 rows had a method marked **verify**; the results are in FINDINGS.md F-009 and in the tables below.
 3. **Later:** anything the LLM fallback learns.
 
 ## Safety levels (D-007)
@@ -35,7 +37,7 @@ Rules for commands found automatically, such as menu items:
   - `sh` = shell command;
   - `osa` = AppleScript;
   - `url` = open a link;
-  - **verify** = the method isn't confirmed on macOS 27 yet.
+  - ✅ = the method was checked on this Mac (FINDINGS.md F-009); ❌ = it was tried and didn't work.
 - **Seen in:**
   - VC = Voice Control
   - Ra = Raycast built-in
@@ -90,21 +92,21 @@ Rules for commands found automatically, such as menu items:
 | Mission Control | [open\|show] mission control | `sh open -a "Mission Control"` | run | Ta RE |
 | Next / previous desktop | next\|previous desktop\|space, move right\|left | `key ⌃→` / `key ⌃←` | run | VC Ta |
 | Go to desktop N | [go to] desktop {n} | `key ⌃{n}`; the shortcut may need switching on (F-007) | run | Ta |
-| Show / hide the desktop | show\|hide [the] desktop | `key 🌐H` (verify) | run | VC Ra RE |
-| Apps view (Launchpad) | show [all] apps\|launchpad | verify on macOS 27 | run | |
-| Stage Manager on / off | stage manager on\|off | verify | run | Ra |
+| Show / hide the desktop | show\|hide [the] desktop | Mission Control's program with argument 1 (not yet seen on screen) | run | VC Ra RE |
+| Apps view (Launchpad) | show [all] apps\|launchpad | `open -a Apps` (opens; view not yet seen, F-009) | run | mac |
+| Stage Manager on / off | stage manager on\|off | Control Center switch: ❌ didn't change it (F-009) | run | Ra |
 
 ## 4. System screens
 | Command | Say | How | Safety | Seen in |
 |---|---|---|---|---|
 | Spotlight | open spotlight | `key ⌘Space` | run | VC |
 | Spotlight search | search spotlight for {text} | `key ⌘Space`, then type | run | VC |
-| Control Center | open\|close control center | `ax` press its menu-bar item (verify) | run | VC |
-| Notification Center | open\|close notification center | verify | run | VC |
-| Clear notifications | clear\|dismiss notifications | verify | run | Ra RS |
-| Siri | open siri | verify | run | VC |
+| Control Center | open\|close control center | `ax` press its menu-bar item ✅ | run | VC |
+| Notification Center | open\|close notification center | `ax` press the clock (press works; panel not yet seen, F-009) | run | VC |
+| Clear notifications | clear\|dismiss notifications | no method found yet (later) | run | Ra RS |
+| Siri | open siri | `open -a Siri` (not tried yet) | run | VC |
 | Dock auto-hide | show\|hide [the] dock | `key ⌥⌘D` | run | VC RS |
-| Menu bar auto-hide | show\|hide [the] menu bar | verify | run | VC RE |
+| Menu bar auto-hide | show\|hide [the] menu bar | `osa` System Events (needs the Automation permission, F-009) | run | VC RE |
 | Emoji picker | emoji\|emoji and symbols | `menu Edit > Emoji & Symbols` | run | mac |
 | Dictation | start dictation | `menu Edit > Start Dictation…` | run | mac |
 | Screen saver | start [the] screen saver | `sh open -a ScreenSaverEngine` | run | Ra Al RS |
@@ -123,9 +125,9 @@ Rules for commands found automatically, such as menu items:
 ## 6. Display
 | Command | Say | How | Safety | Seen in |
 |---|---|---|---|---|
-| Brightness up / down | brighter\|dimmer, brightness up\|down | brightness key event (verify on external displays) | run | RS RE |
-| Dark mode | dark mode [on\|off]\|light mode\|toggle dark mode | `osa` System Events appearance | run | VC Ra RS In |
-| Night Shift | night shift on\|off | verify | run | RS RE |
+| Brightness up / down | brighter\|dimmer, brightness up\|down | brightness key event ✅ built-in display (external not tried) | run | RS RE |
+| Dark mode | dark mode [on\|off]\|light mode\|toggle dark mode | Control Center switch ✅ (no System Events permission needed) | run | VC Ra RS In |
+| Night Shift | night shift on\|off | private `CBBlueLightClient` ✅ | run | RS RE |
 | Turn off the displays | turn off [the] screen\|sleep displays | `sh pmset displaysleepnow` | run | Ra Al |
 
 ## 7. Wi-Fi, Bluetooth and network
@@ -133,15 +135,15 @@ Rules for commands found automatically, such as menu items:
 |---|---|---|---|---|
 | Wi-Fi on / off | wi-fi on\|off | `sh networksetup -setairportpower en0 on\|off` | run | RS |
 | Network info | which wi-fi am i on, what's my ip [address] | `sh networksetup`, `ipconfig` (answer only) | run | RS |
-| Bluetooth on / off | bluetooth on\|off | no built-in tool; private API or `blueutil` (not installed) (verify) | run | Ra RE |
+| Bluetooth on / off | bluetooth on\|off | Control Center switch ✅ (no extra tool) | run | Ra RE |
 | VPN | connect\|disconnect [the] vpn [{name}] | `sh scutil --nc start\|stop` | run | RS RE |
 | AirDrop | open airdrop | `key ⇧⌘R` in Finder | run | RE |
 
 ## 8. Focus and notifications
 | Command | Say | How | Safety | Seen in |
 |---|---|---|---|---|
-| Do Not Disturb | do not disturb on\|off | verify (a Shortcuts "Set Focus" action, or Control Center) | run | RS RE |
-| Focus modes | {focus} [mode] on\|off | verify | run | RE |
+| Do Not Disturb | do not disturb on\|off | Control Center Focus switch ✅ | run | RS RE |
+| Focus modes | {focus} [mode] on\|off | needs Control Center's Focus panel (later) | run | RE |
 
 ## 9. Power and session
 | Command | Say | How | Safety | Seen in |
@@ -224,3 +226,24 @@ Rules for commands found automatically, such as menu items:
 - **Sending messages or email.** Always confirm, and only once contacts are handled (backlog).
 - **Text dictation.** A separate feature.
 - **Mouse-grid clicking** ("click Sign in"). That's the on-screen fallback, later.
+
+## Changes while building
+Where `commands.json` differs from the approved tables above, and why:
+- **Restart, shut down and log out** press the Apple menu's items by identifier (`_restartNowRequested:`, `_shutDownNowRequested:`, `_logOutNowRequested:`) instead of System Events. System Events isn't allowed on this Mac (F-009), and the menu route needs no extra permission. These are the versions without macOS's own dialog: TellMac's key-press confirmation replaces it, and apps still ask about unsaved work. Not yet run.
+- **Lock screen** presses the Apple menu's Lock Screen by identifier, so it works in any language.
+- **Fill, centre, halves, quarters, restore, emoji and dictation** use menu identifiers (`_zoomFill:`, `startDictation:` and others) rather than titles, which differ by language ("Centre" here).
+- **Dark mode and Bluetooth** use Control Center's switches (see the tables).
+- **Quit all** is two commands: "quit all apps" and "quit all except this one". Both need confirmation and leave Finder alone.
+- **"Show all apps"** now opens the Apps view. Showing hidden apps is "unhide all" or "show hidden apps".
+- **Opening a folder** is one command per folder (Downloads, Documents, Desktop, home, Applications, iCloud Drive), so each phrase is exact.
+- **Open the last download** shows files that can run code (apps, installers, scripts, disk images) in Finder instead of opening them.
+- **Network info** gives the IP address. The Wi-Fi name is hidden from command-line tools on this macOS, so that part waits until TellMac is an app (F-009).
+- **Found automatically** has its own group with three commands: open a Settings pane by name, open System Settings, and run one of your Shortcuts.
+- **Not built yet** (status "later"): move a window to another desktop, clear notifications, Focus modes by name, move to a display by name, and stop/start listening and cancel, which come with speech.
+- **Safety, enforced in code** (Sources/TellMacCore/Safety.swift, Runner.swift):
+  - A confirm-level command runs only with a `Confirmation`, which only a real key press can create.
+  - Hands-only commands may only open something or explain; the list check refuses anything else.
+  - Spoken words never go into a program path or AppleScript source.
+  - Spoken values can't start with "-", so a program can't mistake them for options.
+  - Numbers are range-checked.
+

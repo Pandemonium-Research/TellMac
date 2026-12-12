@@ -1,0 +1,170 @@
+// tellmac: list, inspect and run the starter commands (Part 2, DECISIONS.md D-006 and D-007).
+// Speech comes in Part 3; for now a command is named by its id.
+
+import AppKit
+import TellMacCore
+
+@main
+@MainActor
+struct TellMac {
+    static let usage = """
+        Usage:
+          tellmac list [--group <group>] [--status <status>]   the commands, one per line
+          tellmac show <id>                                    one command, with every way to say it
+          tellmac run <id> [slot=value ...] [--dry-run] [--in <app>]
+          tellmac check                                        check the command list for mistakes
+          tellmac discover                                     what this Mac adds: apps, Settings panes, Shortcuts
+          tellmac try-confirm                                  try the confirmation prompt; runs nothing
+
+        run:
+          slot=value   fills a {slot}, e.g. tellmac run set-volume n=40
+          --dry-run    say what would happen; change nothing
+          --in <app>   bring this app to the front first (by name or bundle id)
+
+        Confirm-level commands run only after you press Return in this terminal (Esc or 10 s cancels).
+        Hands-only commands never run; TellMac opens the place where you do it, or explains.
+
+        Exit codes: 0 done, 1 failed, 2 Accessibility permission missing, 3 not confirmed.
+        """
+
+    static func main() {
+        var args = Array(CommandLine.arguments.dropFirst())
+        guard let verb = args.first else { print(usage); exit(0) }
+        args.removeFirst()
+        let catalog: Catalog
+        do { catalog = try Catalog.bundled() } catch { fail("Can't read the command list: \(error)") }
+
+        switch verb {
+        case "-h", "--help", "help": print(usage)
+        case "list": list(catalog, args)
+        case "show": show(catalog, args)
+        case "run": run(catalog, args)
+        case "check": check(catalog)
+        case "discover": discover()
+        case "try-confirm":
+            let c = Confirmation.askOnTerminal(commandID: "try-confirm", prompt: "TellMac would now run a test command (nothing will happen).")
+            print(c == nil ? "Result: not confirmed." : "Result: confirmed.")
+            exit(c == nil ? 3 : 0)
+        default: fail("Unknown command: \(verb)\n\n\(usage)")
+        }
+    }
+
+    static func list(_ catalog: Catalog, _ args: [String]) {
+        var group: String?, status: String?
+        var i = 0
+        while i < args.count {
+            switch args[i] {
+            case "--group" where i + 1 < args.count: group = args[i + 1]; i += 1
+            case "--status" where i + 1 < args.count: status = args[i + 1]; i += 1
+            default: fail("Unknown option for list: \(args[i])")
+            }
+            i += 1
+        }
+        let commands = catalog.commands.filter {
+            (group == nil || $0.group == group) && (status == nil || $0.status.rawValue == status)
+        }
+        let width = commands.map(\.id.count).max() ?? 10
+        for c in commands {
+            let id = c.id.padding(toLength: width + 2, withPad: " ", startingAt: 0)
+            let safety = c.safety.rawValue.padding(toLength: 12, withPad: " ", startingAt: 0)
+            let status = c.status.rawValue.padding(toLength: 18, withPad: " ", startingAt: 0)
+            print("\(id)\(safety)\(status)\(c.say.first ?? "")")
+        }
+        print("\n\(commands.count) commands")
+    }
+
+    static func show(_ catalog: Catalog, _ args: [String]) {
+        guard let id = args.first, let c = catalog.command(id) else { fail("Usage: tellmac show <id>. See tellmac list.") }
+        print("\(c.id): \(c.title)")
+        print("  group:   \(c.group)")
+        print("  safety:  \(c.safety.rawValue)")
+        print("  status:  \(c.status.rawValue)")
+        print("  sources: \(c.sources.joined(separator: " "))")
+        if !c.slots.isEmpty { print("  slots:   \(c.slots.map { "{\($0)}" }.joined(separator: " "))") }
+        if let note = c.note { print("  note:    \(note)") }
+        let runner = Runner(catalog: catalog, dryRun: true, say: { _ in }, confirm: { _, _ in nil })
+        let example = Dictionary(uniqueKeysWithValues: c.slots.map { ($0, "{\($0)}") })
+        if let plan = try? runner.describe(c, slots: example) { print("  does:    \(plan)") }
+        print("  say:")
+        for phrase in c.say {
+            for variant in (try? Phrase.expand(phrase)) ?? [phrase] { print("    \(variant)") }
+        }
+    }
+
+    static func run(_ catalog: Catalog, _ args: [String]) {
+        guard let id = args.first, !id.hasPrefix("-") else { fail("Usage: tellmac run <id> [slot=value ...] [--dry-run] [--in <app>]") }
+        guard let command = catalog.command(id) else { fail("No command \(id). See tellmac list.") }
+        var slots: [String: String] = [:]
+        var dryRun = false
+        var inApp: String?
+        var i = 1
+        while i < args.count {
+            let a = args[i]
+            if a == "--dry-run" {
+                dryRun = true
+            } else if a == "--in", i + 1 < args.count {
+                inApp = args[i + 1]; i += 1
+            } else if let eq = a.firstIndex(of: "="), eq != a.startIndex {
+                slots[String(a[..<eq])] = String(a[a.index(after: eq)...])
+            } else {
+                fail("Not understood: \(a). Slots are given as name=value.")
+            }
+            i += 1
+        }
+
+        if let inApp, !dryRun {
+            guard AX.isTrusted(prompt: true) else { fail("--in needs the Accessibility permission.", code: 2) }
+            guard let app = NSWorkspace.shared.runningApplications.first(where: {
+                $0.activationPolicy == .regular && ($0.bundleIdentifier == inApp || $0.localizedName?.caseInsensitiveCompare(inApp) == .orderedSame)
+            }) else { fail("\(inApp) isn't running.") }
+            app.activate()
+            let deadline = Date().addingTimeInterval(2)
+            while AX.frontApp()?.processIdentifier != app.processIdentifier, Date() < deadline {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+            }
+            guard AX.frontApp()?.processIdentifier == app.processIdentifier else { fail("\(inApp) didn't come to the front.") }
+        }
+
+        let runner = Runner(catalog: catalog, dryRun: dryRun, say: { print($0) }, confirm: { command, plan in
+            Confirmation.askOnTerminal(commandID: command.id, prompt: "TellMac is about to: \(command.title). It will \(plan).")
+        })
+        let start = Date()
+        do {
+            try runner.run(command, slots: slots)
+            if !dryRun { print(String(format: "Done in %.0f ms.", Date().timeIntervalSince(start) * 1000)) }
+        } catch RunError.notConfirmed(let id) {
+            fail("Not confirmed, so \(id) did nothing.", code: 3)
+        } catch RunError.needsAccessibility {
+            fail("\(RunError.needsAccessibility)", code: 2)
+        } catch {
+            fail("\(id): \(error)")
+        }
+    }
+
+    static func check(_ catalog: Catalog) {
+        let problems = catalog.problems()
+        let variants = catalog.commands.reduce(0) { sum, c in sum + c.say.reduce(0) { $0 + ((try? Phrase.expand($1).count) ?? 0) } }
+        print("\(catalog.commands.count) commands in \(catalog.groupOrder.count) groups, \(variants) ways to say them")
+        for s in Safety.allCases { print("  \(s.rawValue): \(catalog.commands.filter { $0.safety == s }.count)") }
+        for s in Status.allCases { print("  \(s.rawValue): \(catalog.commands.filter { $0.status == s }.count)") }
+        for k in Action.Kind.allCases { print("  kind \(k.rawValue): \(catalog.commands.filter { $0.run.kind == k }.count)") }
+        if problems.isEmpty {
+            print("No problems found.")
+        } else {
+            problems.forEach { print("problem: \($0)") }
+            exit(1)
+        }
+    }
+
+    static func discover() {
+        let apps = Discovery.apps(), panes = Discovery.settingsPanes(), shortcuts = Discovery.shortcuts()
+        print("Apps (\(apps.count)): " + apps.map(\.name).joined(separator: ", "))
+        print("\nSettings panes (\(panes.count)): " + panes.map(\.name).joined(separator: ", "))
+        print("\nShortcuts (\(shortcuts.count)): " + shortcuts.joined(separator: ", "))
+    }
+
+    static func fail(_ message: String, code: Int32 = 1) -> Never {
+        FileHandle.standardError.write(Data((message + "\n").utf8))
+        exit(code)
+    }
+}

@@ -52,6 +52,11 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - the build plan: a JSON command file, a runner with a dry-run mode, and automatic discovery of apps, Settings panes and Shortcuts;
   - the T-005 done-check (BACKLOG.md).
 - **Also asked:** check the 13 methods marked "verify", and read Raycast's window-management commands.
+- **Result (12 Dec 2026):**
+  - Built as planned: `commands.json` (157 commands), the `tellmac` runner with `--dry-run`, and discovery.
+  - The done-check is partly run: 25 commands verified, 0 failed. The on-screen and disruptive commands wait for the user's OK (TESTS.md T-005).
+  - The 13 "verify" methods: F-009. Raycast's window management: docs/command-survey.md.
+  - Some methods differ from the approved draft, for example restart through the Apple menu instead of System Events. Each is listed with its reason under "Changes while building" in docs/starter-commands.md, for the user to review.
 
 ## D-007 · Safety: destructive actions need the keyboard or mouse
 - **Date:** 12 Dec 2026 · **Decided by:** the user ("destructive actions must have a confirm or need to use the keeb/mouse to be safe. this philosophy must be built in")
@@ -62,6 +67,10 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - three levels: **run**, **confirm** and **hands-only**;
   - **confirmation is by key press or click only**, never by voice (user: "key/click confirm only"), so background speech can't approve a destructive action;
   - menu items are classified by the rules in [docs/starter-commands.md](docs/starter-commands.md#safety-levels-d-007).
+- **How it is built in** (12 Dec 2026, `Sources/TellMacCore/Safety.swift` and `Runner.swift`):
+  - A confirm-level command runs only with a `Confirmation` value. Its initializer is private: only reading a real key press from the terminal makes one, and a click will be added with the app. Nothing that hears speech can produce one.
+  - Hands-only commands can only open a place or explain. The command-list check (`tellmac check`, unit tests) refuses anything else.
+  - Spoken values are passed as arguments, never put into a program path, a shell or AppleScript source. Values starting with "-" and out-of-range numbers are refused.
 
 ## Open, not decided
 - **Speech-to-text engine.** Apple's built-in recognizers, Parakeet, Whisper, or something else. Published comparisons conflict and none tests short commands (F-004). Proposed: measure on our own command phrases first (BACKLOG).

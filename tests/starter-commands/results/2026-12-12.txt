@@ -1,0 +1,69 @@
+# T-005 / T-006 / T-007 results, 12 Dec 2026 (macOS 27.2.1, Mac15,3)
+# Repeat: tests/run-unit-tests.sh  and  tests/starter-commands/run-safe.sh
+
+## Unit tests (tests/run-unit-tests.sh)
+✔ Test run with 29 tests in 7 suites passed after 0.013 seconds.
+
+## tests/starter-commands/run-safe.sh
+== 1. check
+157 commands in 15 groups, 1369 ways to say them
+  run: 147
+  confirm: 8
+  hands-only: 2
+  verified: 25
+  untested: 118
+  unconfirmed: 4
+  needs-permission: 2
+  later: 8
+  kind open: 15
+  kind exec: 4
+  kind osa: 7
+  kind keys: 41
+  kind media: 5
+  kind menu: 18
+  kind menu-extra: 2
+  kind control-center: 9
+  kind window: 8
+  kind builtin: 48
+No problems found.
+
+== 2. dry run of every command
+dry runs: 157 passed, 0 failed
+
+== 3. error paths (expected exit code in brackets)
+[1→1] run set-volume n=150 --dry-run :: set-volume: {n} must be a number from 0 to 100, not "150"
+[1→1] run go-to-desktop n=twelve --dry-run :: go-to-desktop: {n} must be a number from 1 to 9, not "twelve"
+[1→1] run open-app app=-n /etc --dry-run :: open-app: {app} can't start with "-"
+[1→1] run open-app --dry-run :: open-app: missing value for {app}
+[1→1] run open-app bogus=1 --dry-run :: open-app: open-app has no {bogus}
+[1→1] run nosuch :: No command nosuch. See tellmac list.
+[3→3] run empty-trash :: Not confirmed, so empty-trash did nothing.
+[3→3] try-confirm :: Result: not confirmed.
+[0→0] run set-volume n=seventy --dry-run :: [dry run] set-volume (run): AppleScript: on run argv; set volume output volume ((item 1 of argv) as integer); return output volume of (get volume settings); end run (with 70)
+
+== 4. live runs, read back
+start: volume 38, microphone 58, muted false
+volume-up → 48
+volume-down → 38
+set-volume twenty five → 25
+set-volume 38 → 38
+mute → muted true
+unmute → muted false
+mic-mute → microphone 0
+mic-unmute → microphone 58
+battery:  -InternalBattery-0 (id=…)	100%; charged; 0:00 remaining present: true
+repeat (battery again):  -InternalBattery-0 (id=…)	100%; charged; 0:00 remaining present: true
+wifi-on (already on, no change): Wi-Fi Power (en0): On
+network-info: Connected to Wi-Fi; macOS hides the network's name until TellMac has the Location permission. IP address: <redacted> 
+keep-awake n=1 → running: /usr/bin/caffeinate
+stop-keep-awake → still running: no
+stop-keep-awake again: TellMac wasn't keeping the Mac awake.
+eject-all: No disks to eject.
+vpn-connect: vpn-connect: say which VPN: <redacted>
+run-shortcut: run-shortcut: you have no Shortcut called Morning
+sound-output nosuch: sound-output: no sound output called nosuch; there are: <redacted>
+delete-immediately: Deleting for good can't be undone, so TellMac won't do it. In Finder, select the files and press ⌥⌘⌫ yourself.
+help: 16 lines
+window-to-desktop: window-to-desktop: not built yet: Talon's method (hold the title bar, press ⌃N) drives the mouse; left for later.
+hide-menu-bar: hide-menu-bar: macOS hasn't allowed this app to control System Events (System Settings > Privacy & Security > Automation)
+end: volume 38 (was 38), microphone 58 (was 58), muted false (was false)
