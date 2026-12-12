@@ -57,9 +57,13 @@ public final class Listener: @unchecked Sendable {
         }
         let status = await AssetInventory.status(forModules: [transcriber])
         guard status == .installed else { throw ListenerError.modelUnavailable("\(status)") }
-        let silence = AVAudioPCMBuffer(pcmFormat: AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1)!, frameCapacity: 8000)!
-        silence.frameLength = 8000
-        _ = try await transcribe(AudioClip(buffers: [silence]))
+        // Warm up with half a second of silence in the microphone's own format, so the first command is fast.
+        let micFormat = microphone ? engine.inputNode.outputFormat(forBus: 0) : AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1)!
+        let frames = AVAudioFrameCount(max(micFormat.sampleRate, 16000) / 2)
+        if micFormat.sampleRate > 0, let silence = AVAudioPCMBuffer(pcmFormat: micFormat, frameCapacity: frames) {
+            silence.frameLength = frames
+            _ = try await transcribe(AudioClip(buffers: [silence]))
+        }
     }
 
     /// Starts keeping microphone audio.
@@ -95,9 +99,11 @@ public final class Listener: @unchecked Sendable {
         guard let target = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
             throw ListenerError.modelUnavailable("no audio format")
         }
+        // Join the microphone's small chunks and convert once: a converter per chunk was slow (about
+        // 300 ms per command) and reset the resampler at every chunk boundary (T-009).
         let (stream, input) = AsyncStream<AnalyzerInput>.makeStream()
-        for buffer in clip.buffers {
-            if let converted = Listener.convert(buffer, to: target) { input.yield(AnalyzerInput(buffer: converted)) }
+        if let joined = Listener.join(clip.buffers), let converted = Listener.convert(joined, to: target) {
+            input.yield(AnalyzerInput(buffer: converted))
         }
         input.finish()
         let collector = Task { () -> String in
@@ -122,6 +128,27 @@ public final class Listener: @unchecked Sendable {
         guard let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)) else { return AudioClip(buffers: []) }
         try file.read(into: buffer)
         return AudioClip(buffers: [buffer])
+    }
+
+    /// One buffer holding all the given buffers, which share a format.
+    static func join(_ buffers: [AVAudioPCMBuffer]) -> AVAudioPCMBuffer? {
+        guard let first = buffers.first else { return nil }
+        if buffers.count == 1 { return first }
+        let total = buffers.reduce(0) { $0 + Int($1.frameLength) }
+        guard let out = AVAudioPCMBuffer(pcmFormat: first.format, frameCapacity: AVAudioFrameCount(total)) else { return nil }
+        let channels = Int(first.format.channelCount)
+        var offset = 0
+        for b in buffers where b.format == first.format {
+            let n = Int(b.frameLength)
+            if let src = b.floatChannelData, let dst = out.floatChannelData {
+                for c in 0..<channels { (dst[c] + offset).update(from: src[c], count: n) }
+            } else if let src = b.int16ChannelData, let dst = out.int16ChannelData {
+                for c in 0..<channels { (dst[c] + offset).update(from: src[c], count: n) }
+            }
+            offset += n
+        }
+        out.frameLength = AVAudioFrameCount(offset)
+        return out
     }
 
     static func copy(_ buffer: AVAudioPCMBuffer) -> AVAudioPCMBuffer? {

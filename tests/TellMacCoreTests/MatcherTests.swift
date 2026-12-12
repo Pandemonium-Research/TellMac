@@ -35,6 +35,12 @@ import Testing
         ("show safari", "switch-to-app"),
         ("mute the mic", "mic-mute"),
         ("empty the bin", "empty-trash"),
+        // From the first spoken test (T-009):
+        ("Open text edit.", "open-app"),
+        ("Open new window.", "new-window"),
+        ("Open YouTube in Safari, please.", "open-site"),
+        ("Can you open safari please", "open-app"),
+        ("Move, right?", "next-desktop"),
     ])
     func matches(text: String, id: String) {
         #expect(match(text)?.command.id == id, "\(text)")
@@ -42,12 +48,15 @@ import Testing
 
     @Test func slotValues() {
         #expect(match("set the volume to 40%")?.slots == ["n": "40"])
-        #expect(match("put notes and safari side by side")?.slots == ["app1": "notes", "app2": "safari"])
+        #expect(match("put notes and safari side by side")?.slots == ["app1": "Notes", "app2": "Safari"])
+        #expect(match("Open text edit.")?.slots == ["app": "TextEdit"])
+        #expect(match("Open YouTube in Safari, please.")?.slots == ["site": "youtube", "browser": "Safari"])
         #expect(match("search youtube for lo-fi beats")?.slots == ["engine": "youtube", "text": "lo fi beats"])
-        #expect(match("open bluetooth settings")?.slots == ["pane": "bluetooth"])
+        #expect(match("open bluetooth settings")?.slots == ["pane": "Bluetooth"])
     }
 
-    @Test(arguments: ["hello there", "open nosuchapp", "set the volume to 400", "go to desktop 20", ""])
+    @Test(arguments: ["hello there", "open nosuchapp", "set the volume to 400", "go to desktop 20", "",
+                      "Don't close the window", "do not quit safari", "open safari in notes"])
     func noMatch(_ text: String) {
         #expect(match(text) == nil, "\(text)")
     }

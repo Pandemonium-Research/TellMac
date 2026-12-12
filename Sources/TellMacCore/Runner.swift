@@ -97,7 +97,9 @@ public final class Runner {
     func checkSlots(_ command: Command, _ raw: [String: String]) throws -> [String: String] {
         var out: [String: String] = [:]
         for (name, value) in raw {
-            guard command.slots.contains(name) else { throw RunError.badSlot("\(command.id) has no {\(name)}") }
+            // "browser" is added by the matcher for "… in Safari" on website and search commands.
+            let allowed = command.slots.contains(name) || (name == "browser" && Matcher.browserCommands.contains(command.id))
+            guard allowed else { throw RunError.badSlot("\(command.id) has no {\(name)}") }
             let v = value.trimmingCharacters(in: .whitespacesAndNewlines)
             if v.isEmpty { continue }
             if let range = command.ranges?[name] {
@@ -136,7 +138,7 @@ public final class Runner {
         let a = command.run
         switch a.kind {
         case .open:
-            if let u = try fill(a.url, slots, url: true) { return "open \(u)" }
+            if let u = try fill(a.url, slots, url: true) { return "open \(u)" + (slots["browser"].map { " in \($0)" } ?? "") }
             if let p = try fill(a.path, slots) { return "open \(p)" }
             let extra = (a.args ?? []).isEmpty ? "" : " with \((a.args ?? []).joined(separator: " "))"
             if let b = a.bundle { return "open the app \(b)\(extra)" }
@@ -177,7 +179,7 @@ public final class Runner {
         case .open:
             var args: [String]
             if let u = try fill(a.url, slots, url: true) {
-                args = [u]
+                args = slots["browser"].map { ["-a", $0, u] } ?? [u]
             } else if let p = try fill(a.path, slots) {
                 args = [(p as NSString).expandingTildeInPath]
             } else if let b = a.bundle {

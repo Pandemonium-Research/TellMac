@@ -137,13 +137,13 @@ enum Builtins {
                 url = "https://" + name
             }
             guard let url else { throw RunError.notFound("no website called \(name) in TellMac's list") }
-            try openURL(url, say)
+            try openURL(url, say, in: slots["browser"])
         case "search":
             let engine = try slot("engine").lowercased()
             guard let template = runner.catalog.searchEngines[engine] else {
                 throw RunError.notFound("TellMac can't search \(engine); it knows \(runner.catalog.searchEngines.keys.sorted().joined(separator: ", "))")
             }
-            try openURL(try runner.fill(template, ["text": try slot("text")], url: true) ?? "", say)
+            try openURL(try runner.fill(template, ["text": try slot("text")], url: true) ?? "", say, in: slots["browser"])
         case "open-settings":
             let spoken = try slot("pane")
             guard let pane = Discovery.pane(named: spoken) else { throw RunError.notFound("no Settings pane called \(spoken)") }
@@ -307,10 +307,10 @@ enum Builtins {
         }
     }
 
-    static func openURL(_ url: String, _ say: (String) -> Void) throws {
-        let r = try Proc.run("/usr/bin/open", [url])
+    static func openURL(_ url: String, _ say: (String) -> Void, in browser: String? = nil) throws {
+        let r = try Proc.run("/usr/bin/open", (browser.map { ["-a", $0] } ?? []) + [url])
         guard r.status == 0 else { throw RunError.failed("couldn't open \(url)") }
-        say("Opened \(url).")
+        say("Opened \(url)" + (browser.map { " in \($0)." } ?? "."))
     }
 
     static func newest(in folder: URL, where keep: (URL) -> Bool) -> URL? {

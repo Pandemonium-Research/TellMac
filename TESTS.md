@@ -14,7 +14,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-006 | Unit tests: phrases, safety rules, keys, shortcut decoding, window layouts, desktop choice, the command list, the matcher | Automated (Swift Testing) | 12 Dec 2026 | ✅ 38 tests pass |
 | T-007 | `tellmac` dry runs, error paths and exit codes | Scripted | 12 Dec 2026 | ✅ 157 of 157 dry runs; 9 of 9 error cases |
 | T-008 | Speech engines on TellMac's commands: accuracy, time, memory | Benchmark | 12 Dec 2026 | ✅ Done: 8 engines × 3 sets; F-011 |
-| T-009 | Live listening (`tellmac listen`, D-009) | Scripted + manual | 12 Dec 2026 | ⏳ File path ✅ 32 of 32, 59 ms; live key and microphone ✅ smoke test; your spoken test not run yet |
+| T-009 | Live listening (`tellmac listen`, D-009) | Scripted + manual | 12 Dec 2026 | ⚠️ First spoken try: 3 of 6, about 350 ms. Fixed (speed and matching); retest pending |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -184,7 +184,24 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - ✅ The microphone heard the room ("That's right, D."); no command matched, so nothing ran.
   - ✅ Ctrl-C printed the summary.
   - That first live clip took 243 ms from letting go.
-- **Still to run:** the user speaks about 20 commands at test apps, including one confirm-level command and one unknown phrase. Timings are logged to `~/Library/Caches/TellMac/listen-log.tsv` (local only).
+- **First spoken try by the user, 12 Dec 2026:** ❌ 3 of 6 matched, and it was slow.
+  - Time from letting go: 1,410 ms for the first command, then 341–392 ms.
+  - Matched: "Open Safari.", "Move left.", "Move, right?".
+  - Not matched: "Open text edit.", "Open new window." and "Open YouTube in Safari, please.".
+- **Fixes:**
+  - **Speed:** the microphone's small chunks are now joined and converted once. A converter per chunk cost about 300 ms and reset the resampler at every chunk boundary. A warm-up in the microphone's format avoids the slow first command.
+  - **Matching:**
+    - app and pane names ignore spaces, and the real name is passed on ("text edit" → TextEdit);
+    - polite words at the start or end are ignored;
+    - a leading "open" or "show" is dropped if nothing else matches;
+    - "… in <browser>" works on website and search commands.
+- **After the fixes:**
+  - The simulated presses took 146 ms for the first, then 96–98 ms.
+  - The 3 failed sentences now match.
+  - "Don't close the window" still matches nothing.
+  - Unit tests have new cases, 38 tests pass.
+  - The engine comparison is unchanged: Apple 74.5%, 89.2%, 100%.
+- **Still to run:** the user's spoken retest (about 20 commands, one confirm-level, one unknown phrase). Timings are logged to `~/Library/Caches/TellMac/listen-log.tsv` (local only).
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

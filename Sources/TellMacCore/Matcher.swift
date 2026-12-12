@@ -15,20 +15,26 @@ public struct Match: Sendable {
     public let fixedWords: Int
 }
 
-/// What slot values may be. Names are compared after `Matcher.normalize`.
+/// What slot values may be. Names are compared after `Matcher.normalize`, ignoring spaces, and the
+/// real name is passed on: "text edit" means TextEdit.
 public struct SlotValues: Sendable {
-    public var apps: [String]
+    struct Name: Sendable { let words: String; let compact: String; let display: String }
+    var apps: [Name]
+    var panes: [Name]
     public var websites: Set<String>
     public var searchEngines: Set<String>
-    public var panes: [String]
     public var shortcuts: Set<String>
+
+    static func names(_ list: [String]) -> [Name] {
+        list.map { let w = Matcher.normalizedText($0); return Name(words: w, compact: w.replacingOccurrences(of: " ", with: ""), display: $0) }
+    }
 
     public init(apps: [String] = [], websites: Set<String> = [], searchEngines: Set<String> = [],
                 panes: [String] = [], shortcuts: Set<String> = []) {
-        self.apps = apps.map(Matcher.normalizedText)
+        self.apps = Self.names(apps)
+        self.panes = Self.names(panes)
         self.websites = Set(websites.map(Matcher.normalizedText))
         self.searchEngines = Set(searchEngines.map(Matcher.normalizedText))
-        self.panes = panes.map(Matcher.normalizedText)
         self.shortcuts = Set(shortcuts.map(Matcher.normalizedText))
     }
 
@@ -39,25 +45,32 @@ public struct SlotValues: Sendable {
                    shortcuts: Set(Discovery.shortcuts()))
     }
 
-    func accepts(_ slot: String, _ value: String, range: [Int]?) -> Bool {
+    static func find(_ value: String, in names: [Name], prefix: Bool) -> String? {
+        let compact = value.replacingOccurrences(of: " ", with: "")
+        if let n = names.first(where: { $0.words == value || $0.compact == compact }) { return n.display }
+        // "chrome" for Google Chrome; panes also by their start ("display" for Displays).
+        return names.first(where: { $0.words.hasSuffix(" " + value) || $0.words.hasPrefix(value + " ") || (prefix && $0.compact.hasPrefix(compact)) })?.display
+    }
+
+    /// The value to pass on for a slot, or nil when the words can't be that slot.
+    func value(_ slot: String, _ words: String, range: [Int]?) -> String? {
         switch slot {
-        case "app", "app1", "app2":
-            // "chrome" for Google Chrome, "code" for Visual Studio Code's short name is not accepted.
-            return apps.contains { $0 == value || $0.hasSuffix(" " + value) || $0.hasPrefix(value + " ") }
+        case "app", "app1", "app2", "browser":
+            return Self.find(words, in: apps, prefix: false)
         case "site":
-            return websites.contains(value) || value.range(of: #"^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$"#, options: .regularExpression) != nil
+            if websites.contains(words) { return words }
+            return words.range(of: #"^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$"#, options: .regularExpression) != nil ? words : nil
         case "engine":
-            return searchEngines.contains(value)
+            return searchEngines.contains(words) ? words : nil
         case "pane":
-            let v = value.replacingOccurrences(of: "wifi", with: "wi fi")
-            return panes.contains { $0 == v || $0.hasPrefix(v) }
+            return Self.find(words.replacingOccurrences(of: "wifi", with: "wi fi"), in: panes, prefix: true)
         case "shortcut":
-            return shortcuts.contains(value)
+            return shortcuts.contains(words) ? words : nil
         case "n":
-            guard let n = Numbers.parse(value) else { return false }
-            return range.map { n >= $0[0] && n <= $0[1] } ?? true
+            guard let n = Numbers.parse(words) else { return nil }
+            return range.map { n >= $0[0] && n <= $0[1] } ?? true ? words : nil
         default:
-            return true  // free text: {text}, {device}, {focus}, {name}
+            return words  // free text: {text}, {device}, {focus}, {name}
         }
     }
 }
@@ -117,9 +130,42 @@ public final class Matcher: Sendable {
 
     static func normalizedText(_ text: String) -> String { normalize(text).joined(separator: " ") }
 
-    /// The best match for the text, or nil when nothing fits.
+    /// Polite words that may come before or after a command (T-009).
+    static let leadingFillers = [["please"], ["can", "you"], ["could", "you"], ["would", "you"], ["will", "you"],
+                                 ["hey"], ["ok"], ["okay"], ["tellmac"], ["tell", "mac"]]
+    static let trailingFillers = [["please"], ["for", "me"], ["thanks"], ["thank", "you"], ["now"]]
+    /// Commands whose website or search may open in a named browser: "… in Safari".
+    static let browserCommands: Set<String> = ["open-site", "web-search", "search-site"]
+
+    /// The best match for the text, or nil when nothing fits. Tries the words as said; then without
+    /// polite words; then without a leading "open" or "show"; then without "in <browser>" at the end.
     public func match(_ text: String, values: SlotValues) -> Match? {
-        let words = Matcher.normalize(text)
+        var words = Matcher.normalize(text)
+        if let m = exact(words, values) { return m }
+        var trimmed = true
+        while trimmed {
+            trimmed = false
+            for f in Self.leadingFillers where words.count > f.count && Array(words.prefix(f.count)) == f {
+                words.removeFirst(f.count); trimmed = true
+            }
+            for f in Self.trailingFillers where words.count > f.count && Array(words.suffix(f.count)) == f {
+                words.removeLast(f.count); trimmed = true
+            }
+        }
+        if let m = exact(words, values) { return m }
+        if words.count > 1, ["open", "show"].contains(words[0]), let m = exact(Array(words.dropFirst()), values) { return m }
+        // "… in Safari": only for opening a website or a search, and only for a real app.
+        if words.count > 2, let at = words.lastIndex(where: { $0 == "in" || $0 == "on" || $0 == "using" }), at > 0, at < words.count - 1,
+           let browser = values.value("browser", words[(at + 1)...].joined(separator: " "), range: nil),
+           let m = exact(Array(words[..<at]), values), Self.browserCommands.contains(m.command.id) {
+            var slots = m.slots
+            slots["browser"] = browser
+            return Match(command: m.command, slots: slots, phrase: m.phrase + " in {browser}", fixedWords: m.fixedWords)
+        }
+        return nil
+    }
+
+    func exact(_ words: [String], _ values: SlotValues) -> Match? {
         guard !words.isEmpty else { return nil }
         var best: (pattern: Pattern, slots: [String: String], slotWords: Int)?
         for p in patterns {
@@ -149,10 +195,10 @@ public final class Matcher: Sendable {
                 guard words.count - w - after >= 1 else { return nil }
                 for end in (w + 1)...(words.count - after) {
                     let value = words[w..<end].joined(separator: " ")
-                    if let earlier = slots[name], earlier != value { continue }
-                    guard values.accepts(name, value, range: ranges?[name]) else { continue }
+                    if let earlier = slots[name], Matcher.normalizedText(earlier) != value { continue }
+                    guard let accepted = values.value(name, value, range: ranges?[name]) else { continue }
                     var next = slots
-                    next[name] = value
+                    next[name] = accepted
                     if let done = go(t + 1, end, next) { return done }
                 }
                 return nil

@@ -296,3 +296,19 @@ Full results: [tests/speech/results/2026-12-12.md](tests/speech/results/2026-12-
 - **WhisperKit now lives at `argmaxinc/argmax-oss-swift`.** Its server dependencies (Vapor, OpenAPI) are optional and off by default.
 - **FluidAudio's streaming model** returns nothing from `process()`; the whole transcript comes from `finish()`. It needs silence around speech to keep the first and last words.
 - **First load of a Core ML model** (download plus compiling for the Neural Engine) took 1–5 minutes; later loads took 0.2–30 s. macOS sometimes recompiles: Parakeet v2 once took 24 s and 440 MB, otherwise 0.2 s and 92 MB.
+
+## F-012 · Live listening: what the first spoken test showed (measured, 12 Dec 2026)
+From T-009.
+- **Audio from the microphone arrives in small chunks,** about 1,024 frames at 48 kHz, roughly 47 a second.
+  - Creating an `AVAudioConverter` for each chunk made recognition take about 350 ms per command, and 1.4 s for the first one.
+  - Joining the chunks and converting once brought it to about 97 ms; the first command after start-up took 146 ms.
+  - A file of the same length took 59 ms, because it arrives as one buffer and is already at 16 kHz.
+- **People don't say commands exactly as written.** Of 6 spoken tries, 3 failed on wording, not on recognition, which was right each time:
+  - "Open text edit." (the app is "TextEdit", one word);
+  - "Open new window." (an extra "open");
+  - "Open YouTube in Safari, please." (politeness, and naming the browser).
+
+  The matcher now allows for these, in narrow ways (T-009). Freer phrasing is a job for the planned LLM fallback.
+- **The microphone hears the room.** Simulated presses picked up nearby speech ("Reflect the ironies of life."). Nothing matched, so nothing ran, but it shows why always-on listening needs a wake word (D-009).
+- **A Carbon global hotkey (`RegisterEventHotKey`) also fires for simulated key presses,** which made automated smoke tests possible.
+
