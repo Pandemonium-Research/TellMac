@@ -7,14 +7,13 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Part 2: starter command list, built** (D-006, D-007).
   - What was built: `tellmac` and the `TellMacCore` library; 157 commands in `commands.json`; unit tests.
   - Checks: TESTS.md T-005 to T-007.
-  - Done-check: 108 of 157 commands verified, including the on-screen ones (T-005). The rest are listed below.
+  - Done-check: 124 of 157 commands verified, including the on-screen and disruptive ones (T-005). The rest are listed below.
 
 ## Next
-- **Finish Part 2's done-check (T-005).** Each item needs the user's OK.
-  - Disruptive, one at a time: lock, sleep, displays off, screen saver, Siri, Wi-Fi off, Bluetooth on.
-  - Clipboard commands (copy, cut, paste, clear clipboard, screenshot to clipboard, copy last screenshot), ideally with the clipboard saved and put back.
-  - Media keys (they may start Music), dictation (microphone), go back and forward.
-  - Try the confirmation prompt in a real terminal (`! .build/debug/tellmac try-confirm`).
+- **Finish Part 2's done-check (T-005).** Small, and each item needs the user:
+  - Try the confirmation prompt in a real terminal: `.build/debug/tellmac try-confirm`, then Return, Esc, or wait 10 s.
+  - One real confirm-level run on something harmless, such as force-quitting TextEdit with no documents open.
+  - Set up page history for go-back and go-forward. Try next and previous track while music plays.
   - Optional: allow System Events (Automation) so menu-bar hiding can work.
 - **Part 3: speech to text** (D-005). Scope and done-check still to be agreed; see the speech comparison below. Its test phrases can come from the starter list.
 

@@ -10,7 +10,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-002 | `tellmac-menus` arguments, errors and exit codes | Manual | 12 Dec 2026 | ⚠️ 9 of 10 cases checked |
 | T-003 | Part 1 done-check: menus of Safari, Finder, Notes, VS Code | Scripted, manual set-up | 12 Dec 2026, 3 runs plus 1 before a fix | ✅ Pass; F-005 |
 | T-004 | Probes of raw shortcut values and section headings | Exploration | 12 Dec 2026 | Found 3 decoding bugs, all fixed; F-006 |
-| T-005 | Starter commands work on this Mac (D-006 done-check) | Scripted + on-screen | 12 Dec 2026 | ⚠️ 108 of 157 verified. 8 failed at first and were fixed. 4 ran without a read-back. The disruptive ones wait for your OK |
+| T-005 | Starter commands work on this Mac (D-006 done-check) | Scripted + on-screen | 12 Dec 2026 | ⚠️ 124 of 157 verified. 8 failed at first and were fixed. 6 ran without a read-back. 17 not run: confirm-level, or nothing to act on |
 | T-006 | Unit tests: phrases, safety rules, keys, shortcut decoding, window layouts, desktop choice, the command list | Automated (Swift Testing) | 12 Dec 2026 | ✅ 33 tests pass |
 | T-007 | `tellmac` dry runs, error paths and exit codes | Scripted | 12 Dec 2026 | ✅ 157 of 157 dry runs; 9 of 9 error cases |
 
@@ -82,23 +82,25 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - [results/2026-12-12.txt](tests/starter-commands/results/2026-12-12.txt): the scripted checks.
   - [results/2026-12-12-onscreen.md](tests/starter-commands/results/2026-12-12-onscreen.md): the on-screen checks, run with the user's OK ("go ahead but careful").
   - Personal details are left out of both.
-- **Result, 12 Dec 2026:** 108 of 157 commands verified.
+- **Result, 12 Dec 2026:** 124 of 157 commands verified, in two rounds of on-screen checks plus the scripted ones.
 
 | Status | Commands | Notes |
 |---|---|---|
-| verified | 108 | run through `tellmac` and read back, except bluetooth-on, checked only by the F-009 probe |
-| of those, failed at first and fixed | 8 (included in the 108) | next/previous/go-to desktop, show-desktop, app-windows, force-quit-window, notification-center, side-by-side. Dark mode also failed when run twice in a row, until fixed (F-010) |
-| unconfirmed | 4 | stage-manager-on/off (Apple's one-time introduction), hidden-files, reload |
+| verified | 124 | run through `tellmac` and read back |
+| of those, failed at first and fixed | 8 (included in the 124) | next/previous/go-to desktop, show-desktop, app-windows, force-quit-window, notification-center, side-by-side. Dark mode also failed when run twice in a row, until fixed (F-010) |
+| unconfirmed | 6 | stage-manager-on/off (Apple's one-time introduction), hidden-files, reload, next-track, previous-track (nothing playing) |
 | needs permission | 2 | menu-bar hiding (System Events) |
 | later | 8 | not built yet |
-| untested | 35 | listed below |
+| untested | 17 | listed below |
 
-- **Untested, waiting for a separate OK:**
-  - disruptive: sleep, lock, displays-off, screen-saver, Siri, wifi-off, bluetooth-on (as a `tellmac` run);
-  - would replace the clipboard: copy, cut, paste, paste-plain, clear-clipboard, screenshot-clipboard, copy-last-screenshot;
-  - would start music: play-pause, next/previous track;
-  - turns on the microphone: dictation.
-- **Untested, nothing to act on here:** open-last-download (would open a personal file), eject-all (no disks), vpn-connect and vpn-disconnect, run-shortcut (no Shortcuts), sound-output, wifi-on (already on), next-display (one display; its refusal works).
+- **The second round (disruptive, clipboard, media, dictation)** ran with the user's OK for each disruptive command. Details are in the on-screen results.
+- **Untested, nothing to act on here:**
+  - open-last-download (would open a personal file);
+  - eject-all (no disks);
+  - vpn-connect and vpn-disconnect;
+  - run-shortcut (no Shortcuts);
+  - sound-output;
+  - next-display (one display; its refusal works).
 - **Untested, still to set up:** go-back and go-forward (the test's page history didn't load).
 - **Never run for real:** the 8 confirm-level commands. They have dry runs plus a confirm-then-cancel test: with no key press, empty-trash exits 3 and does nothing.
 

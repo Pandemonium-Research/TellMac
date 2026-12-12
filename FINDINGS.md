@@ -250,3 +250,8 @@ From the on-screen part of T-005 ([results](tests/starter-commands/results/2026-
 - **The screenshot folder setting** (`com.apple.screencapture location`) can hold a literal `~/…` path, which has to be expanded.
 - **Safari reopens the previous session on launch** on this Mac. A test must never assume tab 1 is its own.
 - **System Settings quits** when its last window closes.
+- **Sleep:** `pmset sleepnow` turns the display off at once, but the Mac only enters sleep about 5 s later. Waking it in between cancels the sleep, and the power log then shows no sleep entry.
+- **The play key with nothing playing opens Music,** as the real key does.
+- **Dictation is switched off on this Mac.** Pressing Start Dictation… brings up macOS's "enable Dictation?" question.
+- **Turning Wi-Fi back on took 7 s** to get an address again.
+- **Locking works through the Apple menu's Lock Screen** pressed in any app, with no shortcut and no permission beyond Accessibility. The locked state can be read from `CGSessionCopyCurrentDictionary` (`CGSSessionScreenIsLocked`).

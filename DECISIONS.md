@@ -55,7 +55,8 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Result (12 Dec 2026):**
   - Built as planned: `commands.json` (157 commands), the `tellmac` runner with `--dry-run`, and discovery.
   - The done-check is partly run: 25 commands verified, 0 failed. The on-screen and disruptive commands wait for the user's OK (TESTS.md T-005).
-  - On-screen checks run with the user's OK ("go ahead but careful"): 108 of 157 verified. 8 commands didn't work at first; they were fixed by changing how they run (F-010). The disruptive ones still wait.
+  - On-screen checks run with the user's OK ("go ahead but careful"): 108 of 157 verified. 8 commands didn't work at first; they were fixed by changing how they run (F-010).
+  - A second round ran the disruptive commands, each approved by the user, plus the clipboard, media and dictation ones: 124 of 157 verified.
   - The 13 "verify" methods: F-009. Raycast's window management: docs/command-survey.md.
   - Some methods differ from the approved draft, for example restart through the Apple menu instead of System Events. Each is listed with its reason under "Changes while building" in docs/starter-commands.md, for the user to review.
 

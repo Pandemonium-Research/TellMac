@@ -6,7 +6,7 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
 
 **Status:** Mac only, written in Swift.
 - **Part 1 is done:** `tellmac-menus`, a command-line tool that lists an app's menu items (results in [FINDINGS.md](FINDINGS.md), F-005 and F-006).
-- **Part 2 is built:** `tellmac`, which runs the 157 starter commands by name, with the safety levels built in (D-007). 108 are verified on this Mac; the disruptive ones (sleep, lock, Wi-Fi off and others) wait for the user's OK (TESTS.md T-005).
+- **Part 2 is built:** `tellmac`, which runs the 157 starter commands by name, with the safety levels built in (D-007). 124 are verified on this Mac (TESTS.md T-005). The 8 confirm-level ones (restart, empty the Bin and others) have only been dry-run.
 - **Next:** speech to text (Part 3). The rest of the design is not decided.
 
 - [`DECISIONS.md`](DECISIONS.md): what has been decided, by whom and why.
