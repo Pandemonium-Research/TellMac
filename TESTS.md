@@ -453,6 +453,15 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 - **Unit tests:** 49 pass. `tellmac check` finds no problems.
 - **Not yet seen live:** the spring, the wave following the voice, and clicking Stop / Run on the new buttons. `tellmac panel-demo` plays every state on screen in 45 s, for the user to try.
 - **Heard words (the user's choice):** pictures checked: "“Open Safari”" while working, and an opened-up pill for "“Open the pod bay doors”" with "No command matches, so nothing was done".
+- **Live words:**
+  - **Pictures:** the caption line, with and without a notch; a long sentence is cut at the start ("…second note and then type hello world in the search bar").
+  - **Through the live recognizer, with spoken files** (`say -o`, played nowhere; `tellmac listen --file … --show-words --dry-run`):
+    - "Hey Mac, um, open Safari and then YouTube": 14 updates; captions "open" … "open Safari and then YouTube". In intent style: "→ Open Safari" … "→ Open Safari, then open youtube".
+    - "Click on the second note and then type hello world in the search bar": 22 updates, word by word.
+    - The final text was the same with live words on and off, for both files.
+    - Fixed after the first run: a lone "Hey" showed before "Mac".
+  - **Unit tests:** 52 pass, with 3 new ones for tidying and both styles.
+  - **`tellmac settings`:** shows the caption setting; an unknown value is refused, and nothing is written.
 
 ### The user's live test log, 12 Dec 2026 (conversation mode: Notes, WhatsApp, Safari, Spotify)
 Recorded without the names or note titles it contained.

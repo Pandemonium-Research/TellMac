@@ -24,6 +24,7 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
     - **Compact,** like the notch widened, while listening (with a live sound wave), working, in conversation or typing mode (with Stop), and for short results ("Opened Safari").
     - **Expanded** for answers, errors, questions, and for words heard that no command matched. Confirm-level commands are confirmed there by a click or ⌥Return.
     - **What it heard** shows while it works, for at least 0.8 s, before the result replaces it.
+    - **Live words** appear under the notch while you speak: your words without "Hey Mac" and "um" (the default), or the command they match so far: `tellmac settings caption intent`.
     - Each kind of command has its own icon.
     - Without a notch, it floats below the menu bar.
     - Pictures: [with a notch](docs/images/pill.png), [without](docs/images/pill-no-notch.png).

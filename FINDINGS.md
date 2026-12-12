@@ -550,3 +550,10 @@ Test T-017.
 - **Order matters for the stage.** The content is pinned to the top centre of the island, so the island has to be sized before the content is laid out. Otherwise the content is pushed up out of view (the first pictures came out empty).
 - **Symbols in one colour:** filled symbols with a mark inside ("?" in a circle) lose the mark. They get a white mark on the colour instead.
 
+## F-023 · Live words from the recognizer (12 Dec 2026)
+Test T-017.
+- **The recording's recognizer can report its running guess as you speak** (`.volatileResults`) without changing the final text. Two spoken test files gave the same final text, with live words on and off.
+- **Partial words are rough at first** ("cl", "click", "click on the 2"). When part of a sentence is settled, the running text can briefly cover less than before ("open Safari and then YouTube" → "open"), until the next guess arrives. A shorter version of the same words is therefore ignored for half a second.
+- **The wake word arrives a word at a time** ("Hey" before "Mac"). A caption that could be the start of a wake word is hidden.
+- **Not measured yet:** whether live words add to the time from the end of speech to the text (it was 50–100 ms).
+

@@ -152,6 +152,8 @@ public final class NotchPanel: NSObject {
     let icon = SymbolView()
     let wave = WaveView()
     let wingLabel = NSTextField(labelWithString: "")
+    /// Live words while you speak, under the notch (D-017): the latest words, older ones cut off at the left.
+    let caption = NSTextField(labelWithString: "")
     let title = NSTextField(labelWithString: "")
     let detail = NSTextField(wrappingLabelWithString: "")
     let runButton = CapsuleButton("Run  ⌥↩", fill: .systemBlue)
@@ -205,6 +207,9 @@ public final class NotchPanel: NSObject {
         wingLabel.font = .systemFont(ofSize: 12.5, weight: .medium)
         wingLabel.textColor = NSColor(white: 1, alpha: 0.92)
         wingLabel.lineBreakMode = .byTruncatingTail
+        caption.font = .systemFont(ofSize: 13, weight: .medium)
+        caption.textColor = NSColor(white: 1, alpha: 0.95)
+        caption.lineBreakMode = .byTruncatingHead
         title.font = .systemFont(ofSize: 13.5, weight: .semibold)
         title.textColor = .white
         title.lineBreakMode = .byTruncatingTail
@@ -219,7 +224,7 @@ public final class NotchPanel: NSObject {
         }
         stopButton.symbol = "xmark"
         stopButton.setAccessibilityLabel("Stop")
-        for v in [icon, wave, wingLabel, title, detail, runButton, cancelButton, stopButton] as [NSView] { stage.addSubview(v) }
+        for v in [icon, wave, wingLabel, caption, title, detail, runButton, cancelButton, stopButton] as [NSView] { stage.addSubview(v) }
     }
 
     // MARK: Icons
@@ -258,18 +263,32 @@ public final class NotchPanel: NSObject {
         var buttons = false
         var pulse = false
         var autoHide: Double? = nil
+        /// Live words under the notch while listening.
+        var caption: String? = nil
+    }
+
+    /// The words heard so far in the current recording (`setLiveWords`), and the state on show.
+    var liveWords: String?
+    var current: PanelState?
+
+    /// States that listen, so live words can show in them.
+    static func takesWords(_ state: PanelState) -> Bool {
+        switch state {
+        case .listening, .prompt, .conversation: return true
+        default: return false
+        }
     }
 
     func look(for state: PanelState) -> Look {
         switch state {
         case .listening:
-            return Look(symbol: "mic.fill", tint: .systemOrange, compact: true, wave: true)
+            return Look(symbol: "mic.fill", tint: .systemOrange, compact: true, wave: true, caption: liveWords)
         case .prompt:
-            return Look(symbol: "mic.fill", tint: .systemOrange, compact: true, wave: true, autoHide: 7)
+            return Look(symbol: "mic.fill", tint: .systemOrange, compact: true, wave: true, autoHide: 7, caption: liveWords)
         case .conversation:
             let typing = conversationTitle.hasPrefix("Typing")
             return Look(symbol: typing ? "keyboard.fill" : "bubble.left.and.bubble.right.fill",
-                        tint: typing ? .systemTeal : .systemPurple, compact: true, wave: true, stop: true)
+                        tint: typing ? .systemTeal : .systemPurple, compact: true, wave: true, stop: true, caption: liveWords)
         case .working(let words):
             // What was heard, while TellMac works out what to do (the user's choice, 12 Dec 2026).
             let w = words.trimmingCharacters(in: .whitespaces)
@@ -330,6 +349,8 @@ public final class NotchPanel: NSObject {
         wave.isHidden = !look.wave
         stopButton.isHidden = !look.stop
         wingLabel.isHidden = look.wingText == nil
+        caption.stringValue = look.caption ?? ""
+        caption.isHidden = look.caption == nil
         title.isHidden = look.compact
         detail.isHidden = look.compact
         runButton.isHidden = !look.buttons
@@ -343,12 +364,15 @@ public final class NotchPanel: NSObject {
             icon.pointSize = 13
             let textWidth = ceil((wingLabel.stringValue as NSString).size(withAttributes: [.font: wingLabel.font!]).width)
             let rightWidth: CGFloat = look.wave ? WaveView.width + (look.stop ? 8 + 20 : 0) : min(textWidth, 200)
-            let h: CGFloat = hasNotch ? g.notchHeight : 32
-            let cy = h / 2
+            let row: CGFloat = hasNotch ? g.notchHeight : 32
+            // Live words take a line under the top row, at a fixed width so the pill doesn't jump as they come.
+            let captionH: CGFloat = look.caption == nil ? 0 : 30
+            let h = row + captionH
+            let cy = h - row / 2
             if hasNotch {
                 // Two wings either side of the notch, as wide as the wider side needs.
                 let wing = max(40, rightWidth + Self.pad * 2)
-                size = NSSize(width: g.notchWidth + wing * 2, height: h)
+                size = NSSize(width: max(g.notchWidth + wing * 2, captionH > 0 ? 460 : 0), height: h)
                 icon.frame = NSRect(x: Self.pad, y: cy - 10, width: 20, height: 20)
                 var right = size.width - Self.pad
                 if look.stop { stopButton.frame = NSRect(x: right - 20, y: cy - 10, width: 20, height: 20); right -= 28 }
@@ -356,13 +380,14 @@ public final class NotchPanel: NSObject {
                 wingLabel.frame = NSRect(x: right - rightWidth - 2, y: cy - 8, width: rightWidth + 4, height: 16)
             } else {
                 // A small capsule: icon, then the wave or the text, then Stop.
-                size = NSSize(width: Self.pad + 20 + 8 + rightWidth + Self.pad + 4, height: h)
+                size = NSSize(width: max(Self.pad + 20 + 8 + rightWidth + Self.pad + 4, captionH > 0 ? 400 : 0), height: h)
                 icon.frame = NSRect(x: Self.pad - 2, y: cy - 10, width: 20, height: 20)
                 let x = Self.pad + 26
                 wave.frame = NSRect(x: x, y: cy - 8, width: WaveView.width, height: 16)
                 wingLabel.frame = NSRect(x: x, y: cy - 8, width: rightWidth + 4, height: 16)
                 if look.stop { stopButton.frame = NSRect(x: x + WaveView.width + 8, y: cy - 10, width: 20, height: 20) }
             }
+            caption.frame = NSRect(x: Self.pad + 2, y: 8, width: size.width - Self.pad * 2 - 4, height: 18)
         } else {
             icon.badge = true
             icon.pointSize = 14
@@ -388,7 +413,7 @@ public final class NotchPanel: NSObject {
             }
         }
         stage.frame = NSRect(origin: .zero, size: size)
-        island.radius = look.compact ? size.height / 2 : 22
+        island.radius = look.compact ? (look.caption == nil ? size.height / 2 : 18) : 22
         island.squareTop = hasNotch
         return size
     }
@@ -437,6 +462,8 @@ public final class NotchPanel: NSObject {
         } else {
             wordsShownAt = nil
         }
+        current = state
+        if !Self.takesWords(state) { liveWords = nil }
         let look = look(for: state)
         transition(to: look)
         if let seconds = look.autoHide { scheduleHide(after: seconds) }
@@ -495,6 +522,21 @@ public final class NotchPanel: NSObject {
         guard let detail else { hide(); return }
         // The pill shows the mode, not its text, so a new "Typed: …" needn't redraw it.
         if changed || !panel.isVisible { show(.conversation(detail)) }
+    }
+
+    /// The words heard so far while you speak (nil when the recording ends). The pill grows a line for them
+    /// the first time, then only the text changes.
+    public func setLiveWords(_ text: String?) {
+        let t = text?.trimmingCharacters(in: .whitespaces)
+        let words = (t?.isEmpty ?? true) ? nil : t
+        let had = liveWords != nil
+        liveWords = words
+        guard let state = current, Self.takesWords(state), panel.isVisible else { return }
+        if had != (words != nil) {
+            transition(to: look(for: state))
+        } else if let words {
+            caption.stringValue = words
+        }
     }
 
     /// The microphone's level, 0 (the room) to 1 (loud speech), for the wave.
@@ -631,9 +673,18 @@ public final class NotchPanel: NSObject {
         if !notch { g = Geometry(screen: g.screen, visibleTop: g.screen.maxY - 24, notchHeight: 0, notchWidth: 0) }
         let saved = conversationTitle
         defer { conversationTitle = saved }
+        let savedWords = liveWords
+        defer { liveWords = savedWords }
+        liveWords = nil
         var looks: [(String, Look)] = [("1-listening", look(for: .listening))]
+        liveWords = "Open Safari and then YouTube"
+        looks.append(("1b-listening-live-words", look(for: .listening)))
+        liveWords = nil
         conversationTitle = "Listening to everything"
         looks.append(("2-conversation", look(for: .conversation(""))))
+        liveWords = "Click on the second note and then type hello world in the search bar"
+        looks.append(("2b-conversation-live-words", look(for: .conversation(""))))
+        liveWords = nil
         conversationTitle = "Typing what you say"
         looks.append(("3-typing-mode", look(for: .conversation(""))))
         looks += [

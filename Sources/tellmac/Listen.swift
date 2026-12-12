@@ -65,6 +65,8 @@ final class ListenSession {
     var wakeOn = false
     /// How long a pause ends a spoken command (--pause; D-015).
     var pauseSeconds = 0.75
+    /// What the pill's caption shows while you speak (`tellmac settings caption`, or `--caption`).
+    var captionStyle = Settings.load().caption
     var wakeCount = 0
     /// Recording a command after a wake word: when it started, and whether we're still waiting for speech
     /// (after a wake word said on its own).
@@ -129,7 +131,7 @@ final class ListenSession {
         listener.stopContinuous()
         do {
             // The command may already be under way: start from 3 s back; the wake word is removed later.
-            try listener.begin(prerollSeconds: 3)
+            try listener.begin(prerollSeconds: 3, onWords: liveWordsHandler())
         } catch {
             print("  Couldn't start recording: \(error)")
             restartWake()
@@ -188,7 +190,7 @@ final class ListenSession {
                 // Only the wake word: wait for the command.
                 print("  Heard \"\(heard.best)\"; say the command.")
                 self.busy = false
-                do { try self.listener.begin(prerollSeconds: 0.3) } catch { self.restartWake(); return }
+                do { try self.listener.begin(prerollSeconds: 0.3, onWords: self.liveWordsHandler()) } catch { self.restartWake(); return }
                 self.panel(.prompt(title: "Listening…", detail: "Say the command"))
                 self.startCapture(waitingForSpeech: true)
                 return
@@ -260,7 +262,7 @@ final class ListenSession {
     func pressed() {
         guard !busy, !held, capturing == nil else { return }  // not while a wake-word command is being recorded
         do {
-            try listener.begin()
+            try listener.begin(onWords: liveWordsHandler())
             held = true
             pressedAt = Self.now()
             print("● Listening… (let go of ⌥Space when done)")
@@ -290,6 +292,8 @@ final class ListenSession {
     }
 
     func finish() {
+        if usePanel { NotchPanel.shared.setLiveWords(nil) }
+        shownCaption = nil
         busy = false
         ignoreBefore = GetCurrentEventTime()
     }
@@ -477,6 +481,42 @@ final class ListenSession {
             let reply = why.contains("minute") ? "Okay, I've stopped listening after a quiet minute." : "Okay, I've stopped listening."
             NotchPanel.shared.show(.done(heard: "", did: reply + (wakeOn ? " “Hey Mac” still works." : "")))
         }
+    }
+
+    // MARK: Live words in the pill (D-017)
+
+    /// Passes the words heard so far to the pill, on the main thread; nil without a panel.
+    func liveWordsHandler() -> (@Sendable (String) -> Void)? {
+        guard usePanel else { return nil }
+        shownCaption = nil
+        return { text in
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated {
+                    guard let session = ListenSession.current, let caption = session.liveCaption(text) else { return }
+                    // When the recognizer settles part of a sentence it can briefly report less than before:
+                    // a shorter version of the same words is ignored for half a second, so the caption doesn't flicker.
+                    if let shown = session.shownCaption, shown.caption.lowercased().hasPrefix(caption.lowercased()),
+                       shown.caption.count > caption.count, Self.now() - shown.at < 500 { return }
+                    session.shownCaption = (caption, Self.now())
+                    NotchPanel.shared.setLiveWords(caption)
+                }
+            }
+        }
+    }
+
+    /// The caption on the pill now, and when it went up (ms).
+    var shownCaption: (caption: String, at: Double)?
+
+    /// The caption for the words so far, without the wake word: tidied, or the command they match (D-017).
+    func liveCaption(_ raw: String) -> String? {
+        // The start of a wake word ("Hey", "Tell") isn't shown while the rest is still coming.
+        let words = Matcher.normalize(raw)
+        if !words.isEmpty, Matcher.wakeForms.contains(where: { $0.count > words.count && Array($0.prefix(words.count)) == words }) { return nil }
+        var text = raw
+        if let rest = Self.afterWakeWord(raw) {
+            text = rest.isEmpty ? "" : (Typing.rawText(of: rest.joined(separator: " "), in: raw) ?? rest.joined(separator: " "))
+        }
+        return LiveCaption.caption(text, style: captionStyle, matcher: matcher, values: values)
     }
 
     // MARK: Typing (D-016)
@@ -682,6 +722,8 @@ enum Listen {
         var wake = false
         var useModel = true
         var pause = 0.75
+        var caption: Settings.Caption?
+        var showWords = false  // with --file: the live words the pill would show, then a check that the final text is unchanged
         var file: String?
         var i = 0
         while i < args.count {
@@ -690,10 +732,14 @@ enum Listen {
             case "--no-panel": usePanel = false
             case "--wake": wake = true
             case "--no-model": useModel = false
+            case "--caption" where i + 1 < args.count:
+                guard let c = Settings.Caption(rawValue: args[i + 1]) else { TellMac.fail("--caption is words or intent") }
+                caption = c; i += 1
             case "--pause" where i + 1 < args.count:
                 guard let p = Double(args[i + 1]), p >= 0.3, p <= 2 else { TellMac.fail("--pause takes seconds from 0.3 to 2, e.g. --pause 0.6") }
                 pause = p; i += 1
             case "--file" where i + 1 < args.count: file = args[i + 1]; i += 1
+            case "--show-words": showWords = true
             default: TellMac.fail("Unknown option for listen: \(args[i])")
             }
             i += 1
@@ -702,6 +748,7 @@ enum Listen {
         let session = ListenSession(catalog: catalog, dryRun: dryRun, usePanel: usePanel && file == nil)
         ListenSession.current = session
         session.pauseSeconds = pause
+        if let caption { session.captionStyle = caption }
         if session.usePanel {
             // The panel's wave follows the microphone (D-017).
             Timer.scheduledTimer(withTimeInterval: 1.0 / 20, repeats: true) { _ in
@@ -717,6 +764,20 @@ enum Listen {
                     let audio = try Listener.read(URL(fileURLWithPath: file))
                     let start = ListenSession.now()
                     let heard = try await session.listener.transcribe(audio)
+                    if showWords {
+                        final class Words: @unchecked Sendable { var list: [String] = []; let lock = NSLock() }
+                        let words = Words()
+                        let live = try await session.listener.transcribe(audio, onWords: { w in words.lock.lock(); words.list.append(w); words.lock.unlock() })
+                        print("Live words (\(words.list.count) updates), as the pill would show them (caption: \(session.captionStyle.rawValue)):")
+                        var last: String?
+                        for w in words.list {
+                            let c = session.liveCaption(w)
+                            if c != last, let c { print("  \(c)") }
+                            last = c
+                        }
+                        print(live.candidates == heard.candidates ? "Final text the same with live words on: \"\(heard.best)\""
+                              : "Final text DIFFERS: \(live.candidates) vs \(heard.candidates)")
+                    }
                     session.handle(heard, releasedAt: start)
                     exit(0)
                 } catch { TellMac.fail("listen --file: \(error)") }

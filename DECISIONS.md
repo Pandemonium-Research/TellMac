@@ -260,7 +260,12 @@ One entry per decision: what was decided, by whom, why, and what else was consid
     - while TellMac works, the pill shows the words ("“Open Safari”"), for at least 0.8 s;
     - then the result replaces them;
     - when words were heard but nothing was done (no command, not confirmed), the pill opens up to show them, so a mishearing is visible.
-  - **Live words while speaking:** recommended (a mishearing shows straight away). Waiting for the user's yes.
+  - **Live words while speaking (the user: "show how it would look … then go ahead"; then both styles as a setting):**
+    - **Where:** the pill grows a caption line under the notch, at a fixed width (460 points with a notch, 400 without), so it doesn't jump as words come. Older words are cut off at the left.
+    - **Two styles,** set with `tellmac settings caption words|intent` (or `--caption` for one session), and later in TellMac.app's Settings window:
+      - `words` (the default): your words, without the wake word and fillers ("um", "uh");
+      - `intent`: the command your words match so far ("→ Open Safari, then open youtube"), else your words.
+    - The start of a wake word ("Hey") isn't shown, and a shorter version of the same words is ignored for half a second, so the caption doesn't flicker.
 
 ## D-018 · Clicking things inside a window
 - **Date:** 12 Dec 2026 · **Decided by:** the user (all three ways; the recommended click method and safety).

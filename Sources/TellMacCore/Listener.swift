@@ -100,8 +100,12 @@ public final class Listener: @unchecked Sendable {
 
     public init(locale: Locale = Locale(identifier: "en_IN")) { self.locale = locale }
 
-    func makeTranscriber() -> SpeechTranscriber {
-        SpeechTranscriber(locale: locale, preset: .transcriptionWithAlternatives)
+    /// With `live`, the recognizer also reports its running guess while you speak (for the pill's live words);
+    /// the final text and its alternatives are the same either way.
+    func makeTranscriber(live: Bool = false) -> SpeechTranscriber {
+        guard live else { return SpeechTranscriber(locale: locale, preset: .transcriptionWithAlternatives) }
+        return SpeechTranscriber(locale: locale, transcriptionOptions: [],
+                                 reportingOptions: [.alternativeTranscriptions, .volatileResults], attributeOptions: [])
     }
 
     /// Microphone permission, the speech model, and one warm-up recognition so the first command is fast.
@@ -171,15 +175,16 @@ public final class Listener: @unchecked Sendable {
     }
 
     /// Key down: start a recognizer and feed it the half-second before the press, then live audio.
-    public func begin(prerollSeconds: Double = 0.5) throws {
+    /// `onWords` gets the words heard so far, as they come (the pill's live words, D-017).
+    public func begin(prerollSeconds: Double = 0.5, onWords: (@Sendable (String) -> Void)? = nil) throws {
         guard let target else { throw ListenerError.modelUnavailable("not prepared") }
         let micFormat = engine.inputNode.outputFormat(forBus: 0)
         guard let converter = AVAudioConverter(from: micFormat, to: target) else { throw ListenerError.noMicrophone }
-        let transcriber = makeTranscriber()
+        let transcriber = makeTranscriber(live: onWords != nil)
         let analyzer = SpeechAnalyzer(modules: [transcriber])
         let (stream, input) = AsyncStream<AnalyzerInput>.makeStream()
         let started = Task { try await analyzer.start(inputSequence: stream) }
-        let collector = Task { try await Listener.collect(transcriber) }
+        let collector = Task { try await Listener.collect(transcriber, onWords: onWords) }
         let u = Utterance(analyzer: analyzer, input: input, converter: converter, target: target, started: started, collector: collector)
         lock.lock()
         // Only the last `prerollSeconds` of what was kept.
@@ -294,9 +299,10 @@ public final class Listener: @unchecked Sendable {
         return (u, tasks)
     }
 
-    /// Recognizes a whole clip at once (files, tests).
-    public func transcribe(_ clip: AudioClip) async throws -> Heard {
-        let transcriber = makeTranscriber()
+    /// Recognizes a whole clip at once (files, tests). With `onWords`, through the live recognizer, as the pill's
+    /// live words use it.
+    public func transcribe(_ clip: AudioClip, onWords: (@Sendable (String) -> Void)? = nil) async throws -> Heard {
+        let transcriber = makeTranscriber(live: onWords != nil)
         let analyzer = SpeechAnalyzer(modules: [transcriber])
         guard let target = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
             throw ListenerError.modelUnavailable("no audio format")
@@ -306,7 +312,7 @@ public final class Listener: @unchecked Sendable {
             input.yield(AnalyzerInput(buffer: converted))
         }
         input.finish()
-        let collector = Task { try await Listener.collect(transcriber) }
+        let collector = Task { try await Listener.collect(transcriber, onWords: onWords) }
         if let end = try await analyzer.analyzeSequence(stream) {
             try await analyzer.finalizeAndFinish(through: end)
         } else {
@@ -316,15 +322,20 @@ public final class Listener: @unchecked Sendable {
     }
 
     /// The best text, then the recognizer's alternatives when the command was one stretch of speech.
-    static func collect(_ transcriber: SpeechTranscriber) async throws -> Heard {
+    static func collect(_ transcriber: SpeechTranscriber, onWords: (@Sendable (String) -> Void)? = nil) async throws -> Heard {
         var finals: [(String, [String])] = []
         var last = ""
         for try await result in transcriber.results {
             let text = String(result.text.characters).trimmingCharacters(in: .whitespaces)
             if result.isFinal {
                 finals.append((text, result.alternatives.map { String($0.characters).trimmingCharacters(in: .whitespaces) }))
+                last = ""
             } else {
                 last = text
+            }
+            // Everything so far: the finished stretches, then the one still being heard.
+            if let onWords {
+                onWords((finals.map(\.0) + [last]).joined(separator: " ").trimmingCharacters(in: .whitespaces))
             }
         }
         let best = finals.isEmpty ? last : finals.map(\.0).joined(separator: " ").trimmingCharacters(in: .whitespaces)

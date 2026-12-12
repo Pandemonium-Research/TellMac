@@ -66,7 +66,10 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Configurable wake words** (D-014): "TellMac" and "Hey Mac" first.
 - **Fewer wrong actions when nothing fits** (F-015, public set): more varied "no command" training (music and Mac-info questions, Voice Control commands), then test on a new unseen set. Also two matcher rules: "show {app}" shouldn't take Voice Control's "show numbers"; "find {text}" shouldn't take requests like "find me a good restaurant".
 - **TellMac.app and a .dmg** (D-014): menu-bar app with its own permissions; signing (a stable self-signed identity for this Mac; Developer ID and notarization to share it).
-- **Done (D-017): the pill design pass,** with all five ideas (T-017). Next: the user watches `tellmac panel-demo` and a real session.
+- **Done (D-017): the pill design pass,** with all five ideas (T-017), plus heard words and live words (two styles). Next:
+  - the user watches `tellmac panel-demo` and a real session;
+  - check that live words don't slow the time from the end of speech to the text;
+  - a Settings window in TellMac.app, starting with the caption style.
 - **From the user's live test, 12 Dec 2026 (TESTS T-017):** the heading rows in Notes lists; "top left"; the phrasings "show me number badges", "and send" and "select …"; fuzzy name matching (spoken units, misheard words); "search for …" on the site in front; "type in the search bar" (focus the field); a last-clause fallback after commas; a "look again" for Electron and Spotify trees; "what do you see on the screen".
 - **A nicer-looking pill** (the user, 12 Dec 2026: "after functionality is good"). Ideas for the user to choose from:
   - grow out of the notch with a smooth spring animation instead of fading in;

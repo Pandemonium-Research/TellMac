@@ -20,7 +20,8 @@ struct TellMac {
           tellmac panel-preview [<folder>]                     pictures of every kind of pill, drawn off screen
           tellmac panel-demo                                   every kind of pill, live on screen (45 s; nothing runs)
           tellmac targets <app> ["<click command>"] [--click]  what clicking would find in that app's window (--click: press it)
-          tellmac listen [--wake] [--pause <s>] [--dry-run] [--no-panel] [--no-model] [--file <audio>]  hold ⌥Space and speak; --wake: also "Hey Mac, …"
+          tellmac listen [--wake] [--pause <s>] [--caption words|intent] [--dry-run] [--no-panel] [--no-model] [--file <audio>]  hold ⌥Space and speak; --wake: also "Hey Mac, …"
+          tellmac settings [<name> <value>]                    TellMac's settings (caption: words|intent)
           tellmac plan "<sentence>" [--run]                    free-form sentence → commands, via Apple's on-device model
           tellmac learned | forget "<sentence>"                sentences learned from the model
           tellmac model "<sentence>"                           the trained command model (D-013): plan and confidence
@@ -106,6 +107,16 @@ struct TellMac {
             }
         case "samples":
             for sample in Samples.all(catalog) { print("\(sample.commandID)\t\(sample.text)") }
+        case "settings":
+            var s = Settings.load()
+            if args.count >= 2 {
+                if let problem = s.set(args[0], args[1]) { fail(problem) }
+                do { try s.save() } catch { fail("couldn't save the settings: \(error)") }
+                print("\(args[0]) is now \(args[1]).")
+            } else {
+                for d in s.described { print("\(d.name) = \(d.value)   (\(d.choices): \(d.about))") }
+                print("Change one with: tellmac settings <name> <value>")
+            }
         case "panel-preview":
             // Pictures of every kind of pill, made off screen (D-017).
             let folder = URL(fileURLWithPath: args.first ?? "panel-preview")
@@ -144,9 +155,9 @@ struct TellMac {
             NSApplication.shared.finishLaunching()
             MainActor.assumeIsolated {
                 let p = NotchPanel.shared
-                var t = 0.0
+                let t0 = Date()
                 Timer.scheduledTimer(withTimeInterval: 1.0 / 20, repeats: true) { _ in
-                    t += 0.05
+                    let t = Date().timeIntervalSince(t0)
                     MainActor.assumeIsolated { p.setLevel(Float(max(0, sin(t * 2.3)) * 0.8 + 0.1 * sin(t * 9))) }
                 }
                 let steps: [(Double, @MainActor () -> Void)] = [

@@ -223,3 +223,29 @@ import Testing
     }
 }
 
+/// The pill's live words (D-017): tidied, or the command they match so far.
+@Suite struct LiveCaptionTests {
+    let values = Samples.slotValues(catalog: MatcherTests.catalog)
+
+    @Test func tidying() {
+        #expect(LiveCaption.tidy("Um, open Safari.") == "open Safari")
+        #expect(LiveCaption.tidy("uh") == "")
+        #expect(LiveCaption.tidy("What's the battery percentage?") == "What's the battery percentage?")
+    }
+
+    @Test func wordsStyle() {
+        #expect(LiveCaption.caption("Um, open Safari", style: .words, matcher: MatcherTests.matcher, values: values) == "open Safari")
+        #expect(LiveCaption.caption("um", style: .words, matcher: MatcherTests.matcher, values: values) == nil)
+    }
+
+    @Test func intentStyle() {
+        #expect(LiveCaption.caption("open safari", style: .intent, matcher: MatcherTests.matcher, values: values) == "→ Open Safari")
+        #expect(LiveCaption.caption("open safari and then youtube", style: .intent, matcher: MatcherTests.matcher, values: values)
+                == "→ Open Safari, then open youtube")
+        #expect(LiveCaption.caption("click the second note", style: .intent, matcher: MatcherTests.matcher, values: values)
+                == "→ Click the second note")
+        // Words that match nothing yet stay as words.
+        #expect(LiveCaption.caption("open the pod bay", style: .intent, matcher: MatcherTests.matcher, values: values) == "open the pod bay")
+    }
+}
+
