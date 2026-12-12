@@ -22,6 +22,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-014 | Conversation mode, nicknames, carrying the verb; model version 2 on fresh sets (D-015) | Scripted + speech through the speakers | 12 Dec 2026 | ⚠️ Model 2 halves wrong actions on unseen requests (MASSIVE 7.0% → 3.0%); conversation mode's live retest pending |
 | T-015 | Typing into fields (D-016) | Scripted (TextEdit) + unit tests | 12 Dec 2026 | ⚠️ Typing and typing into the find field work; typing mode and "ask …" not yet run live |
 | T-016 | Clicking inside windows (D-018) | Scripted (test page in background Safari, Activity Monitor read-only) + unit tests | 12 Dec 2026 | ⚠️ By name, by position and clicking work; the number badges, the panel question for risky buttons and Chrome pages not yet run live |
+| T-017 | The pill design pass (D-017) | Pictures drawn off screen + unit tests; the user's live test log for T-015/T-016 | 12 Dec 2026 | ⚠️ All nine states drawn and checked, with and without a notch; the animation and the wave not yet seen live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -444,6 +445,32 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - the number badges (they only show while `tellmac listen` runs);
   - the panel question for a risky button;
   - clicking by voice in Notes, Mail or Finder.
+
+## T-017 · The pill design pass (D-017)
+- **Pictures** (`tellmac panel-preview <folder>`, drawn off screen so nothing appears on the screen): all nine states, with and without a notch. Saved as docs/images/pill.png and pill-no-notch.png.
+  - **First version:** the contents were pushed out of view and the corners were square with white behind them (F-022). Fixed and checked again.
+  - **Icons:** "?" and "!" showed as plain dots and were then too faint; now a white mark on the colour.
+- **Unit tests:** 49 pass. `tellmac check` finds no problems.
+- **Not yet seen live:** the spring, the wave following the voice, and clicking Stop / Run on the new buttons. `tellmac panel-demo` plays every state on screen in 40 s, for the user to try.
+
+### The user's live test log, 12 Dec 2026 (conversation mode: Notes, WhatsApp, Safari, Spotify)
+Recorded without the names or note titles it contained.
+- **Worked:**
+  - "Um, open text edit" (model, 99%);
+  - opening and quitting Notes, WhatsApp, Safari and Spotify;
+  - "click on <a chat's name>" in WhatsApp found the chat, then "Type, hi …" typed into it;
+  - "click on the 2nd / fourth / fifth note";
+  - opening YouTube, Wikipedia and luma.com; closing tabs; "open applications"; "move left"; "that's it".
+- **Problems:**
+  1. **"Wait, not texted it, yes, open Notes app"** went to the model at 58% and was asked about. The fallback tries only the last *sentence*, not the last clause after a comma.
+  2. **"Go to the top left note" / "click on the first note"** clicked the "Previous 7 Days" heading row in Notes, so every note number was one off. "Top left" was read as the thing "left note".
+  3. **"Select previous seven days"**, **"show me number badges"** and **"and send"** aren't phrasings TellMac knows.
+  4. **Names didn't match a note's title:** "click on <a note's title with a size in it>", where "70 centimetre" was said and the title has "cm", and one word was misheard, and a Spotify playlist name. Spotify may also need the "look again" for its tree (F-020).
+  5. **"Search for MrBeast's latest video" with YouTube in front** searched Google. Only "open YouTube and …" in one sentence searches YouTube.
+  6. **"Type in the search bar, MrBeast"** and **"type in the search bar"** typed into the cursor's field ("in the search bar …") instead of using the search bar.
+  7. **"What do you see on the screen?" / "what options do you see in Spotify?"** have no command. "Show numbers" is the nearest.
+  8. **"Close it"** → close window (model, 69%): no result line followed in the log.
+- **Also:** my live "ask Claude" retries ran during this test and brought Claude forward. The user noted it was "conflicting with mine". On-screen tests now check first that the user isn't testing.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

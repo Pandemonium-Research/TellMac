@@ -258,6 +258,15 @@ public final class Listener: @unchecked Sendable {
         return ProcessInfo.processInfo.systemUptime - lastLoudAt
     }
 
+    /// How loud the microphone is now compared with the room: 0 at the room's level, 1 at about 20 times it
+    /// (loud speech), on a log scale. For the panel's wave (D-017).
+    public var loudness: Float {
+        lock.lock(); defer { lock.unlock() }
+        guard let level = recentLevels.last else { return 0 }
+        let ratio = level / max(noiseFloor, 0.0005)
+        return max(0, min(1, log10(max(ratio, 1)) / log10(20)))
+    }
+
     /// How much audio to keep before a recording starts (see `keepSeconds`).
     public func setKeepSeconds(_ seconds: Double) { lock.lock(); keepSeconds = seconds; lock.unlock() }
 

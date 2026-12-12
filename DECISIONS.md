@@ -241,6 +241,21 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - an icon for each kind of command;
   - a compact pill that expands for answers and questions;
   - macOS-matching colours and type.
+- **Built (12 Dec 2026):** pictures in [docs/images/pill.png](docs/images/pill.png) and [docs/images/pill-no-notch.png](docs/images/pill-no-notch.png); TESTS T-017.
+  - **Compact:** a black pill as tall as the notch, widened to both sides. An icon on the left; on the right the wave, a short result ("Opened Safari") or a Stop ✕. Used for:
+    - listening (orange microphone);
+    - conversation mode (purple speech bubbles) and typing mode (teal keyboard), each with Stop;
+    - working (blue sparkles, pulsing);
+    - results of up to 30 characters (green, with the command's icon);
+    - "didn't catch that" (grey).
+  - **Expanded:** drops below the notch with an icon badge, what was heard and the answer. Used for:
+    - answers (anything with a "%", or longer than 30 characters);
+    - errors (red);
+    - questions (yellow hand, Cancel ⌥⎋ and Run ⌥↩ buttons).
+  - **Movement:** springs out of the notch with a small overshoot (0.5 s) and shrinks back into it. Without a notch, it fades and grows from a small pill below the menu bar.
+  - **The wave:** five bars following the microphone, measured against the room's level (`Listener.loudness`).
+  - **Icons:** one per kind of command: by command where it matters (battery, mute, search…), else by group. All are SF Symbols.
+  - **Look:** system font and colours throughout; buttons drawn as capsules for the dark pill, instead of the standard light buttons.
 
 ## D-018 · Clicking things inside a window
 - **Date:** 12 Dec 2026 · **Decided by:** the user (all three ways; the recommended click method and safety).

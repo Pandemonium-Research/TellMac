@@ -17,6 +17,8 @@ struct TellMac {
           tellmac try-confirm [--panel]                        try the confirmation prompt (terminal or panel); runs nothing
           tellmac samples                                      one example sentence per command (for speech tests)
           tellmac match "<text>"                               which command a sentence means, and its slots
+          tellmac panel-preview [<folder>]                     pictures of every kind of pill, drawn off screen
+          tellmac panel-demo                                   every kind of pill, live on screen (40 s; nothing runs)
           tellmac targets <app> ["<click command>"] [--click]  what clicking would find in that app's window (--click: press it)
           tellmac listen [--wake] [--pause <s>] [--dry-run] [--no-panel] [--no-model] [--file <audio>]  hold ⌥Space and speak; --wake: also "Hey Mac, …"
           tellmac plan "<sentence>" [--run]                    free-form sentence → commands, via Apple's on-device model
@@ -104,6 +106,75 @@ struct TellMac {
             }
         case "samples":
             for sample in Samples.all(catalog) { print("\(sample.commandID)\t\(sample.text)") }
+        case "panel-preview":
+            // Pictures of every kind of pill, made off screen (D-017).
+            let folder = URL(fileURLWithPath: args.first ?? "panel-preview")
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            NSApplication.shared.setActivationPolicy(.prohibited)
+            MainActor.assumeIsolated {
+                for notch in [true, false] {
+                    var images: [NSImage] = []
+                    for (name, png) in NotchPanel.shared.previewImages(notch: notch) {
+                        let file = folder.appendingPathComponent((notch ? "" : "no-notch-") + name + ".png")
+                        try? png.write(to: file)
+                        if let image = NSImage(data: png) { images.append(image) }
+                        print(file.path)
+                    }
+                    // All of them on one sheet: the top 120 points of each.
+                    guard let first = images.first else { continue }
+                    let w = first.size.width, slice: CGFloat = 120
+                    let sheet = NSImage(size: NSSize(width: w, height: slice * CGFloat(images.count)), flipped: false) { _ in
+                        for (i, image) in images.enumerated() {
+                            let y = slice * CGFloat(images.count - 1 - i)
+                            image.draw(in: NSRect(x: 0, y: y, width: w, height: slice),
+                                       from: NSRect(x: 0, y: image.size.height - slice, width: w, height: slice), operation: .copy, fraction: 1)
+                        }
+                        return true
+                    }
+                    if let tiff = sheet.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
+                        let file = folder.appendingPathComponent(notch ? "all.png" : "no-notch-all.png")
+                        try? png.write(to: file)
+                        print(file.path)
+                    }
+                }
+            }
+        case "panel-demo":
+            // Every kind of pill, live, with a made-up sound level for the wave (D-017). Nothing runs.
+            NSApplication.shared.setActivationPolicy(.accessory)
+            NSApplication.shared.finishLaunching()
+            MainActor.assumeIsolated {
+                let p = NotchPanel.shared
+                var t = 0.0
+                Timer.scheduledTimer(withTimeInterval: 1.0 / 20, repeats: true) { _ in
+                    t += 0.05
+                    MainActor.assumeIsolated { p.setLevel(Float(max(0, sin(t * 2.3)) * 0.8 + 0.1 * sin(t * 9))) }
+                }
+                let steps: [(Double, @MainActor () -> Void)] = [
+                    (0.0, { print("listening"); p.show(.listening) }),
+                    (3.0, { print("working"); p.show(.working("open safari")) }),
+                    (4.5, { print("done (short)"); p.show(.done(heard: "Open Safari", did: "Opened Safari.", icon: NotchPanel.symbol(commandID: "open-app", group: "apps"))) }),
+                    (7.0, { print("conversation mode"); p.onStop = { print("Stop clicked") }; p.setConversation("Say “that's all” or click Stop") }),
+                    (10.5, { print("an answer"); p.show(.done(heard: "What's the battery percentage?", did: "Battery 100%, charged, on the power adapter.", icon: "battery.100percent")) }),
+                    (16.0, { print("conversation off"); p.setConversation(nil) }),
+                    (17.0, { print("nothing heard"); p.show(.nothing(heard: "", why: "Nothing was heard")) }),
+                    (20.0, { print("an error"); p.show(.error("type-text: the cursor isn't in a text field; click into one, or say “type … in the search bar”")) }),
+                    (26.5, {
+                        print("a question: click Run or Cancel, or press ⌥Return / ⌥Esc (nothing runs either way)")
+                        let c = Confirmation.askOnPanel(commandID: "panel-demo", question: "Run the demo command?", what: "Nothing will happen either way")
+                        print(c == nil ? "  not confirmed (\(p.lastAnswer))" : "  confirmed (\(p.lastAnswer))")
+                        p.show(.done(heard: "", did: c == nil ? "Not run" : "Confirmed"))
+                    }),
+                ]
+                let start = Date()
+                for (at, step) in steps {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + at) { MainActor.assumeIsolated { step() } }
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 41) {
+                    print(String(format: "done (%.0f s)", Date().timeIntervalSince(start)))
+                    exit(0)
+                }
+            }
+            RunLoop.main.run()
         case "targets":
             if #available(macOS 26.0, *) { DevTools.targets(catalog, args) }
         case "match":

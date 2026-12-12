@@ -544,3 +544,9 @@ Decision D-018; test T-016.
   - Safari's tab buttons repeat their title as their description ("YouTube YouTube"), so repeats are dropped;
   - a link's text is inside it, in its children.
 
+## F-022 · Drawing the pill off screen (12 Dec 2026)
+Test T-017.
+- **`cacheDisplay` leaves things out.** It draws a view's own drawing, but leaves out its layer's background colour and rounded corners, and paints white behind them. The pictures therefore draw the island's shape themselves and clip to it. The live pill uses the layer, so it animates smoothly.
+- **Order matters for the stage.** The content is pinned to the top centre of the island, so the island has to be sized before the content is laid out. Otherwise the content is pushed up out of view (the first pictures came out empty).
+- **Symbols in one colour:** filled symbols with a mark inside ("?" in a circle) lose the mark. They get a white mark on the colour instead.
+

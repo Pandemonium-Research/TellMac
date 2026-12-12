@@ -404,7 +404,8 @@ final class ListenSession {
         lastSaid = ""
         do {
             try runner.run(match.command, slots: Self.asSaid(match.command.id, match.slots, in: heardText))
-            panel(.done(heard: heardText, did: lastSaid.isEmpty ? match.command.title : lastSaid.components(separatedBy: "\n")[0]))
+            panel(.done(heard: heardText, did: lastSaid.isEmpty ? match.command.title : lastSaid.components(separatedBy: "\n")[0],
+                        icon: NotchPanel.symbol(commandID: match.command.id, group: match.command.group)))
         } catch RunError.notConfirmed(_) {
             print("  Not confirmed, so nothing was done.")
             panel(.nothing(heard: heardText, why: "Not confirmed, so nothing was done"))
@@ -632,7 +633,9 @@ final class ListenSession {
         let ok = PlanCommand.run(steps, catalog: catalog, runner: runner, say: { print("  " + $0) })
         if ok {
             let titles = steps.compactMap { catalog.command($0.commandID)?.title }.joined(separator: ", then ")
-            panel(.done(heard: heard, did: lastSaid.isEmpty ? titles : lastSaid.components(separatedBy: "\n")[0]))
+            let last = steps.last.flatMap { catalog.command($0.commandID) }
+            panel(.done(heard: heard, did: lastSaid.isEmpty ? titles : lastSaid.components(separatedBy: "\n")[0],
+                        icon: last.map { NotchPanel.symbol(commandID: $0.id, group: $0.group) }))
         } else {
             panel(.nothing(heard: heard, why: "Stopped before finishing"))
         }
@@ -699,6 +702,12 @@ enum Listen {
         let session = ListenSession(catalog: catalog, dryRun: dryRun, usePanel: usePanel && file == nil)
         ListenSession.current = session
         session.pauseSeconds = pause
+        if session.usePanel {
+            // The panel's wave follows the microphone (D-017).
+            Timer.scheduledTimer(withTimeInterval: 1.0 / 20, repeats: true) { _ in
+                MainActor.assumeIsolated { NotchPanel.shared.setLevel(session.listener.loudness) }
+            }
+        }
 
         // Test path: one recording through the same transcription and command code, then exit.
         if let file {
