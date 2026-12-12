@@ -35,5 +35,6 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Alternative considered:** start with speech to text.
 
 ## Open, not decided
+- **Speech-to-text engine.** Apple's built-in recognizers, Parakeet, Whisper, or something else. Published comparisons conflict and none tests short commands (F-004). Proposed: measure on our own command phrases first (BACKLOG).
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

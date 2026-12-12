@@ -6,6 +6,20 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Part 1: menu-item lister** (D-004).
 
 ## Candidates
+- **Speech-to-text comparison on our own commands.** Record 50–100 spoken commands, including menu-item and app names.
+  - **Engines:**
+    - Apple `SpeechTranscriber`;
+    - Apple `DictationTranscriber` with the menu names passed as `contextualStrings`;
+    - Parakeet TDT v3 and EOU through FluidAudio;
+    - Whisper through WhisperKit;
+    - possibly Moonshine.
+  - **Measures:**
+    - commands matched correctly after transcription;
+    - word error rate;
+    - time from end of speech to text;
+    - memory;
+    - model size.
+  - *Needs installs: the FluidAudio and WhisperKit Swift packages, plus model downloads.* See F-004.
 - **Push-to-talk capture.** Hotkey, microphone, end-of-speech detection.
 - **More catalog sources.** AppleScript dictionaries (`sdef`), Shortcuts (`shortcuts list`), about 100 hand-picked system actions.
 - **Intent matching.** Match spoken text to catalog entries and fill in parameters; measure hit rate and latency.
@@ -17,4 +31,5 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - Menus that fill in only when opened (Open Recent, window lists).
   - Option-key alternate items.
 - **Python re-measure (optional).** Repeat F-001 for Python with `pyobjc-framework-ApplicationServices`. *Needs install.*
+- **Later, if data allows.** Fine-tune a speech model or train an intent model on logged misses, with the user's consent.
 - **Windows.** Only if D-002 changes.

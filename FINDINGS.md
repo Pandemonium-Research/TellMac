@@ -46,5 +46,24 @@ The same program in each language loads the Accessibility library and makes one 
 - **Hardware and OS:** Mac15,3, Apple M3, 8 GB, macOS 27.2.1.
 - **The app that needs permission:** Claude Code runs in VS Code's built-in terminal, so VS Code is the app that needs the Accessibility permission. `AXIsProcessTrusted()` returned `false` on 12 Dec.
 
+## F-004 · Speech-to-text options (published, conflicting, 12 Dec 2026)
+Word error rate (WER) is the share of words transcribed wrongly; lower is better.
+
+| Test | Apple (SpeechAnalyzer) | Parakeet v2 | Whisper |
+|---|---|---|---|
+| [9to5Mac](https://9to5mac.com/2025/07/03/how-accurate-is-apples-new-transcription-ai-we-tested-it-against-whisper-and-parakeet/), Jul 2025, one recording, macOS 26 beta | ~10% WER, 9 s | ~12% WER, 2 s | Large V3 Turbo ~1.5% WER, 40 s |
+| [Argmax](https://www.argmaxinc.com/blog/apple-and-argmax) (sells a competing SDK), earnings-call audio, M4 Mac mini | 14.0 WER, 70× real time | 11.8 WER, 359× real time | Small 12.8 WER |
+| [Inscribe](https://www.gigazine.net/gsc_news/en/20260714-apple-speech-analyzer-benchmark/) (switched its own app to Apple), Jul 2026, LibriSpeech, M2 Pro | 2.12% clean / 4.56% noisy | not tested | Small 3.74% / 7.95% |
+
+- **No test above uses short spoken commands**, which is TellMac's case.
+- **Custom vocabulary in Apple's API:** `AnalysisContext.contextualStrings` lets you pass phrases the recognizer should expect, such as menu item names. According to an Apple forum answer and one blog, it works with `DictationTranscriber` but not with `SpeechTranscriber`. The blog's 100-phrase limit is unverified. Sources: [Apple docs](https://developer.apple.com/documentation/speech/dictationtranscriber.md), [forum thread](https://developer.apple.com/forums/thread/811083), [blog](https://blakecrosley.com/blog/speech-framework-vs-sfspeechrecognizer).
+- **SpeakType:**
+  - The [App Store version](https://apps.apple.com/us/app/speaktype/id6755644433) uses Whisper medium (about 1.5 GB).
+  - The open-source karansinghgit/speaktype uses Whisper through WhisperKit, with Parakeet "coming soon".
+- **Running Parakeet on a Mac:**
+  - [FluidAudio](https://github.com/FluidInference/FluidAudio) is a Swift SDK that runs Parakeet TDT v3 (0.6B, batch) and Parakeet EOU (120M, streaming with end-of-speech detection) on the Neural Engine.
+  - A third-party model card claims 17.7 ms mean latency for the streaming model (unverified).
+  - Infina uses Parakeet TDT 0.6B v2 plus the EOU 120M model (docs/research.md §4).
+
 ## F-005 · Size of the menu catalog (pending)
 To be filled in by the D-004 check.
