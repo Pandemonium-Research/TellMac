@@ -730,10 +730,11 @@ public final class NotchPanel: NSObject {
             rep.size = NSSize(width: W, height: H)
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-            NSGradient(starting: NSColor(calibratedRed: 0.36, green: 0.52, blue: 0.78, alpha: 1),
-                       ending: NSColor(calibratedRed: 0.62, green: 0.48, blue: 0.72, alpha: 1))?.draw(in: NSRect(x: 0, y: 0, width: W, height: H), angle: -20)
+            // The brand's neutral backdrop (D-020), as in the setup pictures: #F2F2F4 to #E4E4E9.
+            NSGradient(starting: NSColor(srgbRed: 0xF2 / 255, green: 0xF2 / 255, blue: 0xF4 / 255, alpha: 1),
+                       ending: NSColor(srgbRed: 0xE4 / 255, green: 0xE4 / 255, blue: 0xE9 / 255, alpha: 1))?.draw(in: NSRect(x: 0, y: 0, width: W, height: H), angle: -90)
             let bar = g.notchHeight > 0 ? g.notchHeight : 24
-            NSColor(white: 1, alpha: 0.28).setFill()
+            NSColor(white: 1, alpha: 0.7).setFill()
             NSRect(x: 0, y: H - bar, width: W, height: bar).fill()
             if g.notchHeight > 0 {
                 NSColor.black.setFill()
