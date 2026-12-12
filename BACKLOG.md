@@ -2,8 +2,8 @@
 
 Work that could come next. **Not prioritized:** the user picks the order and agrees each item's scope and done-check before it starts. Items needing a new install say so; installs happen only after asking.
 
-## Next
-- **Part 1: menu-item lister** (D-004).
+## Awaiting review
+- **Part 1: menu-item lister** (D-004). Built and checked on Safari, Finder, Notes and VS Code; results in F-005 and F-006.
 
 ## Candidates
 - **Speech-to-text comparison on our own commands.** Record 50–100 spoken commands, including menu-item and app names.
@@ -26,10 +26,13 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Executor.** Press menu items (`AXPress`), send AppleEvents, run shell commands.
 - **Confirmation before irreversible actions.** Send, delete, pay.
 - **LLM fallback.** Plan unknown tasks, then save the plan as a new fast action.
-- **Menu-lister follow-ups.**
+- **Menu-lister follow-ups** (see F-005, F-006).
   - JSON output for the catalog.
-  - Menus that fill in only when opened (Open Recent, window lists).
-  - Option-key alternate items.
+  - Record `AXIdentifier` as a stable action ID.
+  - Separate the user's own content (Recent Items, bookmarks, history, recent files, window titles) from commands.
+  - Mark Option-key alternates.
+  - Menus that fill in only when opened (Notes: Share, Recent Notes).
+  - Section headings counted as items.
 - **Python re-measure (optional).** Repeat F-001 for Python with `pyobjc-framework-ApplicationServices`. *Needs install.*
 - **Later, if data allows.** Fine-tune a speech model or train an intent model on logged misses, with the user's consent.
 - **Windows.** Only if D-002 changes.

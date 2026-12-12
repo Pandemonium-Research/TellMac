@@ -44,7 +44,7 @@ The same program in each language loads the Accessibility library and makes one 
   - Rust 1.87.0, Go 1.23.4, Node 26.8.2.
   - Python 3.12.5 with PyObjC 10.3.2: Cocoa only, without `pyobjc-framework-ApplicationServices`.
 - **Hardware and OS:** Mac15,3, Apple M3, 8 GB, macOS 27.2.1.
-- **The app that needs permission:** Claude Code runs in VS Code's built-in terminal, so VS Code is the app that needs the Accessibility permission. `AXIsProcessTrusted()` returned `false` on 12 Dec.
+- **The app that needs permission:** Claude Code runs in VS Code's built-in terminal, so VS Code is the app that needs the Accessibility permission. `AXIsProcessTrusted()` returned `false` until the user switched it on later on 12 Dec.
 
 ## F-004 · Speech-to-text options (published, conflicting, 12 Dec 2026)
 Word error rate (WER) is the share of words transcribed wrongly; lower is better.
@@ -65,5 +65,52 @@ Word error rate (WER) is the share of words transcribed wrongly; lower is better
   - A third-party model card claims 17.7 ms mean latency for the streaming model (unverified).
   - Infina uses Parakeet TDT 0.6B v2 plus the EOU 120M model (docs/research.md §4).
 
-## F-005 · Size of the menu catalog (pending)
-To be filled in by the D-004 check.
+## F-005 · Size of the menu catalog (measured, 12 Dec 2026)
+Measured with `tellmac-menus` (D-004) on the M3 Mac in F-003. Run 3 times per app; counts were stable (Safari ±1). Safari and Notes were opened in the background and had no window in front, so many items show as disabled.
+
+| | Safari | Finder | Notes | VS Code |
+|---|---|---|---|---|
+| Menu items, total | 468 | 273 | 267 | 362 |
+| … in the app's own menus | 406 | 211 | 205 | 300 |
+| … in the Apple menu | 62 | 62 | 62 | 62 |
+| With a keyboard shortcut | 116 | 124 | 99 | 120 |
+| Disabled at that moment | 217 | 158 | 179 | 54 |
+| Submenus (empty when read) | 35 (0) | 13 (0) | 26 (3) | 22 (0) |
+| Deepest path | 4 | 3 | 4 | 4 |
+| Accessibility calls | ~690 | 380 | 401 | 511 |
+| Scan time, runs 1 / 2 / 3 (ms) | 948 / 569 / 268 | 128 / 113 / 61 | 152 / 86 / 39 | 307 / 65 / 47 |
+
+**Not all items are commands.** Some are the user's own content:
+- **Apple menu:** "Recent Items" accounts for 48 of its 62 items, which leaves 14 system commands (Sleep, Restart, Lock Screen and so on).
+- **Safari:** about 85 bookmarks and 56 history entries.
+- **Finder:** 11 recent folders.
+- **VS Code:** about 21 recent files and folders.
+
+**Rough count of fixed commands per app:**
+- Safari ≈ 265, Finder ≈ 200, Notes ≈ 205, VS Code ≈ 280, plus the 14 system commands.
+- These still include a few open-window titles (Window menus) and a few section headings (see F-006).
+- Notes had 3 submenus that were empty when read (File > Share, an import submenu, View > Recent Notes). They fill in only when opened, so Notes' count is a little low.
+
+**Sample (commands only):**
+```
+Safari > Settings…                          ⌘,
+File > New Tab at End                       ⌥⌘T
+Edit > Paste and Match Style                ⌥⇧⌘V
+View > Reload Page From Origin              ⌥⌘R
+Finder: File > Delete Immediately…          ⌥⌘⌫
+Finder: View > Sort Groups By > Name        ⌃⌥⌘1
+Notes: Format > Mark as Ticked              ⇧⌘U
+Notes: Edit > Emoji & Symbols               🌐
+Code: Selection > Move Line Up              ⌥↑
+Code: View > Editor Layout > Flip Layout    ⌥⌘0
+```
+
+## F-006 · How menus look through the Accessibility API (measured, 12 Dec 2026)
+- **Permission:** after Accessibility was switched on for VS Code, it applied straight away; no restart was needed.
+- **Globe (fn) key:** modifier bit 16 means Globe/fn; Apple's header file lists only bits 1, 2, 4 and 8. Example: Finder's Window > Centre is modifiers 0x1C, which is 🌐⌃C.
+- **Shortcuts given only as a key code:** some shortcuts have no key character, only a virtual key code. Example: Window > Move & Resize > Left is key code 123 (←) with 🌐⌃.
+- **New symbols:** glyph 0x95 is 🌐 and 0x96 is 🎤 (Edit > Emoji & Symbols, Edit > Start Dictation…). Neither is in Apple's old menu header.
+- **Option-key alternates** (for example Restart without the dialog, Empty Bin without confirming) appear as separate items, often with the same title. This causes most of the "duplicate paths" (Safari 16, Notes 7, Finder 6, VS Code 3).
+- **Section headings** in menus (for example "Halves" and "Quarters" in Move & Resize) look exactly like disabled items: same role, no subrole, no flag. They can't be told apart reliably and are counted as items.
+- **Stable action names:** Cocoa apps give menu items an `AXIdentifier` holding the action's internal name, for example `_zoomLeft:`. It stays the same in every language, so it could serve as a stable ID for catalog entries.
+- **First scans are slow:** the first scan of an app takes 2–6 times longer than later ones (1.4 ms vs 0.1–0.4 ms per call). A catalog would be read once and cached.

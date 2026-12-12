@@ -1,4 +1,8 @@
 .DS_Store
 
+# Swift package build output
+.build/
+.swiftpm/
+
 # Compiled benchmark programs
 tests/language-benchmark/build/
