@@ -116,8 +116,8 @@ final class ListenSession {
 
     /// The recognizer's running text while always-on. Starts recording a command at a wake word.
     func heardInBackground(_ text: String) {
-        guard wakeOn || conversationOn, !busy, !held, capturing == nil, listener.isContinuous else { return }
-        if conversationOn {
+        guard wakeOn || conversationOn || typingOn, !busy, !held, capturing == nil, listener.isContinuous else { return }
+        if conversationOn || typingOn {
             // Conversation mode (D-015): any speech is a possible command.
             guard text.contains(where: \.isLetter) else { return }
         } else {
@@ -134,7 +134,7 @@ final class ListenSession {
             restartWake()
             return
         }
-        if !conversationOn {
+        if !conversationOn && !typingOn {
             print("● Heard a wake word; listening for the command…")
             panel(.prompt(title: "Listening…", detail: "Say the command"))
         }
@@ -177,6 +177,11 @@ final class ListenSession {
                 self.restartWake()
                 return
             }
+            if self.typingOn {
+                self.typed(heard)
+                self.restartWake()
+                return
+            }
             let rests = heard.candidates.compactMap { Self.afterWakeWord($0) }
             if let rest = rests.first, rest.isEmpty || heard.best.isEmpty {
                 // Only the wake word: wait for the command.
@@ -187,8 +192,12 @@ final class ListenSession {
                 self.startCapture(waitingForSpeech: true)
                 return
             }
-            // The words after the wake word; if the second listen wrote the wake word differently, all of it.
-            let commands = rests.filter { !$0.isEmpty }.map { $0.joined(separator: " ") }
+            // The words after the wake word, as said (case and punctuation kept for typing); if the second
+            // listen wrote the wake word differently, all of it.
+            let commands: [String] = heard.candidates.compactMap { c in
+                guard let rest = Self.afterWakeWord(c), !rest.isEmpty else { return nil }
+                return Typing.rawText(of: rest.joined(separator: " "), in: c) ?? rest.joined(separator: " ")
+            }
             print("● Heard \"\(heard.best)\"")
             self.handle(Heard(candidates: commands.isEmpty ? heard.candidates : commands), releasedAt: endedAt)
             print(String(format: "  (%.0f ms from the wake word to the command starting)", Self.now() - self.wakeHeardAt))
@@ -197,7 +206,7 @@ final class ListenSession {
     }
 
     func restartWake() {
-        guard wakeOn || conversationOn else { return }
+        guard wakeOn || conversationOn || typingOn else { return }
         do {
             try listener.startContinuous { text in
                 DispatchQueue.main.async { MainActor.assumeIsolated { ListenSession.current?.heardInBackground(text) } }
@@ -337,10 +346,16 @@ final class ListenSession {
         print("  Heard \"\(heardText)\" → \(match.command.id)\(slots.isEmpty ? "" : " (\(slots))")")
         record(heardText, match.command.id, releasedAt, transcribed)
         switch match.command.id {
+        case "start-typing":
+            startTyping(heard: heardText)
+            return true
+        case "stop-typing":
+            print("  Typing mode isn't on.")
+            return true
         case "keep-listening":
             startConversation(heard: heardText)
             return true
-        case "end-conversation", "stop-listening" where conversationOn:
+        case "end-conversation" where conversationOn, "stop-listening" where conversationOn:
             endConversation(why: "Conversation mode off")
             return true
         case "end-conversation":
@@ -379,7 +394,7 @@ final class ListenSession {
         panel(.working(heardText))
         lastSaid = ""
         do {
-            try runner.run(match.command, slots: match.slots)
+            try runner.run(match.command, slots: Self.asSaid(match.command.id, match.slots, in: heardText))
             panel(.done(heard: heardText, did: lastSaid.isEmpty ? match.command.title : lastSaid.components(separatedBy: "\n")[0]))
         } catch RunError.notConfirmed(_) {
             print("  Not confirmed, so nothing was done.")
@@ -454,6 +469,89 @@ final class ListenSession {
         }
     }
 
+    // MARK: Typing (D-016)
+
+    /// Commands whose {text} is typed or sent: the words keep the case and punctuation they were said with.
+    static let typingCommands: Set<String> = ["type-text", "type-in-field", "ask-ai"]
+
+    static func asSaid(_ id: String, _ slots: [String: String], in sentence: String) -> [String: String] {
+        guard typingCommands.contains(id), let text = slots["text"], let raw = Typing.rawText(of: text, in: sentence) else { return slots }
+        var out = slots
+        out["text"] = raw
+        return out
+    }
+
+    var typingOn = false
+
+    func startTyping(heard: String) {
+        guard !typingOn else { return }
+        if conversationOn { endConversation(why: "Conversation mode off") }
+        if !listener.isContinuous {
+            do {
+                listener.setKeepSeconds(3)
+                try listener.startContinuous { text in
+                    DispatchQueue.main.async { MainActor.assumeIsolated { ListenSession.current?.heardInBackground(text) } }
+                }
+            } catch {
+                print("  Couldn't start typing mode: \(error)")
+                return
+            }
+        }
+        typingOn = true
+        print("● Typing mode on: everything you say is typed where the cursor is. Say \"stop typing\" when you're done; \"press enter\" presses Return.")
+        if usePanel {
+            NotchPanel.shared.onStop = { ListenSession.current?.stopTyping() }
+            NotchPanel.shared.setConversation("Say “stop typing” when you're done", title: "Typing what you say")
+            NotchPanel.shared.show(.done(heard: heard, did: "Sure, I'll type what you say. Put the cursor where it should go."))
+        }
+    }
+
+    func stopTyping() {
+        guard typingOn else { return }
+        typingOn = false
+        if !wakeOn && !conversationOn {
+            listener.stopContinuous()
+            listener.setKeepSeconds(0.5)
+        }
+        print("● Typing mode off.")
+        if usePanel {
+            NotchPanel.shared.setConversation(nil)
+            NotchPanel.shared.show(.done(heard: "", did: "Okay, I've stopped typing."))
+        }
+    }
+
+    /// Typing mode: what was said is typed, except "stop typing" / "that's all" and "press enter".
+    func typed(_ heard: Heard) {
+        defer { busy = false }
+        let text = heard.best.trimmingCharacters(in: .whitespaces)
+        guard text.contains(where: \.isLetter) else { return }
+        if let m = matcher.match(text, values: values) {
+            switch m.command.id {
+            case "stop-typing", "end-conversation", "stop-listening":
+                stopTyping()
+                return
+            case "press-enter":
+                if let key = try? Keys.parse("return") { Keys.post(key) }
+                print("  Pressed Return.")
+                return
+            default:
+                break
+            }
+        }
+        if dryRun {
+            print("  [dry run] would type \"\(text)\"")
+            return
+        }
+        do {
+            try Typing.typeIntoFocused(text + " ", app: AX.frontApp())
+            print("  Typed \"\(text)\"")
+            if usePanel { NotchPanel.shared.setConversation("Typed: “\(text.prefix(60))”", title: "Typing what you say") }
+        } catch {
+            print("  Couldn't type: \(error)")
+            if usePanel { NotchPanel.shared.show(.error("\(error)")) }
+        }
+    }
+
     // MARK: The trained command model (D-013)
 
     var commandModel: CommandModel?
@@ -511,8 +609,9 @@ final class ListenSession {
             }
             confirmed = true
         }
+        let steps = u.steps.map { PlanStep(commandID: $0.commandID, slots: Self.asSaid($0.commandID, $0.slots, in: heard)) }
         // Learned for next time only after a real run (not a dry run).
-        if runPlan(u.steps, heard: heard), u.confidence >= 0.95 || confirmed, !dryRun {
+        if runPlan(steps, heard: heard), u.confidence >= 0.95 || confirmed, !dryRun {
             Learned.save(text, u.steps)
         }
     }

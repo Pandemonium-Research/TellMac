@@ -20,6 +20,7 @@ enum Builtins {
         "screenshot-screen", "screenshot-clipboard", "screenshot-selection", "screenshot-window", "copy-last-screenshot",
         // display, sound, network, power
         "night-shift-on", "night-shift-off", "sound-output", "mic-mute", "mic-unmute",
+        "type-text", "type-in-field", "ask-ai",
         "wifi-on", "wifi-off", "network-info", "battery", "vpn-connect", "vpn-disconnect", "keep-awake", "stop-keep-awake",
         // editing, TellMac
         "clear-clipboard", "help", "repeat", "note",
@@ -262,6 +263,15 @@ enum Builtins {
             guard r.status == 0 else { throw RunError.failed("networksetup failed: \(r.err)") }
             let check = try Proc.run("/usr/sbin/networksetup", ["-getairportpower", device])
             say(check.out.trimmingCharacters(in: .whitespacesAndNewlines))
+        case "type-text":
+            try Typing.typeIntoFocused(try slot("text"), app: AX.frontApp())
+            say("Typed it.")
+        case "type-in-field":
+            guard let app = AX.frontApp() else { throw RunError.failed("no app is in front") }
+            try Typing.type(try slot("text"), intoFieldNamed: try slot("field"), app: app)
+            say("Typed it in the \(try slot("field")).")
+        case "ask-ai":
+            try Self.askAssistant(try slot("assistant"), try slot("text"), say: say)
         case "battery":
             let out = try Proc.run("/usr/bin/pmset", ["-g", "batt"]).out
             say(Self.batterySentence(out))
@@ -496,3 +506,42 @@ extension Builtins {
         return parts.joined(separator: ", ") + "."
     }
 }
+
+extension Builtins {
+    /// "Ask ChatGPT / Claude / Gemini …" (D-016): the app if it's installed, otherwise the website; then the
+    /// question goes into the prompt box and is sent.
+    static func askAssistant(_ assistant: String, _ question: String, say: (String) -> Void) throws {
+        let targets: [String: (bundle: String?, url: String)] = [
+            "ChatGPT": ("com.openai.chat", "https://chatgpt.com/"),
+            "Claude": ("com.anthropic.claudefordesktop", "https://claude.ai/new"),
+            "Gemini": (nil, "https://gemini.google.com/app"),
+        ]
+        guard let target = targets[assistant] else { throw RunError.badSlot("no assistant called \(assistant)") }
+        var appName: String
+        if let bundle = target.bundle, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundle) {
+            _ = try Proc.run("/usr/bin/open", [url.path])
+            appName = assistant
+        } else {
+            _ = try Proc.run("/usr/bin/open", [target.url])
+            appName = "the browser"
+        }
+        // Wait for the prompt box (an app or page can take a few seconds to be ready).
+        let deadline = Date().addingTimeInterval(12)
+        var field: AXUIElement?
+        var front: NSRunningApplication?
+        while Date() < deadline {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.4))
+            front = AX.frontApp()
+            if let f = front, let found = Typing.field(named: "prompt box", in: f) { field = found; break }
+        }
+        guard let field, let front else { throw RunError.failed("couldn't find \(assistant)'s prompt box in \(appName)") }
+        if Typing.isSecure(field) { throw RunError.failed("that's a password field; TellMac never types into those") }
+        AXUIElementSetAttributeValue(field, kAXFocusedAttribute as CFString, kCFBooleanTrue)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        Keys.type(question)
+        RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        Keys.post(try Keys.parse("return"))
+        say("Asked \(assistant) in \(front.localizedName ?? appName).")
+    }
+}
+

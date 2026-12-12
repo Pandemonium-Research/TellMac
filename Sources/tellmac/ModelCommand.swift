@@ -17,6 +17,13 @@ enum ModelCommand {
             var steps: [PlanStep] = [], confidence = 1.0, ms = 0.0, ok = true
             for (i, part) in parts.enumerated() {
                 if let m = matched[i] { steps.append(PlanStep(commandID: m.command.id, slots: m.slots)); continue }
+                // After opening a site TellMac can search ("open youtube | mrbeast latest video"), the rest is a
+                // search there (D-015).
+                if let last = steps.last, last.commandID == "open-site", let site = last.slots["site"],
+                   values.value("engine", site, range: nil) != nil {
+                    steps[steps.count - 1] = PlanStep(commandID: "search-site", slots: ["engine": site, "text": part])
+                    continue
+                }
                 guard part.split(separator: " ").count >= 2 else { ok = false; break }
                 let a = try await model.ask(part)
                 ms += a.milliseconds

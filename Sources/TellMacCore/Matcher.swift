@@ -105,6 +105,11 @@ public struct SlotValues: Sendable {
             return shortcuts.contains(words) ? words : nil
         case "folder":
             return FileSearch.folder(named: words) != nil ? words : nil
+        case "field":
+            // "search bar", "prompt box": must name a kind of field (D-016).
+            return words.split(separator: " ").contains { Typing.fieldWords.contains(String($0)) } ? words : nil
+        case "assistant":
+            return ["chatgpt": "ChatGPT", "chat gpt": "ChatGPT", "claude": "Claude", "gemini": "Gemini"][words]
         case "n":
             guard let n = Numbers.parse(words) else { return nil }
             return range.map { n >= $0[0] && n <= $0[1] } ?? true ? words : nil
@@ -215,7 +220,7 @@ public final class Matcher: Sendable {
         ["hey", "tellmac"], ["ok", "tellmac"], ["okay", "tellmac"],
         ["hey", "mac"], ["k", "mac"], ["tell", "mac"], ["hotel", "mac"], ["tellmac"], ["telmac"],
     ]
-    static let trailingFillers = [["please"], ["for", "me"], ["thanks"], ["thank", "you"], ["now"]]
+    static let trailingFillers = [["please"], ["for", "me"], ["thanks"], ["thank", "you"], ["now"], ["again"], ["one", "more", "time"]]
     /// Commands whose website or search may open in a named browser: "… in Safari".
     static let browserCommands: Set<String> = ["open-site", "web-search", "search-site"]
 

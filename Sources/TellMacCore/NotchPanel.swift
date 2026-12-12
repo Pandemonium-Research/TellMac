@@ -156,7 +156,7 @@ public final class NotchPanel: NSObject {
         var autoHide: Double? = nil
         switch state {
         case .conversation(let d):
-            set(dot: .systemPurple, title: "Listening to everything", detail: d)
+            set(dot: .systemPurple, title: conversationTitle, detail: d)
             pulse()
             stopButton.isHidden = false
         case .listening:
@@ -184,9 +184,12 @@ public final class NotchPanel: NSObject {
         if let seconds = autoHide { scheduleHide(after: seconds) }
     }
 
-    /// Turns the lasting conversation pill on (with its text) or off.
-    public func setConversation(_ detail: String?) {
+    var conversationTitle = "Listening to everything"
+
+    /// Turns the lasting pill on (with its text) or off: conversation mode, or typing mode with its own title.
+    public func setConversation(_ detail: String?, title: String = "Listening to everything") {
         conversationDetail = detail
+        conversationTitle = title
         if let detail { show(.conversation(detail)) } else { hide() }
     }
 

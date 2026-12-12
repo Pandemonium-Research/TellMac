@@ -50,6 +50,18 @@ import Testing
         ("go to the chrome window", "switch-to-app"),
         ("open vs code", "open-app"),
         ("quit the safari app", "quit-app"),
+        // From the user's conversation-mode test (T-014):
+        ("Move to the left tab.", "previous-tab"),
+        ("go to the next tab", "next-tab"),
+        ("Move right again.", "next-desktop"),
+        // Typing (D-016):
+        ("type hello world", "type-text"),
+        ("type hello world in the search bar", "type-in-field"),
+        ("put my name into the name field", "type-in-field"),
+        ("press enter", "press-enter"),
+        ("ask claude what the capital of peru is", "ask-ai"),
+        ("start typing", "start-typing"),
+        ("stop typing", "stop-typing"),
     ])
     func matches(text: String, id: String) {
         #expect(match(text)?.command.id == id, "\(text)")
@@ -163,6 +175,24 @@ import Testing
         #expect(Builtins.batterySentence(low) == "Battery 54%, about 3:21 left, on battery.")
         let charging = "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t80%; charging; 0:45 remaining present: true"
         #expect(Builtins.batterySentence(charging) == "Battery 80%, charging, full in about 0:45, on the power adapter.")
+    }
+}
+
+/// Typing (D-016): text kept as it was said, and the field slot.
+@Suite struct TypingTests {
+    @Test func rawText() {
+        #expect(Typing.rawText(of: "hello world", in: "Type Hello, World.") == "Hello, World")
+        #expect(Typing.rawText(of: "what's the capital of peru", in: "Ask Claude what's the capital of Peru?") == "what's the capital of Peru?")
+        #expect(Typing.rawText(of: "i live in london", in: "Type I live in London.") == "I live in London")
+    }
+
+    @Test func fieldsMustNameAField() {
+        let values = Samples.slotValues(catalog: MatcherTests.catalog)
+        #expect(values.value("field", "search bar", range: nil) != nil)
+        #expect(values.value("field", "london", range: nil) == nil)
+        // "type I live in London" is plain typing, not typing into a field called London.
+        #expect(MatcherTests.matcher.match("type I live in London", values: values)?.command.id == "type-text")
+        #expect(values.value("assistant", "chat gpt", range: nil) == "ChatGPT")
     }
 }
 

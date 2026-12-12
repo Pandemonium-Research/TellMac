@@ -222,6 +222,26 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - Model version 2 halves wrong actions on unseen requests (MASSIVE 7.0% → 3.0%; fresh set 11 → 8) and is now the one TellMac uses (F-019).
   - In conversation mode, model plans under 50% and one-word non-commands are dropped quietly rather than asked about. That rule was added after the first live test, and is open for the user to change.
 
+## D-016 · Typing text into fields
+- **Date:** 12 Dec 2026 · **Decided by:** the user (all four options).
+- **"Type …"** types what was said into the field that has the cursor. **"Press enter" / "send it"** submits, as a separate step.
+- **"Type … in the search bar / prompt box / address bar"** finds that field in the front window through Accessibility, puts the cursor there, and types.
+- **"Ask ChatGPT / Claude / Gemini …"** opens the app if it's installed (otherwise the website), finds the prompt box, types the question and sends it. Here sending is part of what was asked for.
+- **Typing mode:** "start typing" sends everything said into the field as text, until "stop typing".
+- **Safety:**
+  - never types into password fields (Accessibility's secure text fields);
+  - sending is never automatic, except in "ask …", which asks for it by name;
+  - "send" alone (one word) isn't a command, so chatter in conversation mode can't press Return.
+
+## D-017 · Pill design pass, after the functionality is done
+- **Date:** 12 Dec 2026 · **Decided by:** the user ("sure that would be nice"; "after functionality is good").
+- **All five ideas:**
+  - a spring animation out of the notch;
+  - a live sound-level wave while listening;
+  - an icon for each kind of command;
+  - a compact pill that expands for answers and questions;
+  - macOS-matching colours and type.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

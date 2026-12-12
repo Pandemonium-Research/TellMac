@@ -32,6 +32,13 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
       - the user's live test.
   - Done (D-014): the notch panel in `tellmac listen` (T-011).
   - Done (D-014): always-on listening with "Hey Mac" / "TellMac" (T-012). Still to check: the user's own voice, a longer false-trigger test with a podcast playing, and battery drain over an hour.
+  - Done (D-016): typing.
+    - Built: "type …", "type … in the {field}", "press enter" / "send it", "ask ChatGPT/Claude/Gemini …", and typing mode.
+    - Next:
+      - run "ask …" live, with the user's OK (it sends from their account);
+      - run typing mode live;
+      - the next model training should learn the typing commands; `templates/5-nothing-fits.tsv` no longer lists "type hello world".
+  - **New idea from the user's test: clicking things inside a window** ("open the top note on the left", "click Done"). TellMac would find on-screen elements through Accessibility. Not designed yet.
   - Done (D-015): conversation mode (⌥⇧Space, "keep listening" / "that's all", Stop on the panel, off after a minute with no command); app nicknames; carrying the verb into a short second step; the battery answer on the panel.
   - Done (D-015, F-019): model version 2 (more "nothing fits" training), now in use; "find" needs an on-page wording.
   - Next:

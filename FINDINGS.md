@@ -511,3 +511,14 @@ Same training settings; about 15 minutes, with the GPU shared.
 - **4 of version 2's 8 wrong actions on the fresh set came from the fast matcher, not the model.** Its bare "find {text}" took "Find my AirPods" and "Find reservations for dinner" as find-on-the-page. "Find" now needs a clear on-page wording ("find X on this page", "search this page for X", "find the word X"). After that, version 2 got 53 of 58 on the fresh set, with 5 wrong actions, all of them asked about rather than run.
 - **Comparison with Siri on the Mac** (from Apple's own example lists): Siri opens apps and settings pages, switches Wi-Fi, Bluetooth, Do Not Disturb and Night Shift, and changes brightness and volume. Apple doesn't document window arranging, desktops, any app's menu items, in-app shortcuts, plans with more than one step, or learning the user's phrasings; TellMac does these.
 
+## F-020 · Typing what was said into fields (measured, 12 Dec 2026)
+Decision D-016; test T-015.
+- **Typing any character:** `CGEvent` keyboard events with `keyboardSetUnicodeString` type any text whatever the keyboard layout ("Hello, World! TellMac typing test." came out exactly).
+- **Keeping the words as said:** the matcher works on lowercase words without punctuation, so the typed text is taken back from the recognized sentence by matching its words ("type hello world" → "Hello, World"). A final full stop is dropped, since the recognizer adds one to every sentence.
+- **Finding a field by name:** walk the front window's Accessibility tree (at most 6,000 elements) for text fields, text areas, search fields and combo boxes, skipping secure (password) fields. Match the spoken kind of field (search, address, prompt…) against each field's title, description, placeholder, help and identifier.
+  - Browsers' address bars are reached with ⌘L instead.
+  - Chrome and Electron apps build their tree only after `AXManualAccessibility` is set on the app.
+- **Typing with no text field focused is refused,** so letters can't trigger an app's single-key shortcuts.
+- **TextEdit's find bar** only appears to Accessibility while it is open. TextEdit renames an unsaved document after its first line ("Untitled Text Edit Document").
+- **A search field's old text is replaced** (⌘A first). Other fields are added to, so a draft in a chat box isn't lost.
+

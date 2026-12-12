@@ -20,6 +20,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-012 | Always-on listening with wake words (D-014) | Scripted (speech through the speakers) | 12 Dec 2026 | ✅ Wake word 12 of 12; 0 false triggers in 144 s; command matched 8 of 12 (the other 4 are matcher phrasings) |
 | T-013 | The trained model inside TellMac (Swift, mlx-swift; D-013) | Scripted + speech through the speakers | 12 Dec 2026 | ✅ Same scores as Python (25/32, 136/182); 58 ms; 4 of 4 end-to-end sentences right |
 | T-014 | Conversation mode, nicknames, carrying the verb; model version 2 on fresh sets (D-015) | Scripted + speech through the speakers | 12 Dec 2026 | ⚠️ Model 2 halves wrong actions on unseen requests (MASSIVE 7.0% → 3.0%); conversation mode's live retest pending |
+| T-015 | Typing into fields (D-016) | Scripted (TextEdit) + unit tests | 12 Dec 2026 | ⚠️ Typing and typing into the find field work; typing mode and "ask …" not yet run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -369,6 +370,26 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 - **Find fix:** 4 of the fresh set's wrong actions came from the fast matcher's bare "find {text}"; it now needs an on-page wording.
   - **After the fix, version 2 on the fresh set:** 53 of 58 right, 5 wrong actions. All 5 are model plans under 95%, so they would ask rather than run.
   - Frozen set unchanged (25, 3). Unit tests pass (47).
+
+## T-015 · Typing into fields (D-016)
+- **Unit tests:** 49 pass. They cover:
+  - the type, type-in-field, press-enter, ask, start-typing and stop-typing phrasings;
+  - text kept as said ("Type Hello, World." → "Hello, World");
+  - "type I live in London" being plain typing, not typing into a field called "London";
+  - assistant names ("chat gpt" → ChatGPT).
+- **Live in a TextEdit test document, 12 Dec 2026:**
+  - **`type-text`:** ✅ typed "Hello, World! TellMac typing test." exactly.
+  - **`type-in-field` "search field":**
+    - ✅ with the find bar open it typed into the find field, and the document was unchanged;
+    - ✅ with the find bar closed it refused ("no field like 'search field'") rather than typing elsewhere.
+  - **Clean-up:** the test document was emptied and deleted without saving. On-screen testing then stopped because the user was using the Mac.
+- **`ask-ai`:** dry run only. A real run would send a question from the user's ChatGPT or Claude account, so it waits for the user's OK.
+- **Typing mode:** not yet run live.
+- **From the user's conversation-mode test, fixed here:**
+  - "Move to the left tab" → previous tab;
+  - "Move right again" ("again" ignored);
+  - "Open YouTube and MrBeast latest video" → search YouTube;
+  - "that's all" said with conversation mode off now says so, instead of falling into the wrong branch.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

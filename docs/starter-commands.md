@@ -257,6 +257,11 @@ Where `commands.json` differs from the approved tables above, and why:
   - **Find on the page** needs an on-page wording ("find X on this page", "search this page for X", "find the word X"). Bare "find X" took "Find my AirPods" as find-on-page.
   - **Two new listening commands:** "keep listening" turns conversation mode on; "that's all" or "thanks" turns it off.
   - **In "X and then Y",** a short Y borrows the start of X ("open Safari and then YouTube").
+- **Typing (D-016, 12 Dec 2026):**
+  - new commands: type text, type text into a named field, press Return ("press enter", "send it"), ask an AI assistant;
+  - two listening commands for typing mode ("start typing" / "stop typing");
+  - tab phrasings "move/go/switch to the left/right tab";
+  - "again" at the end of a command is ignored.
 - **Free-form sentences (D-011, D-012):** when no phrase matches, TellMac splits the sentence at "and"/"then", or asks a language model to pick commands (`tellmac plan`). That's in progress; see BACKLOG.
 - **Found automatically** has its own group with three commands: open a Settings pane by name, open System Settings, and run one of your Shortcuts.
 - **Not built yet** (status "later"): move a window to another desktop, clear notifications, Focus modes by name, move to a display by name, and stop/start listening and cancel, which come with speech.
