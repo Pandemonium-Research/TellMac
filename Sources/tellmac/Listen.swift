@@ -62,6 +62,8 @@ final class ListenSession {
 
     static var wakeForms: [[String]] { Matcher.wakeForms }
     var wakeOn = false
+    /// How long a pause ends a spoken command (--pause; D-015).
+    var pauseSeconds = 0.75
     var wakeCount = 0
     /// Recording a command after a wake word: when it started, and whether we're still waiting for speech
     /// (after a wake word said on its own).
@@ -157,7 +159,7 @@ final class ListenSession {
             if elapsed > 5 { endCapture(discard: true) }
             return
         }
-        if (quiet >= 0.75 && elapsed >= 0.8) || elapsed >= 9 { endCapture(discard: false) }
+        if (quiet >= pauseSeconds && elapsed >= 0.8) || elapsed >= 9 { endCapture(discard: false) }
     }
 
     func endCapture(discard: Bool) {
@@ -568,6 +570,7 @@ enum Listen {
         var usePanel = true
         var wake = false
         var useModel = true
+        var pause = 0.75
         var file: String?
         var i = 0
         while i < args.count {
@@ -576,6 +579,9 @@ enum Listen {
             case "--no-panel": usePanel = false
             case "--wake": wake = true
             case "--no-model": useModel = false
+            case "--pause" where i + 1 < args.count:
+                guard let p = Double(args[i + 1]), p >= 0.3, p <= 2 else { TellMac.fail("--pause takes seconds from 0.3 to 2, e.g. --pause 0.6") }
+                pause = p; i += 1
             case "--file" where i + 1 < args.count: file = args[i + 1]; i += 1
             default: TellMac.fail("Unknown option for listen: \(args[i])")
             }
@@ -584,6 +590,7 @@ enum Listen {
         guard AX.isTrusted(prompt: true) else { TellMac.fail("Needs the Accessibility permission.", code: 2) }
         let session = ListenSession(catalog: catalog, dryRun: dryRun, usePanel: usePanel && file == nil)
         ListenSession.current = session
+        session.pauseSeconds = pause
 
         // Test path: one recording through the same transcription and command code, then exit.
         if let file {

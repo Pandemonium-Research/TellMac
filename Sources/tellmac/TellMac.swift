@@ -17,7 +17,7 @@ struct TellMac {
           tellmac try-confirm [--panel]                        try the confirmation prompt (terminal or panel); runs nothing
           tellmac samples                                      one example sentence per command (for speech tests)
           tellmac match "<text>"                               which command a sentence means, and its slots
-          tellmac listen [--wake] [--dry-run] [--no-panel] [--no-model] [--file <audio>]  hold ⌥Space and speak; --wake: also "Hey Mac, …"
+          tellmac listen [--wake] [--pause <s>] [--dry-run] [--no-panel] [--no-model] [--file <audio>]  hold ⌥Space and speak; --wake: also "Hey Mac, …"
           tellmac plan "<sentence>" [--run]                    free-form sentence → commands, via Apple's on-device model
           tellmac learned | forget "<sentence>"                sentences learned from the model
           tellmac model "<sentence>"                           the trained command model (D-013): plan and confidence

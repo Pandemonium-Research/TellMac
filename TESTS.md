@@ -348,7 +348,17 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
     - "Take a screenshot." came through as "What?".
     - One model call took 12.6 s because training held the GPU.
   - **Fixes:** text with no letters counts as nothing heard. In conversation mode, one-word utterances the fast matcher doesn't know and model plans under 50% are dropped quietly, and "not a command" doesn't flash the panel.
-  - **Still open:** while a question waits on the panel, speech isn't listened to. To retest once the GPU is free.
+  - **Still open:** while a question waits on the panel, speech isn't listened to.
+- **Conversation mode retest, 12 Dec 2026** (release build, GPU free, `--wake --dry-run`, speech through the speakers, Finder in front): ✅ 7 of 7.
+  - "Hey Mac, keep listening." turned it on.
+  - With no wake word: "Open downloads." and "Take a screenshot." ran. "What's the battery percentage?" ran, from a sentence learned in the user's own session.
+  - Chatter ("I was telling my friend about the dinner last night.") → no command fits, nothing shown.
+  - "That's all." turned it off ("Hey Mac" still works). "Open downloads." afterwards, with no wake word, was ignored.
+  - **Panel, checked in screenshots (deleted afterwards, since they showed the user's windows):**
+    - "TellMac · Sure, I'm listening. Just talk; say 'that's all' when you're done.";
+    - then the lasting purple pill "Listening to everything · Say 'that's all' or click Stop", with a Stop button.
+- **`--pause <seconds>`** sets the end-of-speech pause (0.3–2 s; default 0.75).
+- **Learned sentences:** 9 learned in the user's session, 8 of them complete. One is incomplete ("please open safari and then youtube" → only open Safari, a 53% plan the user confirmed); learned sentences are checked first, so it would hide the new verb-carrying. Suggested to the user: `tellmac forget "…"`.
 - **Model version 2** (repeat: `TELLMAC_MODEL=<folder> ~/Library/Caches/TellMac/venv/bin/python training/eval.py heldout.tsv public.tsv fresh.tsv ~/Library/Caches/TellMac/datasets/massive-test.tsv`):
   - **Frozen 32:** 25 right, 3 wrong actions (version 1: 26 and 5).
   - **Fresh 58, unseen:** 50 right, 8 wrong (version 1: 47 and 11).

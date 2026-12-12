@@ -80,7 +80,7 @@ swift build
 .build/debug/tellmac learned                    # sentences learned from the model; forget "<sentence>" removes one
 .build/release/tellmac model "what's the battery percentage"   # the trained command model: plan and how sure it is
 .build/release/tellmac model-test tests/planner/public.tsv     # score it on a test set (build with -c release first)
-.build/release/tellmac listen --wake           # fastest: the release build runs the model in about 60 ms (--no-model to leave it out)
+.build/release/tellmac listen --wake           # fastest: the release build runs the model in about 60 ms (--no-model to leave it out; --pause 0.6 for a shorter end-of-speech pause)
 tests/run-unit-tests.sh                        # unit tests (works with only the Command Line Tools)
 ```
 
