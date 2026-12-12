@@ -358,7 +358,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
     - "TellMac · Sure, I'm listening. Just talk; say 'that's all' when you're done.";
     - then the lasting purple pill "Listening to everything · Say 'that's all' or click Stop", with a Stop button.
 - **`--pause <seconds>`** sets the end-of-speech pause (0.3–2 s; default 0.75).
-- **Learned sentences:** 9 learned in the user's session, 8 of them complete. One is incomplete ("please open safari and then youtube" → only open Safari, a 53% plan the user confirmed); learned sentences are checked first, so it would hide the new verb-carrying. Suggested to the user: `tellmac forget "…"`.
+- **Learned sentences:** 9 learned in the user's session, 8 of them complete. One is incomplete ("please open safari and then youtube" → only open Safari, a 53% plan the user confirmed); learned sentences are checked first, so it would hide the new verb-carrying. Suggested to the user, who agreed; it was removed. That sentence now gives both steps through verb-carrying (open Safari → open YouTube, 100%).
 - **Model version 2** (repeat: `TELLMAC_MODEL=<folder> ~/Library/Caches/TellMac/venv/bin/python training/eval.py heldout.tsv public.tsv fresh.tsv ~/Library/Caches/TellMac/datasets/massive-test.tsv`):
   - **Frozen 32:** 25 right, 3 wrong actions (version 1: 26 and 5).
   - **Fresh 58, unseen:** 50 right, 8 wrong (version 1: 47 and 11).

@@ -52,6 +52,12 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Configurable wake words** (D-014): "TellMac" and "Hey Mac" first.
 - **Fewer wrong actions when nothing fits** (F-015, public set): more varied "no command" training (music and Mac-info questions, Voice Control commands), then test on a new unseen set. Also two matcher rules: "show {app}" shouldn't take Voice Control's "show numbers"; "find {text}" shouldn't take requests like "find me a good restaurant".
 - **TellMac.app and a .dmg** (D-014): menu-bar app with its own permissions; signing (a stable self-signed identity for this Mac; Developer ID and notarization to share it).
+- **A nicer-looking pill** (the user, 12 Dec 2026: "after functionality is good"). Ideas for the user to choose from:
+  - grow out of the notch with a smooth spring animation instead of fading in;
+  - a live sound-level wave while listening;
+  - an icon for each kind of command (app, window, volume, web);
+  - a compact pill that expands only for answers and questions;
+  - softer colours and type that match macOS.
 - **Text replies in the notch panel** (the user's idea): TellMac answering in text there, with the LLM work. The panel itself is built (D-014, T-011).
 - **Swap speech engines** (D-008): an option to use Parakeet v2 or Whisper instead of Apple, reusing the adapters in bench/speech.
 - **Push-to-talk capture.** Hotkey, microphone, end-of-speech detection.
