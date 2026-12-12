@@ -17,6 +17,7 @@ struct TellMac {
           tellmac try-confirm                                  try the confirmation prompt; runs nothing
           tellmac samples                                      one example sentence per command (for speech tests)
           tellmac match "<text>"                               which command a sentence means, and its slots
+          tellmac listen [--dry-run] [--file <audio>]          hold ⌥Space, say a command, let go (macOS 26+)
 
         run:
           slot=value   fills a {slot}, e.g. tellmac run set-volume n=40
@@ -48,6 +49,9 @@ struct TellMac {
             let c = Confirmation.askOnTerminal(commandID: "try-confirm", prompt: "TellMac would now run a test command (nothing will happen).")
             print(c == nil ? "Result: not confirmed." : "Result: confirmed.")
             exit(c == nil ? 3 : 0)
+        case "listen":
+            if #available(macOS 26.0, *) { Listen.main(catalog, args) }
+            fail("tellmac listen needs macOS 26 or later (Apple's SpeechAnalyzer).")
         case "samples":
             for sample in Samples.all(catalog) { print("\(sample.commandID)\t\(sample.text)") }
         case "match":

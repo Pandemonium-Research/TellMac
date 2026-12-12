@@ -14,6 +14,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-006 | Unit tests: phrases, safety rules, keys, shortcut decoding, window layouts, desktop choice, the command list, the matcher | Automated (Swift Testing) | 12 Dec 2026 | ✅ 38 tests pass |
 | T-007 | `tellmac` dry runs, error paths and exit codes | Scripted | 12 Dec 2026 | ✅ 157 of 157 dry runs; 9 of 9 error cases |
 | T-008 | Speech engines on TellMac's commands: accuracy, time, memory | Benchmark | 12 Dec 2026 | ✅ Done: 8 engines × 3 sets; F-011 |
+| T-009 | Live listening (`tellmac listen`, D-009) | Scripted + manual | 12 Dec 2026 | ⏳ File path ✅ 32 of 32, 59 ms; live key and microphone ✅ smoke test; your spoken test not run yet |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -170,6 +171,20 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - The first 32 recordings were silent: no microphone access. The recorder now checks access and each take's level.
   - The streaming model needed silence padding.
   - The package fetch hung on a keychain prompt.
+
+## T-009 · Live listening (D-009 done-check)
+- **Checks:**
+  - hold ⌥Space, speak, let go, and the right command runs;
+  - the time from letting go to the command starting;
+  - confirm-level commands wait for a key press (voice can't confirm);
+  - an unknown phrase runs nothing.
+- **Same path without a microphone, 12 Dec 2026:** `tellmac listen --file <recording> --dry-run` on the user's 32 recordings. ✅ 32 of 32 matched the right command; from handing over the clip to the command starting, median 59 ms (53–78 ms).
+- **Live smoke test, 12 Dec 2026:** `tellmac listen --dry-run` in the background, with ⌥Space held for 1.5 s by a simulated key press while Finder was in front.
+  - ✅ The global key started and stopped recording.
+  - ✅ The microphone heard the room ("That's right, D."); no command matched, so nothing ran.
+  - ✅ Ctrl-C printed the summary.
+  - That first live clip took 243 ms from letting go.
+- **Still to run:** the user speaks about 20 commands at test apps, including one confirm-level command and one unknown phrase. Timings are logged to `~/Library/Caches/TellMac/listen-log.tsv` (local only).
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

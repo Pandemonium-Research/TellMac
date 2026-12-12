@@ -1,0 +1,217 @@
+// tellmac listen: hold ⌥Space, speak a command, let go (DECISIONS.md D-009).
+// The key is a Carbon global hotkey, which reports both press and release and needs no extra permission.
+
+import AppKit
+import Carbon.HIToolbox
+import TellMacCore
+
+@available(macOS 26.0, *)
+@MainActor
+final class ListenSession {
+    static var current: ListenSession?
+
+    let catalog: Catalog
+    let matcher: Matcher
+    let values: SlotValues
+    let listener = Listener()
+    let runner: Runner
+    var hotKey: EventHotKeyRef?
+    var held = false
+    var busy = false
+    /// Key events queued while a confirmation was waiting are ignored.
+    var ignoreBefore: EventTime = 0
+
+    struct Entry { let heard: String; let commandID: String?; let toStartMs: Double; let transcribeMs: Double }
+    var entries: [Entry] = []
+    let logURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/TellMac/listen-log.tsv")
+
+    init(catalog: Catalog, dryRun: Bool) {
+        self.catalog = catalog
+        matcher = Matcher(catalog: catalog)
+        values = SlotValues.onThisMac(catalog: catalog)
+        runner = Runner(catalog: catalog, dryRun: dryRun, say: { print("  " + $0) }, confirm: { command, plan in
+            Confirmation.askOnTerminal(commandID: command.id, prompt: "  TellMac is about to: \(command.title). It will \(plan).")
+        })
+    }
+
+    static func now() -> Double { Double(DispatchTime.now().uptimeNanoseconds) / 1e6 }
+
+    // MARK: Hotkey
+
+    func registerHotKey() throws {
+        var types = [EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed)),
+                     EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyReleased))]
+        let handler: EventHandlerUPP = { _, event, _ in
+            guard let event else { return OSStatus(eventNotHandledErr) }
+            let kind = GetEventKind(event)
+            let time = GetEventTime(event)
+            MainActor.assumeIsolated {
+                guard let session = ListenSession.current, time >= session.ignoreBefore else { return }
+                if kind == UInt32(kEventHotKeyPressed) { session.pressed() } else { session.released() }
+            }
+            return noErr
+        }
+        InstallEventHandler(GetApplicationEventTarget(), handler, 2, &types, nil, nil)
+        let id = EventHotKeyID(signature: OSType(0x544D_4143), id: 1)  // "TMAC"
+        let status = RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey), id, GetApplicationEventTarget(), 0, &hotKey)
+        guard status == noErr else { throw RunError.failed("couldn't register ⌥Space (\(status)); another app may be using it") }
+    }
+
+    func pressed() {
+        guard !busy, !held else { return }
+        do {
+            try listener.start()
+            held = true
+            print("● Listening… (let go of ⌥Space when done)")
+        } catch {
+            print("  Couldn't start the microphone: \(error)")
+        }
+    }
+
+    func released() {
+        guard held else { return }
+        held = false
+        busy = true
+        let releasedAt = Self.now()
+        let clip = listener.stop()
+        guard clip.seconds >= 0.2 else {
+            print("  Too short (\(String(format: "%.1f", clip.seconds)) s); hold ⌥Space while you speak.")
+            finish()
+            return
+        }
+        Task { @MainActor in
+            let heard = (try? await self.listener.transcribe(clip)) ?? ""
+            self.handle(heard, releasedAt: releasedAt)
+        }
+    }
+
+    func finish() {
+        busy = false
+        ignoreBefore = GetCurrentEventTime()
+    }
+
+    // MARK: Commands
+
+    /// Matches what was heard and runs it. Returns false when the session should end.
+    @discardableResult
+    func handle(_ heard: String, releasedAt: Double) -> Bool {
+        defer { finish() }
+        let transcribed = Self.now()
+        guard !heard.isEmpty else {
+            print("  Heard nothing.")
+            record(heard, nil, releasedAt, transcribed)
+            return true
+        }
+        guard let match = matcher.match(heard, values: values) else {
+            print("  Heard \"\(heard)\": no command matches, so nothing was done.")
+            record(heard, nil, releasedAt, transcribed)
+            return true
+        }
+        let slots = match.slots.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")
+        print("  Heard \"\(heard)\" → \(match.command.id)\(slots.isEmpty ? "" : " (\(slots))")")
+        record(heard, match.command.id, releasedAt, transcribed)
+        switch match.command.id {
+        case "stop-listening":
+            summary()
+            exit(0)
+        case "start-listening":
+            print("  Already listening: hold ⌥Space and speak.")
+            return true
+        case "cancel":
+            print("  Nothing to cancel.")
+            return true
+        default:
+            break
+        }
+        do {
+            try runner.run(match.command, slots: match.slots)
+        } catch RunError.notConfirmed(_) {
+            print("  Not confirmed, so nothing was done.")
+        } catch {
+            print("  \(match.command.id): \(error)")
+        }
+        return true
+    }
+
+    func record(_ heard: String, _ id: String?, _ releasedAt: Double, _ transcribed: Double) {
+        let toStart = Self.now() - releasedAt
+        entries.append(Entry(heard: heard, commandID: id, toStartMs: toStart, transcribeMs: transcribed - releasedAt))
+        print(String(format: "  (%.0f ms from letting go: %.0f ms to text)", toStart, transcribed - releasedAt))
+        let line = [ISO8601DateFormatter().string(from: Date()), id ?? "-", String(format: "%.0f", transcribed - releasedAt),
+                    String(format: "%.0f", toStart), heard.replacingOccurrences(of: "\t", with: " ")].joined(separator: "\t") + "\n"
+        if let handle = try? FileHandle(forWritingTo: logURL) {
+            handle.seekToEndOfFile(); handle.write(Data(line.utf8)); try? handle.close()
+        } else {
+            try? FileManager.default.createDirectory(at: logURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try? ("time\tcommand\ttext_ms\tto_start_ms\theard\n" + line).write(to: logURL, atomically: true, encoding: .utf8)
+        }
+    }
+
+    func summary() {
+        let matched = entries.filter { $0.commandID != nil }
+        let times = entries.map(\.toStartMs).sorted()
+        let median = times.isEmpty ? 0 : times[times.count / 2]
+        print(String(format: "\n%d heard, %d matched a command, %d didn't. Median from letting go to the command starting: %.0f ms.",
+                     entries.count, matched.count, entries.count - matched.count, median))
+    }
+}
+
+@available(macOS 26.0, *)
+@MainActor
+enum Listen {
+    static func main(_ catalog: Catalog, _ args: [String]) -> Never {
+        setvbuf(stdout, nil, _IOLBF, 0)  // one line at a time, also when the output goes to a file
+        var dryRun = false
+        var file: String?
+        var i = 0
+        while i < args.count {
+            switch args[i] {
+            case "--dry-run": dryRun = true
+            case "--file" where i + 1 < args.count: file = args[i + 1]; i += 1
+            default: TellMac.fail("Unknown option for listen: \(args[i])")
+            }
+            i += 1
+        }
+        guard AX.isTrusted(prompt: true) else { TellMac.fail("Needs the Accessibility permission.", code: 2) }
+        let session = ListenSession(catalog: catalog, dryRun: dryRun)
+        ListenSession.current = session
+
+        // Test path: one recording through the same transcription and command code, then exit.
+        if let file {
+            Task { @MainActor in
+                do {
+                    try await session.listener.prepare(microphone: false)
+                    let audio = try Listener.read(URL(fileURLWithPath: file))
+                    let start = ListenSession.now()
+                    let heard = try await session.listener.transcribe(audio)
+                    session.handle(heard, releasedAt: start)
+                    exit(0)
+                } catch { TellMac.fail("listen --file: \(error)") }
+            }
+            RunLoop.main.run()
+            exit(0)
+        }
+
+        signal(SIGINT, SIG_IGN)
+        let interrupt = DispatchSource.makeSignalSource(signal: SIGINT, queue: .main)
+        interrupt.setEventHandler { MainActor.assumeIsolated { session.summary() }; exit(0) }
+        interrupt.resume()
+
+        NSApplication.shared.setActivationPolicy(.accessory)
+        Task { @MainActor in
+            do {
+                print("Getting the microphone and Apple's speech model ready…")
+                try await session.listener.prepare()
+                try session.registerHotKey()
+                print("""
+                    Ready\(dryRun ? " (dry run: commands are described, not run)" : ""). Hold ⌥Space, say a command, let go.
+                    Commands act on the app in front. Say "stop listening" or press Ctrl-C to quit.
+                    """)
+            } catch {
+                TellMac.fail("Can't listen: \(error)")
+            }
+        }
+        withExtendedLifetime(interrupt) { NSApplication.shared.run() }
+        exit(0)
+    }
+}

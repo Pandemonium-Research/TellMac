@@ -10,7 +10,8 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
 - **Part 3 (speech to text) is under way:**
   - Done: a matcher that turns recognized text into a command, and a comparison of 8 speech engines on TellMac's commands ([bench/speech](bench/speech/), FINDINGS.md F-011).
   - On the user's own voice, Apple's built-in recognizer got every command right in 63 ms.
-  - Engine chosen: Apple SpeechTranscriber (DECISIONS.md D-008). Next: live listening (push-to-talk).
+  - Engine chosen: Apple SpeechTranscriber (DECISIONS.md D-008).
+  - Live listening, first version: `tellmac listen` (hold ⌥Space), built; the user's spoken test (TESTS.md T-009) is next.
 - The rest of the design is not decided.
 
 - [`DECISIONS.md`](DECISIONS.md): what has been decided, by whom and why.
@@ -48,6 +49,7 @@ swift build
 .build/debug/tellmac discover                  # apps, Settings panes and Shortcuts on this Mac
 .build/debug/tellmac match "open safari"       # which command a sentence means (Part 3's matcher)
 .build/debug/tellmac samples                   # one example sentence per command
+.build/debug/tellmac listen                    # hold ⌥Space, say a command, let go (--dry-run to only describe)
 tests/run-unit-tests.sh                        # unit tests (works with only the Command Line Tools)
 ```
 

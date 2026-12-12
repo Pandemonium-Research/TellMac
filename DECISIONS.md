@@ -102,6 +102,26 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - The alternatives measured were slower (Whisper), missed a command (Parakeet v2), or both (Parakeet streaming).
 - **Later:** let the user swap between engines (user: "we can alter add support for swap in options bw these models"). The comparison tool already has Parakeet and Whisper adapters ([bench/speech](bench/speech/)). The downloaded models (about 2 GB in `~/Library/Caches/TellMac/models`) are kept for that.
 
+## D-009 · Live listening, first version: hold ⌥Space in a terminal command
+- **Date:** 12 Dec 2026 · **Decided by:** the user. They chose the recommended options: the terminal command, and press first with always-on next.
+- **What:**
+  - `tellmac listen` runs in a terminal.
+  - Hold ⌥Space, speak, let go: TellMac transcribes with Apple SpeechTranscriber (D-008), matches the command, and runs it with its safety level.
+  - Confirm-level commands still need Return in that terminal; voice never confirms (D-007).
+  - Nothing runs when nothing matches.
+- **Why press-to-listen first:**
+  - no commands triggered by background speech (videos, calls);
+  - the microphone is on only while the key is held;
+  - no cost when idle;
+  - easy to measure.
+  - ⌥Space needs no extra permission; holding a modifier key alone would need Input Monitoring for VS Code.
+- **Next:** an always-listening mode with a wake word ("TellMac, …"), switched by "start/stop listening", measured for battery use and false triggers. The user asked whether TellMac should listen until switched off; this mode is the answer.
+- **Proposed done-check:** the user says about 20 commands aimed at test apps. Recorded:
+  - how many ran the right command;
+  - the median time from releasing the key to the command starting;
+  - that a confirm-level command waits for Return and that saying "yes" doesn't confirm it;
+  - that an unknown phrase runs nothing.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

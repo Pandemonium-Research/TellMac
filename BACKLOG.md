@@ -18,7 +18,8 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Part 3: speech to text** (D-005), in progress.
   - Done: the engine comparison (T-008, F-011) and the matcher.
   - Engine chosen: Apple SpeechTranscriber (D-008).
-  - Next: live listening: a push-to-talk key, the microphone, Apple's recognizer, the matcher, then run the command with its safety level. Scope and done-check to be agreed.
+  - In progress: live listening, first version (D-009): `tellmac listen`, hold ⌥Space.
+  - Next after that: an always-listening mode with a wake word (D-009).
   - Open questions from the comparison:
     - whether a long-lived Apple analyzer makes the custom vocabulary fast;
     - a more forgiving matcher ("Wi-Fi of" → "wi-fi off");
