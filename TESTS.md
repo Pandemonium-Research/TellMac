@@ -14,7 +14,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-006 | Unit tests: phrases, safety rules, keys, shortcut decoding, window layouts, desktop choice, the command list, the matcher | Automated (Swift Testing) | 12 Dec 2026 | ✅ 38 tests pass |
 | T-007 | `tellmac` dry runs, error paths and exit codes | Scripted | 12 Dec 2026 | ✅ 157 of 157 dry runs; 9 of 9 error cases |
 | T-008 | Speech engines on TellMac's commands: accuracy, time, memory | Benchmark | 12 Dec 2026 | ✅ Done: 8 engines × 3 sets; F-011 |
-| T-009 | Live listening (`tellmac listen`, D-009) | Scripted + manual | 12 Dec 2026 | ⚠️ First spoken try: 3 of 6, about 350 ms. Fixed (speed and matching); retest pending |
+| T-009 | Live listening (`tellmac listen`, D-009, D-010) | Scripted + manual | 12 Dec 2026 | ⚠️ Spoken tries: 3 of 6, then 10 of 16. Fixed (D-010); the 6 misses now match in tests; retest pending |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -201,7 +201,29 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - "Don't close the window" still matches nothing.
   - Unit tests have new cases, 38 tests pass.
   - The engine comparison is unchanged: Apple 74.5%, 89.2%, 100%.
-- **Still to run:** the user's spoken retest (about 20 commands, one confirm-level, one unknown phrase). Timings are logged to `~/Library/Caches/TellMac/listen-log.tsv` (local only).
+- **Second spoken try by the user, 12 Dec 2026:** ⚠️ 10 of 16 matched; 91–805 ms from letting go (median 271 ms). The user: "not a very usable tool yet".
+  - **Misses:**
+    - "Right?": the first word was lost, because the microphone takes 150–180 ms to start;
+    - "Open Wikipedia and Safari." ("in" misheard);
+    - "Close machine control." (misheard, and not a phrase);
+    - "Exit mission control." (not a phrase);
+    - "Show me my applications." (not a phrase);
+    - "Open <file name> in downloads." (opening files by name wasn't a feature).
+  - **Time grew with how long the key was held,** because recognition only started after letting go.
+- **Fixes (D-010):**
+  - **The microphone stays on,** keeping the half-second before each press.
+  - **Recognition runs while the key is held,** fed through one converter that keeps its state.
+  - **The recognizer's alternative transcriptions are tried** when its best guess doesn't match.
+  - **One sound-alike word is allowed** (a simplified Metaphone key: machine ≈ mission, sapphire ≈ Safari), only when nothing matches exactly, never two, and never with a negation.
+  - **"… and Safari" works like "… in Safari".**
+  - **New commands:** close Mission Control (only when it's open), and opening a file by name (Desktop, Documents, Downloads, iCloud Drive). If two names fit about equally, it asks for more of the name; files that can run code are shown in Finder.
+  - **More phrasings** for the Apps view ("show me my applications").
+- **After these fixes:**
+  - **Speech played through the speakers** while the key was held (simulated): "open downloads", "move the window to the left half" and "take a screenshot" all matched, 78–95 ms after letting go, with 3-second presses.
+  - **The 6 misses above** now match in unit tests; 43 tests pass.
+  - **The file path** still gets 32 of 32 of the user's recordings.
+  - **The engine comparison for Apple** went to 75.2% (Indian voice) and 90.4% (US voice), from 74.5% and 89.2%. The user's voice stays at 100%, and there are no new wrong commands.
+- **Still to run:** the user's third spoken try.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

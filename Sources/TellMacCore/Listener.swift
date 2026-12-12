@@ -1,6 +1,9 @@
-// Speech to text for live listening (Part 3, DECISIONS.md D-008 and D-009): the microphone is
-// recorded while the talk key is held, then the clip is transcribed with Apple's SpeechTranscriber.
-// The audio stays in memory and is dropped after transcription.
+// Speech to text for live listening (Part 3, DECISIONS.md D-008, D-009, D-010).
+//
+// While `tellmac listen` runs the microphone stays on, but audio is only kept for the last half-second
+// before the talk key goes down (the microphone needs 150–180 ms to start, which cut off first words)
+// and while it is held. Audio is recognized while the key is held, so letting go only finishes the
+// last part. Nothing is written to disk.
 
 import AVFoundation
 import Foundation
@@ -27,18 +30,70 @@ public struct AudioClip: @unchecked Sendable {
     public var seconds: Double { buffers.reduce(0.0) { $0 + Double($1.frameLength) / $1.format.sampleRate } }
 }
 
+/// What the recognizer heard: its best guess first, then its alternatives.
+public struct Heard: Sendable {
+    public let candidates: [String]
+    public var best: String { candidates.first ?? "" }
+    public init(candidates: [String]) { self.candidates = candidates }
+}
+
 @available(macOS 26.0, *)
 public final class Listener: @unchecked Sendable {
     public let locale: Locale
     let engine = AVAudioEngine()
     let lock = NSLock()
-    var buffers: [AVAudioPCMBuffer] = []
-    var recording = false
-    var tapInstalled = false
+    /// Format the recognizer wants; known after `prepare`.
+    var target: AVAudioFormat?
+
+    // Guarded by `lock`. Touched by the microphone's audio thread.
+    var preroll: [AVAudioPCMBuffer] = []
+    var prerollFrames = 0
+    var utterance: Utterance?
+
+    /// One press of the talk key: a recognizer fed while the key is held.
+    final class Utterance: @unchecked Sendable {
+        let analyzer: SpeechAnalyzer
+        let input: AsyncStream<AnalyzerInput>.Continuation
+        let converter: AVAudioConverter
+        let target: AVAudioFormat
+        let started: Task<Void, Error>
+        let collector: Task<Heard, Error>
+        var frames = 0
+
+        init(analyzer: SpeechAnalyzer, input: AsyncStream<AnalyzerInput>.Continuation, converter: AVAudioConverter,
+             target: AVAudioFormat, started: Task<Void, Error>, collector: Task<Heard, Error>) {
+            self.analyzer = analyzer
+            self.input = input
+            self.converter = converter
+            self.target = target
+            self.started = started
+            self.collector = collector
+        }
+
+        /// Converts one microphone chunk, keeping the resampler's state between chunks.
+        func feed(_ buffer: AVAudioPCMBuffer, last: Bool = false) {
+            frames += Int(buffer.frameLength)
+            let capacity = AVAudioFrameCount(Double(buffer.frameLength) * target.sampleRate / buffer.format.sampleRate) + 512
+            guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
+            var given = false
+            var error: NSError?
+            converter.convert(to: out, error: &error) { _, status in
+                if given { status.pointee = last ? .endOfStream : .noDataNow; return nil }
+                given = true
+                status.pointee = .haveData
+                return buffer
+            }
+            if error == nil, out.frameLength > 0 { input.yield(AnalyzerInput(buffer: out)) }
+        }
+    }
 
     public init(locale: Locale = Locale(identifier: "en_IN")) { self.locale = locale }
 
-    /// Microphone permission, the speech model, and one warm-up transcription so the first command is fast.
+    func makeTranscriber() -> SpeechTranscriber {
+        SpeechTranscriber(locale: locale, preset: .transcriptionWithAlternatives)
+    }
+
+    /// Microphone permission, the speech model, and one warm-up recognition so the first command is fast.
     public func prepare(microphone: Bool = true) async throws {
         if microphone {
             switch AVCaptureDevice.authorizationStatus(for: .audio) {
@@ -48,7 +103,7 @@ public final class Listener: @unchecked Sendable {
             default: throw ListenerError.microphoneNotAllowed
             }
         }
-        let transcriber = SpeechTranscriber(locale: locale, preset: .transcription)
+        let transcriber = makeTranscriber()
         // Apple tracks models per app: reserve the language, then install only if needed (F-011).
         _ = try? await AssetInventory.reserve(locale: locale)
         if await AssetInventory.status(forModules: [transcriber]) != .installed,
@@ -57,69 +112,120 @@ public final class Listener: @unchecked Sendable {
         }
         let status = await AssetInventory.status(forModules: [transcriber])
         guard status == .installed else { throw ListenerError.modelUnavailable("\(status)") }
-        // Warm up with half a second of silence in the microphone's own format, so the first command is fast.
-        let micFormat = microphone ? engine.inputNode.outputFormat(forBus: 0) : AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1)!
-        let frames = AVAudioFrameCount(max(micFormat.sampleRate, 16000) / 2)
-        if micFormat.sampleRate > 0, let silence = AVAudioPCMBuffer(pcmFormat: micFormat, frameCapacity: frames) {
-            silence.frameLength = frames
+        guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
+            throw ListenerError.modelUnavailable("no audio format")
+        }
+        target = format
+        let silenceFormat = AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1)!
+        if let silence = AVAudioPCMBuffer(pcmFormat: silenceFormat, frameCapacity: 8000) {
+            silence.frameLength = 8000
             _ = try await transcribe(AudioClip(buffers: [silence]))
         }
     }
 
-    /// Starts keeping microphone audio.
-    public func start() throws {
+    /// Turns the microphone on for the whole session, keeping only the last half-second until a press.
+    public func startMicrophone() throws {
         let input = engine.inputNode
         let format = input.outputFormat(forBus: 0)
         guard format.sampleRate > 0 else { throw ListenerError.noMicrophone }
-        if !tapInstalled {
-            input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
-                guard let self, let copy = Listener.copy(buffer) else { return }
-                self.lock.lock()
-                if self.recording { self.buffers.append(copy) }
-                self.lock.unlock()
+        let keep = Int(format.sampleRate / 2)
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
+            guard let self, let copy = Listener.copy(buffer) else { return }
+            self.lock.lock()
+            defer { self.lock.unlock() }
+            if let u = self.utterance {
+                u.feed(copy)
+            } else {
+                self.preroll.append(copy)
+                self.prerollFrames += Int(copy.frameLength)
+                while self.prerollFrames - Int(self.preroll[0].frameLength) >= keep {
+                    self.prerollFrames -= Int(self.preroll.removeFirst().frameLength)
+                }
             }
-            tapInstalled = true
-            engine.prepare()
         }
-        lock.lock(); buffers = []; recording = true; lock.unlock()
+        engine.prepare()
         try engine.start()
     }
 
-    /// Stops the microphone and returns what was recorded.
-    public func stop() -> AudioClip {
-        engine.pause()
-        lock.lock(); recording = false; let taken = buffers; buffers = []; lock.unlock()
-        return AudioClip(buffers: taken)
+    /// Key down: start a recognizer and feed it the half-second before the press, then live audio.
+    public func begin() throws {
+        guard let target else { throw ListenerError.modelUnavailable("not prepared") }
+        let micFormat = engine.inputNode.outputFormat(forBus: 0)
+        guard let converter = AVAudioConverter(from: micFormat, to: target) else { throw ListenerError.noMicrophone }
+        let transcriber = makeTranscriber()
+        let analyzer = SpeechAnalyzer(modules: [transcriber])
+        let (stream, input) = AsyncStream<AnalyzerInput>.makeStream()
+        let started = Task { try await analyzer.start(inputSequence: stream) }
+        let collector = Task { try await Listener.collect(transcriber) }
+        let u = Utterance(analyzer: analyzer, input: input, converter: converter, target: target, started: started, collector: collector)
+        lock.lock()
+        for b in preroll { u.feed(b) }
+        preroll = []
+        prerollFrames = 0
+        utterance = u
+        lock.unlock()
     }
 
-    /// Transcribes recorded audio with a fresh SpeechTranscriber (63 ms median for a command, F-011).
-    public func transcribe(_ clip: AudioClip) async throws -> String {
-        let transcriber = SpeechTranscriber(locale: locale, preset: .transcription)
+    /// Key up: finish recognizing. Returns what was heard and how many seconds were recognized.
+    public func end() async throws -> (Heard, Double) {
+        let micFormat = engine.inputNode.outputFormat(forBus: 0)
+        guard let u = takeUtterance(flushing: micFormat) else { return (Heard(candidates: []), 0) }
+        let seconds = Double(u.frames) / micFormat.sampleRate
+        u.input.finish()
+        try await u.started.value
+        try await u.analyzer.finalizeAndFinishThroughEndOfInput()
+        return (try await u.collector.value, seconds)
+    }
+
+    /// Stops feeding the current utterance and flushes what the resampler still holds.
+    func takeUtterance(flushing format: AVAudioFormat) -> Utterance? {
+        lock.lock()
+        defer { lock.unlock() }
+        let u = utterance
+        utterance = nil
+        if let u, let empty = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 1) { u.feed(empty, last: true) }
+        return u
+    }
+
+    /// Recognizes a whole clip at once (files, tests).
+    public func transcribe(_ clip: AudioClip) async throws -> Heard {
+        let transcriber = makeTranscriber()
         let analyzer = SpeechAnalyzer(modules: [transcriber])
         guard let target = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [transcriber]) else {
             throw ListenerError.modelUnavailable("no audio format")
         }
-        // Join the microphone's small chunks and convert once: a converter per chunk was slow (about
-        // 300 ms per command) and reset the resampler at every chunk boundary (T-009).
         let (stream, input) = AsyncStream<AnalyzerInput>.makeStream()
         if let joined = Listener.join(clip.buffers), let converted = Listener.convert(joined, to: target) {
             input.yield(AnalyzerInput(buffer: converted))
         }
         input.finish()
-        let collector = Task { () -> String in
-            var finals: [String] = [], last = ""
-            for try await result in transcriber.results {
-                let text = String(result.text.characters)
-                if result.isFinal { finals.append(text) } else { last = text }
-            }
-            return (finals.isEmpty ? last : finals.joined(separator: " ")).trimmingCharacters(in: .whitespaces)
-        }
+        let collector = Task { try await Listener.collect(transcriber) }
         if let end = try await analyzer.analyzeSequence(stream) {
             try await analyzer.finalizeAndFinish(through: end)
         } else {
             await analyzer.cancelAndFinishNow()
         }
         return try await collector.value
+    }
+
+    /// The best text, then the recognizer's alternatives when the command was one stretch of speech.
+    static func collect(_ transcriber: SpeechTranscriber) async throws -> Heard {
+        var finals: [(String, [String])] = []
+        var last = ""
+        for try await result in transcriber.results {
+            let text = String(result.text.characters).trimmingCharacters(in: .whitespaces)
+            if result.isFinal {
+                finals.append((text, result.alternatives.map { String($0.characters).trimmingCharacters(in: .whitespaces) }))
+            } else {
+                last = text
+            }
+        }
+        let best = finals.isEmpty ? last : finals.map(\.0).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        var candidates = best.isEmpty ? [] : [best]
+        if finals.count == 1 {
+            for alt in finals[0].1 where !alt.isEmpty && !candidates.contains(alt) { candidates.append(alt) }
+        }
+        return Heard(candidates: candidates)
     }
 
     /// Reads an audio file into buffers, for testing the same path without a microphone.

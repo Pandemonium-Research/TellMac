@@ -122,6 +122,17 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - that a confirm-level command waits for Return and that saying "yes" doesn't confirm it;
   - that an unknown phrase runs nothing.
 
+## D-010 · Making listening dependable, before the LLM fallback
+- **Date:** 12 Dec 2026 · **Decided by:** the user, after the second spoken test (10 of 16 matched; "not a very usable tool yet"). They chose the recommended options.
+- **The microphone stays on** while `tellmac listen` runs, and only the last half-second before each press is kept. The microphone needs 150–180 ms to start (F-012), which cut off first words. macOS shows its orange microphone dot the whole time; audio outside presses is discarded at once.
+- **Now (A):**
+  - no lost first word;
+  - recognize while the key is held;
+  - tolerate small mishearings, strictly;
+  - more phrasings from the user's tests ("close Mission Control", "show me my applications");
+  - open files by name in the user's folders, with files that can run code shown in Finder instead.
+- **Then (B):** the LLM fallback for free-form speech (BACKLOG). Which model is still to choose; macOS's on-device Foundation Models is a candidate.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

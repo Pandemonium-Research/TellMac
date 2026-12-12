@@ -52,6 +52,13 @@ public struct SlotValues: Sendable {
         return names.first(where: { $0.words.hasSuffix(" " + value) || $0.words.hasPrefix(value + " ") || (prefix && $0.compact.hasPrefix(compact)) })?.display
     }
 
+    /// An app whose name sounds like the words ("sapphire" → Safari), for one sound-alike per command.
+    func soundAlike(_ slot: String, _ words: String) -> String? {
+        guard ["app", "app1", "app2", "browser"].contains(slot), words.count >= 4, !words.contains(" ") else { return nil }
+        let key = Matcher.soundKey(words)
+        return apps.first { $0.compact.count >= 4 && Matcher.soundKey($0.compact) == key }?.display
+    }
+
     /// The value to pass on for a slot, or nil when the words can't be that slot.
     func value(_ slot: String, _ words: String, range: [Int]?) -> String? {
         switch slot {
@@ -66,6 +73,8 @@ public struct SlotValues: Sendable {
             return Self.find(words.replacingOccurrences(of: "wifi", with: "wi fi"), in: panes, prefix: true)
         case "shortcut":
             return shortcuts.contains(words) ? words : nil
+        case "folder":
+            return FileSearch.folder(named: words) != nil ? words : nil
         case "n":
             guard let n = Numbers.parse(words) else { return nil }
             return range.map { n >= $0[0] && n <= $0[1] } ?? true ? words : nil
@@ -155,21 +164,47 @@ public final class Matcher: Sendable {
         if let m = exact(words, values) { return m }
         if words.count > 1, ["open", "show"].contains(words[0]), let m = exact(Array(words.dropFirst()), values) { return m }
         // "… in Safari": only for opening a website or a search, and only for a real app.
-        if words.count > 2, let at = words.lastIndex(where: { $0 == "in" || $0 == "on" || $0 == "using" }), at > 0, at < words.count - 1,
+        if words.count > 2, let at = words.lastIndex(where: { ["in", "on", "using", "and"].contains($0) }), at > 0, at < words.count - 1,
            let browser = values.value("browser", words[(at + 1)...].joined(separator: " "), range: nil),
            let m = exact(Array(words[..<at]), values), Self.browserCommands.contains(m.command.id) {
             var slots = m.slots
             slots["browser"] = browser
             return Match(command: m.command, slots: slots, phrase: m.phrase + " in {browser}", fixedWords: m.fixedWords)
         }
+        // Last: allow one word that sounds the same ("machine control" for "mission control").
+        if let m = exact(words, values, soundAlike: 1) { return m }
+        if words.count > 1, ["open", "show"].contains(words[0]), let m = exact(Array(words.dropFirst()), values, soundAlike: 1) { return m }
         return nil
     }
 
-    func exact(_ words: [String], _ values: SlotValues) -> Match? {
+    /// A rough sound-alike key (a simplified Metaphone): "machine" and "mission" both give "mxn",
+    /// "safari" and "sapphire" both "sfr".
+    public static func soundKey(_ word: String) -> String {
+        // Doubled letters count once ("sapphire" → "saphire"), before the letter-group rules.
+        var s = ""
+        for ch in word.lowercased() where ch.isLetter && ch != s.last { s.append(ch) }
+        guard let first = s.first else { return "" }
+        for (a, b) in [("ssio", "xo"), ("ssia", "xa"), ("tch", "x"), ("sch", "sk"), ("tio", "xo"), ("tia", "xa"), ("sio", "xo"),
+                       ("sia", "xa"), ("ch", "x"), ("sh", "x"), ("ph", "f"), ("th", "0"), ("ck", "k"), ("gh", ""), ("wr", "r"),
+                       ("kn", "n"), ("wh", "w"), ("ce", "se"), ("ci", "si"), ("cy", "sy"), ("dg", "j"), ("ge", "je"), ("gi", "ji"),
+                       ("c", "k"), ("q", "k"), ("x", "ks"), ("z", "s")] {
+            s = s.replacingOccurrences(of: a, with: b)
+        }
+        var out = ""
+        for (i, ch) in s.enumerated() {
+            if i > 0, "aeiouy".contains(ch) { continue }
+            if let last = out.last, last == ch { continue }
+            out.append(ch)
+        }
+        _ = first
+        return out
+    }
+
+    func exact(_ words: [String], _ values: SlotValues, soundAlike: Int = 0) -> Match? {
         guard !words.isEmpty else { return nil }
         var best: (pattern: Pattern, slots: [String: String], slotWords: Int)?
         for p in patterns {
-            guard let slots = fit(p.tokens, words, values: values, ranges: commands[p.command].ranges) else { continue }
+            guard let slots = fit(p.tokens, words, values: values, ranges: commands[p.command].ranges, soundAlike: soundAlike) else { continue }
             let slotWords = words.count - p.fixedWords
             if let b = best {
                 if p.fixedWords < b.pattern.fixedWords { continue }
@@ -182,13 +217,21 @@ public final class Matcher: Sendable {
     }
 
     /// Fits the words to the tokens; each slot takes one or more words. Returns the slot values.
-    func fit(_ tokens: [Token], _ words: [String], values: SlotValues, ranges: [String: [Int]]?) -> [String: String]? {
+    func fit(_ tokens: [Token], _ words: [String], values: SlotValues, ranges: [String: [Int]]?, soundAlike: Int = 0) -> [String: String]? {
+        var budget = soundAlike
         func go(_ t: Int, _ w: Int, _ slots: [String: String]) -> [String: String]? {
             if t == tokens.count { return w == words.count ? slots : nil }
             switch tokens[t] {
             case .word(let word):
-                guard w < words.count, words[w] == word else { return nil }
-                return go(t + 1, w + 1, slots)
+                guard w < words.count else { return nil }
+                if words[w] == word { return go(t + 1, w + 1, slots) }
+                // One sound-alike word of at least 4 letters, when allowed.
+                guard budget > 0, word.count >= 4, words[w].count >= 4,
+                      Matcher.soundKey(word) == Matcher.soundKey(words[w]) else { return nil }
+                budget -= 1
+                if let done = go(t + 1, w + 1, slots) { return done }
+                budget += 1
+                return nil
             case .slot(let name):
                 // Leave at least one word for each later token.
                 let after = tokens.count - t - 1
@@ -196,7 +239,9 @@ public final class Matcher: Sendable {
                 for end in (w + 1)...(words.count - after) {
                     let value = words[w..<end].joined(separator: " ")
                     if let earlier = slots[name], Matcher.normalizedText(earlier) != value { continue }
-                    guard let accepted = values.value(name, value, range: ranges?[name]) else { continue }
+                    var accepted = values.value(name, value, range: ranges?[name])
+                    if accepted == nil, budget > 0, let alike = values.soundAlike(name, value) { accepted = alike; budget -= 1 }
+                    guard let accepted else { continue }
                     var next = slots
                     next[name] = accepted
                     if let done = go(t + 1, end, next) { return done }

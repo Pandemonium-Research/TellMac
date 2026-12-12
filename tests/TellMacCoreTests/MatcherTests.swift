@@ -79,3 +79,48 @@ import Testing
         #expect(wrong.isEmpty, Comment(rawValue: report))
     }
 }
+
+/// Tolerating one misheard word (T-009, D-010).
+@Suite struct SoundAlikeTests {
+    @Test func keys() {
+        #expect(Matcher.soundKey("machine") == Matcher.soundKey("mission"))
+        #expect(Matcher.soundKey("sapphire") == Matcher.soundKey("safari"))
+        #expect(Matcher.soundKey("window") != Matcher.soundKey("widow"))
+        #expect(Matcher.soundKey("close") != Matcher.soundKey("open"))
+    }
+
+    @Test func oneMisheardWord() {
+        let values = Samples.slotValues(catalog: MatcherTests.catalog, apps: ["Safari", "TextEdit"])
+        let m = MatcherTests.matcher
+        #expect(m.match("open machine control", values: values)?.command.id == "mission-control")
+        #expect(m.match("open sapphire", values: values)?.slots["app"] == "Safari")
+        #expect(m.match("open wikipedia and safari", values: values)?.slots["browser"] == "Safari")
+        // Never two misheard words, and never a negation.
+        #expect(m.match("open machine controller", values: values) == nil)
+        #expect(m.match("don't open mission control", values: values) == nil)
+    }
+}
+
+/// Opening a file by a spoken name (D-010).
+@Suite struct FileSearchTests {
+    @Test func fileNameWords() {
+        #expect(FileSearch.words(ofFileName: "Jane_Kenneth_AcademicCV-2025.pdf") == ["jane", "kenneth", "academic", "cv", "2025", "pdf"])
+    }
+
+    @Test func spokenNamesFit() {
+        #expect(FileSearch.score(query: "Jane Kennet Academic CV", fileName: "Jane_Kenneth_Academic_CV.pdf") > 0.9)
+        #expect(FileSearch.score(query: "the project report", fileName: "Project Report final.docx") > 0.9)
+        #expect(FileSearch.score(query: "budget", fileName: "Holiday photos.zip") < 0.5)
+    }
+
+    @Test func phrasesFromTheSpokenTest() {
+        let values = Samples.slotValues(catalog: MatcherTests.catalog)
+        let m = MatcherTests.matcher
+        let file = m.match("Open Jane Kennet Academic, CV in downloads.", values: values)
+        #expect(file?.command.id == "open-file-in")
+        #expect(file?.slots == ["file": "jane kennet academic cv", "folder": "downloads"])
+        #expect(m.match("Show me my applications.", values: values)?.command.id == "apps-view")
+        #expect(m.match("Exit mission control.", values: values)?.command.id == "close-mission-control")
+        #expect(m.match("Close machine control.", values: values)?.command.id == "close-mission-control")
+    }
+}

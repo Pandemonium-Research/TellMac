@@ -18,7 +18,8 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Part 3: speech to text** (D-005), in progress.
   - Done: the engine comparison (T-008, F-011) and the matcher.
   - Engine chosen: Apple SpeechTranscriber (D-008).
-  - In progress: live listening, first version (D-009): `tellmac listen`, hold ⌥Space.
+  - In progress: live listening (D-009, D-010): `tellmac listen`, hold ⌥Space. Made dependable after two spoken tests; the third test is next.
+  - Then: the LLM fallback (D-010 B).
   - Next after that: an always-listening mode with a wake word (D-009).
   - Open questions from the comparison:
     - whether a long-lived Apple analyzer makes the custom vocabulary fast;
@@ -26,6 +27,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
     - the downloaded models (about 2 GB in `~/Library/Caches/TellMac/models`) are kept for swapping engines later.
 
 ## Candidates
+- **Notch-style status display** (the user's idea, 12 Dec 2026; "later versions"): a small Dynamic-Island-style panel at the top of the screen. It would show when TellMac is listening, what it heard and which command it ran, and later let TellMac answer in text there. It fits with the menu-bar app and replaces watching the terminal.
 - **Swap speech engines** (D-008): an option to use Parakeet v2 or Whisper instead of Apple, reusing the adapters in bench/speech.
 - **Push-to-talk capture.** Hotkey, microphone, end-of-speech detection.
 - **More catalog sources.** AppleScript dictionaries (`sdef`), Shortcuts (`shortcuts list`), about 100 hand-picked system actions.

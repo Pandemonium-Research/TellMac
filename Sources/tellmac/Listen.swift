@@ -57,14 +57,17 @@ final class ListenSession {
         guard status == noErr else { throw RunError.failed("couldn't register ⌥Space (\(status)); another app may be using it") }
     }
 
+    var pressedAt = 0.0
+
     func pressed() {
         guard !busy, !held else { return }
         do {
-            try listener.start()
+            try listener.begin()
             held = true
+            pressedAt = Self.now()
             print("● Listening… (let go of ⌥Space when done)")
         } catch {
-            print("  Couldn't start the microphone: \(error)")
+            print("  Couldn't start listening: \(error)")
         }
     }
 
@@ -73,14 +76,14 @@ final class ListenSession {
         held = false
         busy = true
         let releasedAt = Self.now()
-        let clip = listener.stop()
-        guard clip.seconds >= 0.2 else {
-            print("  Too short (\(String(format: "%.1f", clip.seconds)) s); hold ⌥Space while you speak.")
-            finish()
-            return
-        }
+        let heldSeconds = (releasedAt - pressedAt) / 1000
         Task { @MainActor in
-            let heard = (try? await self.listener.transcribe(clip)) ?? ""
+            let heard = (try? await self.listener.end())?.0 ?? Heard(candidates: [])
+            guard heldSeconds >= 0.15 else {
+                print("  Too short (\(String(format: "%.1f", heldSeconds)) s); hold ⌥Space while you speak.")
+                self.finish()
+                return
+            }
             self.handle(heard, releasedAt: releasedAt)
         }
     }
@@ -92,24 +95,30 @@ final class ListenSession {
 
     // MARK: Commands
 
-    /// Matches what was heard and runs it. Returns false when the session should end.
+    /// Matches what was heard and runs it: the recognizer's best guess first, then its alternatives.
     @discardableResult
-    func handle(_ heard: String, releasedAt: Double) -> Bool {
+    func handle(_ heard: Heard, releasedAt: Double) -> Bool {
         defer { finish() }
         let transcribed = Self.now()
-        guard !heard.isEmpty else {
+        guard !heard.best.isEmpty else {
             print("  Heard nothing.")
-            record(heard, nil, releasedAt, transcribed)
+            record("", nil, releasedAt, transcribed)
             return true
         }
-        guard let match = matcher.match(heard, values: values) else {
-            print("  Heard \"\(heard)\": no command matches, so nothing was done.")
-            record(heard, nil, releasedAt, transcribed)
+        var found: (Match, String)?
+        for candidate in heard.candidates {
+            if let m = matcher.match(candidate, values: values) { found = (m, candidate); break }
+        }
+        guard let (match, used) = found else {
+            print("  Heard \"\(heard.best)\": no command matches, so nothing was done.")
+            record(heard.best, nil, releasedAt, transcribed)
             return true
         }
+        if used != heard.best { print("  Heard \"\(heard.best)\", understood as \"\(used)\"") }
+        let heardText = used
         let slots = match.slots.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")
-        print("  Heard \"\(heard)\" → \(match.command.id)\(slots.isEmpty ? "" : " (\(slots))")")
-        record(heard, match.command.id, releasedAt, transcribed)
+        print("  Heard \"\(heardText)\" → \(match.command.id)\(slots.isEmpty ? "" : " (\(slots))")")
+        record(heardText, match.command.id, releasedAt, transcribed)
         switch match.command.id {
         case "stop-listening":
             summary()
@@ -202,10 +211,12 @@ enum Listen {
             do {
                 print("Getting the microphone and Apple's speech model ready…")
                 try await session.listener.prepare()
+                try session.listener.startMicrophone()
                 try session.registerHotKey()
                 print("""
                     Ready\(dryRun ? " (dry run: commands are described, not run)" : ""). Hold ⌥Space, say a command, let go.
                     Commands act on the app in front. Say "stop listening" or press Ctrl-C to quit.
+                    The microphone stays on while this runs; only the half-second before each press and the press itself are used.
                     """)
             } catch {
                 TellMac.fail("Can't listen: \(error)")

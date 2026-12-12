@@ -311,4 +311,10 @@ From T-009.
   The matcher now allows for these, in narrow ways (T-009). Freer phrasing is a job for the planned LLM fallback.
 - **The microphone hears the room.** Simulated presses picked up nearby speech ("Reflect the ironies of life."). Nothing matched, so nothing ran, but it shows why always-on listening needs a wake word (D-009).
 - **A Carbon global hotkey (`RegisterEventHotKey`) also fires for simulated key presses,** which made automated smoke tests possible.
+- **Second spoken test (10 of 16):**
+  - The microphone needs 150–180 ms from start to its first audio, so starting it on key-down cut off first words.
+  - Recognizing only after the key was released made long presses slow (up to 805 ms).
+  - Keeping the microphone on with a half-second buffer, and recognizing while the key is held, gave 78–95 ms after letting go for 3-second presses (T-009).
+- **Apple's recognizer offers alternatives** (`SpeechTranscriber` preset `transcriptionWithAlternatives`, `Result.alternatives`). TellMac tries them when the best guess doesn't match a command.
+- **A recognition error can match a real command:** "open spotlight" was heard as "Open Spotify.", which is an app on this Mac. This doesn't come from TellMac's tolerance rules; it's a reason the LLM fallback or a confirmation display may be useful later.
 

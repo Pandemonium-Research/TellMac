@@ -15,7 +15,7 @@ enum Builtins {
         // web, settings, shortcuts
         "open-site", "search", "open-settings", "run-shortcut",
         // files
-        "open-last-download", "eject-all",
+        "open-last-download", "open-file", "eject-all", "close-mission-control",
         // screenshots
         "screenshot-screen", "screenshot-clipboard", "screenshot-selection", "screenshot-window", "copy-last-screenshot",
         // display, sound, network, power
@@ -27,7 +27,9 @@ enum Builtins {
         "not-built",
     ]
 
-    nonisolated static let needsAccessibility: Set<String> = ["side-by-side", "next-desktop", "previous-desktop", "go-to-desktop"]
+    nonisolated static let needsAccessibility: Set<String> = ["side-by-side", "next-desktop", "previous-desktop", "go-to-desktop", "close-mission-control"]
+    /// Files that can run code: shown in Finder, never opened by voice.
+    nonisolated static let runsCode: Set<String> = ["app", "pkg", "mpkg", "command", "sh", "tool", "terminal", "workflow", "scpt", "applescript", "dmg"]
 
     static func describe(_ op: String, command: Command, slots: [String: String], runner: Runner) throws -> String {
         func slot(_ n: String) -> String { slots[n] ?? "?" }
@@ -165,14 +167,36 @@ enum Builtins {
                 throw RunError.notFound("Downloads is empty")
             }
             // Never open something that runs code; show it in Finder instead.
-            let risky = ["app", "pkg", "mpkg", "command", "sh", "tool", "terminal", "workflow", "scpt", "applescript", "dmg"]
-            if risky.contains(file.pathExtension.lowercased()) {
+            if runsCode.contains(file.pathExtension.lowercased()) {
                 _ = try Proc.run("/usr/bin/open", ["-R", file.path])
                 say("\(file.lastPathComponent) can run code, so TellMac shows it in Finder instead of opening it.")
             } else {
                 _ = try Proc.run("/usr/bin/open", [file.path])
                 say("Opened \(file.lastPathComponent).")
             }
+        case "open-file":
+            let query = try slot("file")
+            let folders = slots["folder"].flatMap { FileSearch.folder(named: $0) }.map { [$0] } ?? FileSearch.defaultFolders
+            let found = FileSearch.search(query, in: folders)
+            let places = folders.map(\.lastPathComponent).map { $0 == "com~apple~CloudDocs" ? "iCloud Drive" : $0 }.joined(separator: ", ")
+            guard let best = found.first, best.score >= 0.7 else { throw RunError.notFound("no file named like \"\(query)\" in \(places)") }
+            // Two names fitting almost equally well: ask for more of the name rather than guess.
+            if found.count > 1, found[1].score >= best.score - 0.05 {
+                let names = found.prefix(3).map(\.url.lastPathComponent).joined(separator: "; ")
+                say("Several files fit \"\(query)\": \(names). Say more of the name.")
+                return
+            }
+            if runsCode.contains(best.url.pathExtension.lowercased()) {
+                _ = try Proc.run("/usr/bin/open", ["-R", best.url.path])
+                say("\(best.url.lastPathComponent) can run code, so TellMac shows it in Finder instead of opening it.")
+            } else {
+                _ = try Proc.run("/usr/bin/open", [best.url.path])
+                say("Opened \(best.url.lastPathComponent).")
+            }
+        case "close-mission-control":
+            guard !Desktops.barButtons().isEmpty else { say("Mission Control isn't open."); return }
+            _ = try Proc.run("/usr/bin/open", ["-a", "Mission Control"])
+            say("Closed Mission Control.")
         case "eject-all":
             let keys: [URLResourceKey] = [.volumeIsEjectableKey, .volumeIsRemovableKey, .volumeIsInternalKey]
             let volumes = FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: keys, options: [.skipHiddenVolumes]) ?? []

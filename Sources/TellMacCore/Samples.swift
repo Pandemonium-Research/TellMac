@@ -14,7 +14,7 @@ public enum Samples {
     public static let values: [String: String] = [
         "app": "Safari", "app1": "Notes", "app2": "Safari", "text": "weather today", "site": "github",
         "engine": "youtube", "pane": "Bluetooth", "device": "MacBook Air Speakers", "focus": "Work",
-        "name": "office", "shortcut": "Morning",
+        "name": "office", "shortcut": "Morning", "file": "project report", "folder": "downloads",
     ]
 
     /// Slot values that make every sample valid: the apps above plus the catalog's sites and engines.

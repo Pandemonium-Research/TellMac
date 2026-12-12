@@ -11,7 +11,7 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
   - Done: a matcher that turns recognized text into a command, and a comparison of 8 speech engines on TellMac's commands ([bench/speech](bench/speech/), FINDINGS.md F-011).
   - On the user's own voice, Apple's built-in recognizer got every command right in 63 ms.
   - Engine chosen: Apple SpeechTranscriber (DECISIONS.md D-008).
-  - Live listening, first version: `tellmac listen` (hold ⌥Space), built; the user's spoken test (TESTS.md T-009) is next.
+  - Live listening: `tellmac listen` (hold ⌥Space). Made more dependable after two spoken tests (D-010); the third test is next, then the LLM fallback.
 - The rest of the design is not decided.
 
 - [`DECISIONS.md`](DECISIONS.md): what has been decided, by whom and why.
