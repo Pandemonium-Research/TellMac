@@ -54,13 +54,7 @@ final class ListenSession {
 
     // MARK: Always-on with wake words (D-014)
 
-    /// How the recognizer writes the wake words "TellMac" and "Hey Mac" (measured with three voices,
-    /// F-017), longest first. Only at the start of a stretch of speech; "tell me" is not one of them.
-    static let wakeForms: [[String]] = [
-        ["hey", "tell", "mac"], ["they", "tell", "mac"], ["ok", "tell", "mac"], ["okay", "tell", "mac"],
-        ["hey", "tellmac"], ["ok", "tellmac"], ["okay", "tellmac"],
-        ["hey", "mac"], ["k", "mac"], ["tell", "mac"], ["hotel", "mac"], ["tellmac"], ["telmac"],
-    ]
+    static var wakeForms: [[String]] { Matcher.wakeForms }
     var wakeOn = false
     var wakeCount = 0
     /// Recording a command after a wake word: when it started, and whether we're still waiting for speech

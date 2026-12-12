@@ -41,6 +41,11 @@ import Testing
         ("Open YouTube in Safari, please.", "open-site"),
         ("Can you open safari please", "open-app"),
         ("Move, right?", "next-desktop"),
+        // A wake word in front, however it was heard (T-012, the user's first always-on try):
+        ("Hey Mac, open downloads.", "open-downloads"),
+        ("Hey, Mac, open Safari.", "open-app"),
+        ("Tell Mac, take a screenshot.", "screenshot"),
+        ("TellMac, show the desktop.", "show-desktop"),
     ])
     func matches(text: String, id: String) {
         #expect(match(text)?.command.id == id, "\(text)")

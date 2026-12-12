@@ -288,7 +288,10 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - **Wake word alone ("Hey Mac." … "Open downloads."):** 2 of 2.
   - **False triggers:** 0 in 144 s of everyday speech, read in both voices. It included "Hey Max", "I told Mac, my cousin", "Tell Michael", "Mac and cheese", "My Mac keeps asking me to update" and command-like sentences ("Open the window a little", "turn the music down").
   - **CPU:** TellMac's process used 1.5–2.5% with always-on and 1.9% without it; memory 21 MB against 15 MB. Apple's `mediaanalysisd` service read 85% and 86% with always-on, 72% and 99% without it, and 84% with TellMac not running at all, so its load is mostly its own background work (Photos analysis). Always-on's extra cost is smaller than that variation. A battery figure needs a longer test on battery power.
-- **Still to run:** the user's own voice, in a normal room; a longer false-trigger test (a podcast or video playing); battery drain over an hour.
+- **The user's first try, 12 Dec 2026:** ❌ 0 of 5 matched.
+  - **What happened:** the user held ⌥Space *and* said the wake word ("Hey Mac, open downloads."). The key path recognized it correctly but didn't remove the wake word, so "Mac open downloads" matched nothing. Always-on stays out of the way while the key is held, so it didn't act either.
+  - **Fix:** the matcher now removes a leading wake word whichever way the sentence arrived. 4 new unit tests; 44 pass.
+- **Still to run:** the user's own voice again (no key needed with `--wake`), in a normal room; a longer false-trigger test (a podcast or video playing); battery drain over an hour.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

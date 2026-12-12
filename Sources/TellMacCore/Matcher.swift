@@ -140,8 +140,16 @@ public final class Matcher: Sendable {
     static func normalizedText(_ text: String) -> String { normalize(text).joined(separator: " ") }
 
     /// Polite words that may come before or after a command (T-009).
-    static let leadingFillers = [["please"], ["can", "you"], ["could", "you"], ["would", "you"], ["will", "you"],
-                                 ["hey"], ["ok"], ["okay"], ["tellmac"], ["tell", "mac"]]
+    static let leadingFillers = wakeForms + [["please"], ["can", "you"], ["could", "you"], ["would", "you"], ["will", "you"],
+                                 ["hey"], ["ok"], ["okay"]]
+
+    /// How the recognizer writes the wake words "TellMac" and "Hey Mac" (F-017), longest first. A command
+    /// may start with one whichever way it was heard (the talk key, always-on, a file).
+    public static let wakeForms: [[String]] = [
+        ["hey", "tell", "mac"], ["they", "tell", "mac"], ["ok", "tell", "mac"], ["okay", "tell", "mac"],
+        ["hey", "tellmac"], ["ok", "tellmac"], ["okay", "tellmac"],
+        ["hey", "mac"], ["k", "mac"], ["tell", "mac"], ["hotel", "mac"], ["tellmac"], ["telmac"],
+    ]
     static let trailingFillers = [["please"], ["for", "me"], ["thanks"], ["thank", "you"], ["now"]]
     /// Commands whose website or search may open in a named browser: "… in Safari".
     static let browserCommands: Set<String> = ["open-site", "web-search", "search-site"]
