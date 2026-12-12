@@ -133,6 +133,21 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - open files by name in the user's folders, with files that can run code shown in Finder instead.
 - **Then (B):** the LLM fallback for free-form speech (BACKLOG). Which model is still to choose; macOS's on-device Foundation Models is a candidate.
 
+## D-011 · Free-form speech: Apple's on-device language model
+- **Date:** 12 Dec 2026 · **Decided by:** the user ("go ahead with apple's on-device model").
+- **What:**
+  - When the fast matcher doesn't recognize a sentence, Apple's on-device model (FoundationModels, macOS 26+, available on this Mac) turns it into a plan: one or more TellMac commands with their values.
+  - Each step runs with its usual safety level (D-007). Once a plan works, the wording is saved so the next time is instant.
+- **Why:**
+  - Three spoken tests showed most misses were wording ("battery percentage") or small tasks ("open the new MrBeast video in YouTube"), not recognition.
+  - The on-device model is private, free and needs no download.
+  - The alternatives were a cloud model (API key, internet, sends speech text out, costs a little) and a local open model (1–2 GB download).
+- **Proposed done-check:** every sentence that failed in the spoken tests, plus about 20 new natural or multi-step ones. Record how many come out as the right plan and how long the model takes; then the user tries it live.
+- **Result so far (12 Dec 2026):**
+  - On a frozen held-out set Apple's model got 22 of 32 (69%) in about 1.3 s, and about 1 in 6 sentences would have run something not asked for (F-013, T-010).
+  - The user asked not to tune to known cases, and asked about a Parakeet-sized model instead. Still to decide: which model, and whether a model's plan must be confirmed before it runs.
+  - `tellmac plan` works; live listening doesn't use the model yet.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

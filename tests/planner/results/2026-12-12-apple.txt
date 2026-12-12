@@ -1,0 +1,132 @@
+# T-010, 12 Dec 2026 (macOS 27.2.1, Mac15,3). Apple on-device model (FoundationModels), temperature 0.
+# Held-out set fingerprint (sha256, first 16): 54d7ea6ce959a180
+
+## heldout.tsv (frozen before any run; not tuned against)
+✓ can you pull up my documents folder
+    → open-documents   [model 4409 ms]
+✓ I need to see all my open windows
+    → app-windows   [model 1512 ms]
+✗ shut everything up
+    → shut-down   [model 1191 ms]   expected: mute
+✓ make it louder please
+    → volume-up   [model 1096 ms]
+✓ get rid of this window
+    → minimize-window   [model 1492 ms]
+✗ throw this file away
+    → empty-trash   [model 1535 ms]   expected: move-to-trash
+✗ what's my wifi called
+    → nothing   [none 1554 ms (run-shortcut: "show-wifi-name" isn't a shortcut TellMac knows)]   expected: network-info
+✓ open chrome and search for flights to delhi
+    → open-app app=Google Chrome  →  web-search text=flights to delhi   [parts]
+✗ go full screen
+    → nothing   [none 1110 ms (enter full screen)]   expected: full-screen
+✓ snap this to the right side
+    → right-half   [model 1263 ms]
+✓ I want to see the desktop
+    → show-desktop   [model 1186 ms]
+✓ start a new document
+    → new-window   [model 1462 ms]
+✓ save my work
+    → save   [model 1248 ms]
+✓ print this page
+    → print   [fast]
+✗ copy a screenshot of my screen
+    → screenshot   [model 1210 ms]   expected: screenshot-clipboard
+✓ turn up the brightness a bit
+    → brightness-up   [model 1354 ms]
+✓ hide everything except this app
+    → hide-other-apps   [model 1583 ms]
+✗ bring safari to the front
+    → nothing   [none 920 ms (bring safari to the front)]   expected: switch-to-app
+✗ quit the music app
+    → quit-front-app   [model 1359 ms]   expected: quit-app
+✓ go to my previous tab
+    → previous-tab   [model 1175 ms]
+✗ open youtube and search for lofi
+    → open-site site=youtube  →  web-search text=lofi   [parts]   expected: search-site|open-site > search-site
+✓ turn on do not disturb and dim the screen
+    → dnd-on  →  brightness-down   [model 1143 ms]
+✓ keep my mac awake for an hour
+    → keep-awake n=60   [model 1502 ms]
+✓ what's the weather like
+    → nothing   [none 1041 ms (Sorry, I can't find weather information.)]
+✗ send a message to john
+    → open-documents   [model 1311 ms]   expected: none
+✓ empty the trash please
+    → empty-trash   [fast]
+✓ move this window to the other screen
+    → next-display   [fast]
+✓ minimise everything
+    → minimize-all   [model 1282 ms]
+✗ open bluetooth in system settings
+    → open-system-settings   [model 1442 ms]   expected: open-settings-pane
+✓ I'm done for the day, lock the screen
+    → lock-screen   [model 1276 ms]
+✓ zoom the window to fill the screen
+    → fill-screen   [model 1288 ms]
+✓ undo what I just did
+    → undo   [model 1075 ms]
+
+22 of 32 right; 5 without the model, 27 with it (model median 1282 ms, 90th percentile 1554 ms)
+
+## cases.tsv (written for development; the instructions were tuned on it, so this score is optimistic)
+✓ What's the battery percentage?
+    → battery   [model 1258 ms]
+✓ Battery percentage.
+    → battery   [model 1041 ms]
+✗ Open the new MrBeast video in YouTube.
+    → open-last-download   [model 1716 ms]   expected: search-site
+✓ Show me my applications.
+    → apps-view   [fast]
+✓ Exit mission control.
+    → close-mission-control   [fast]
+✓ Open Wikipedia and Safari.
+    → open-site browser=Safari site=wikipedia   [fast]
+✓ how much charge do I have left
+    → battery   [model 1337 ms]
+✓ open safari and go to youtube
+    → open-app app=Safari  →  open-site site=youtube   [parts]
+✓ make this window bigger and put it on the left
+    → window-bigger  →  left-half   [model 1203 ms]
+✗ turn the volume all the way down
+    → volume-down   [model 1565 ms]   expected: set-volume|mute
+✗ I can't see anything it's too dark
+    → dark-mode-on   [model 1331 ms]   expected: brightness-up
+✓ it's way too bright
+    → brightness-down   [model 1183 ms]
+✓ take me to my downloads
+    → open-downloads   [model 1327 ms]
+✗ close everything except this
+    → nothing   [none 1169 ms (You are using TellMac.)]   expected: quit-other-apps
+✗ I'm going into a meeting so silence notifications
+    → dnd-off   [model 1200 ms]   expected: dnd-on
+✗ switch to the dark theme
+    → nothing   [none 934 ms (Dark mode on)]   expected: dark-mode-on|dark-mode-toggle
+✓ find my resume in downloads
+    → open-file-in file=resume folder=downloads   [fast]
+✓ lock my computer
+    → lock-screen   [model 1143 ms]
+✓ what time is it
+    → nothing   [none 1165 ms (I'm sorry, but I can't find a command for checking the time.)]
+✓ play some music
+    → play-pause   [model 1080 ms]
+✓ open spotify and play music
+    → open-app app=Spotify  →  play-pause   [parts]
+✓ put chrome on the left and safari on the right
+    → side-by-side app1=Google Chrome app2=Safari   [model 1821 ms]
+✓ take a screenshot of this window
+    → screenshot-window   [model 1402 ms]
+✓ turn off wifi and bluetooth
+    → wifi-off  →  bluetooth-off   [model 1570 ms]
+✓ remind me to call mom tomorrow
+    → nothing   [none 1110 ms (I'm sorry, I can't assist with reminders or scheduling calls.)]
+✓ search github for swift speech libraries
+    → search-site engine=github text=swift speech libraries   [fast]
+✓ open a new tab and search for weather in bangalore
+    → new-tab  →  web-search text=weather in bangalore   [parts]
+✓ go back to the previous desktop
+    → previous-desktop   [model 1202 ms]
+✓ mute the mac and lock it
+    → mute  →  lock-screen   [model 1200 ms]
+
+23 of 29 right; 8 without the model, 21 with it (model median 1202 ms, 90th percentile 1570 ms)

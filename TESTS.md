@@ -15,6 +15,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-007 | `tellmac` dry runs, error paths and exit codes | Scripted | 12 Dec 2026 | ✅ 157 of 157 dry runs; 9 of 9 error cases |
 | T-008 | Speech engines on TellMac's commands: accuracy, time, memory | Benchmark | 12 Dec 2026 | ✅ Done: 8 engines × 3 sets; F-011 |
 | T-009 | Live listening (`tellmac listen`, D-009, D-010) | Scripted + manual | 12 Dec 2026 | ⚠️ Spoken tries: 3 of 6, then 10 of 16. Fixed (D-010); the 6 misses now match in tests; retest pending |
+| T-010 | Free-form sentences → commands with Apple's on-device model (D-011) | Scripted | 12 Dec 2026 | ⚠️ 22 of 32 on a frozen held-out set; about 1 in 6 would run something not asked for |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -233,6 +234,16 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
     - desktop 1: ✅ two ⌃← presses;
     - Mission Control: ✅ ⌃↑ opens it, ⌃↓ closes it, and "close" when it isn't open says so.
     - Each switch takes about 1 s, macOS's own slide.
+
+## T-010 · Free-form sentences → commands (D-011)
+- **Checks:** sentences the fast matcher doesn't know, turned into commands by the understanding pipeline: learned sentences, fast matcher, splitting at "and"/"then", then Apple's on-device model.
+  - Counted: right plan; **wrong action** (would run something not asked for); no plan; model time.
+- **Repeat:** `.build/debug/tellmac plan-test tests/planner/heldout.tsv` (frozen; fingerprint in the results) and `… tests/planner/cases.tsv` (development set). It only plans; nothing runs.
+- **Data:** [tests/planner/results/2026-12-12-apple.txt](tests/planner/results/2026-12-12-apple.txt).
+- **Result, 12 Dec 2026:**
+  - Held-out: 22 of 32 (69%); model median 1.3 s.
+  - Wrong actions: "shut everything up" → shut down, and "throw this file away" → empty the Bin, both stopped by confirmation. "Quit the music app" → quit the app in front, and "send a message to john" → open Documents, would have run.
+  - Development set: 21–23 of 29, and optimistic (tuned on). Details in F-013.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

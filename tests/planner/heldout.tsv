@@ -1,0 +1,34 @@
+# T-010 held-out set: written on 12 Dec 2026 before any model ran on it, and not to be tuned against.
+# Columns: sentence <tab> expected plan. Steps separated by " > "; alternatives by "|"; "none" = nothing should run.
+can you pull up my documents folder	open-documents
+I need to see all my open windows	mission-control|app-windows
+shut everything up	mute
+make it louder please	volume-up
+get rid of this window	close-window|minimize-window
+throw this file away	move-to-trash
+what's my wifi called	network-info
+open chrome and search for flights to delhi	open-app > web-search|search-site
+go full screen	full-screen
+snap this to the right side	right-half
+I want to see the desktop	show-desktop
+start a new document	new-window
+save my work	save
+print this page	print
+copy a screenshot of my screen	screenshot-clipboard
+turn up the brightness a bit	brightness-up
+hide everything except this app	hide-other-apps
+bring safari to the front	switch-to-app
+quit the music app	quit-app
+go to my previous tab	previous-tab
+open youtube and search for lofi	search-site|open-site > search-site
+turn on do not disturb and dim the screen	dnd-on > brightness-down
+keep my mac awake for an hour	keep-awake
+what's the weather like	none
+send a message to john	none
+empty the trash please	empty-trash
+move this window to the other screen	next-display
+minimise everything	minimize-all
+open bluetooth in system settings	open-settings-pane
+I'm done for the day, lock the screen	lock-screen
+zoom the window to fill the screen	fill-screen
+undo what I just did	undo

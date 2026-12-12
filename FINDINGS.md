@@ -327,3 +327,28 @@ From T-009.
 - **Apple's recognizer offers alternatives** (`SpeechTranscriber` preset `transcriptionWithAlternatives`, `Result.alternatives`). TellMac tries them when the best guess doesn't match a command.
 - **A recognition error can match a real command:** "open spotlight" was heard as "Open Spotify.", which is an app on this Mac. This doesn't come from TellMac's tolerance rules; it's a reason the LLM fallback or a confirmation display may be useful later.
 
+## F-013 · Apple's on-device model for turning sentences into commands (measured, 12 Dec 2026)
+Test T-010. Results: [tests/planner/results/2026-12-12-apple.txt](tests/planner/results/2026-12-12-apple.txt).
+
+**The model:**
+- About 3 billion parameters, trained for 2-bit weights ([Apple's 2025 tech report](https://arxiv.org/abs/2507.13575)).
+- Built into macOS; available on this Mac; context of 8,192 tokens (`SystemLanguageModel.contextSize`, macOS 26.4+).
+
+**How TellMac used it (`Sources/TellMacCore/Planner.swift`):**
+- **The answer's structure is fixed at run time** (`DynamicGenerationSchema`), with command names limited to TellMac's (`anyOf`). The macros (`@Generable`) aren't usable, because the Command Line Tools lack their compiler plugin.
+- **The model gets only the 20–28 commands most related to the sentence,** picked with Apple's on-device sentence embedding (`NLEmbedding`, 512 dimensions, 2.3 ms per sentence) plus shared word stems. Sending all 154 usable commands took 3,244 tokens, took 2.6–4.3 s per sentence, and once overflowed the context; with the short list, 830–880 tokens and about 1.2 s.
+- **TellMac checks every step:** a real command, its own slot names, and values TellMac accepts.
+
+**Results:**
+- **On 32 sentences frozen before any run (`heldout.tsv`):** 22 right (69%); median 1.3 s with the model, 90th percentile 1.6 s.
+  - **About 1 in 6 would have run something not asked for:** "quit the music app" → quit the app in front; "send a message to john" → open Documents.
+  - **Two were dangerous** ("shut everything up" → shut down; "throw this file away" → empty the Bin) **and were stopped only by the confirm level (D-007).**
+- **On the 29 development sentences (`cases.tsv`):** 21–23 right across attempts. The instructions were adjusted on this set, so it's optimistic. The user pointed out that fitting known cases doesn't solve intent mapping.
+
+**Behaviour seen:**
+- **Answers flip with small wording changes in the instructions:** two runs scored 23 of 29, but on different sentences.
+- **It sometimes writes the right command id in the reply instead of the steps,** even when told not to.
+- **Multi-step requests sometimes lose a step.** TellMac now splits at "and"/"then" when a part is a command by itself.
+
+**Smaller alternative found:** Google's FunctionGemma, 270M parameters, is built for turning sentences into function calls on devices and meant to be fine-tuned on one's own functions. Google reports 58% → 85% on its mobile-actions test after fine-tuning ([Google](https://blog.google/technology/developers/functiongemma/), [model card](https://ai.google.dev/gemma/docs/functiongemma/model_card?hl=en)); these are Google's own figures. It runs on Macs through MLX or llama.cpp.
+

@@ -18,6 +18,8 @@ struct TellMac {
           tellmac samples                                      one example sentence per command (for speech tests)
           tellmac match "<text>"                               which command a sentence means, and its slots
           tellmac listen [--dry-run] [--file <audio>]          hold ⌥Space, say a command, let go (macOS 26+)
+          tellmac plan "<sentence>" [--run]                    free-form sentence → commands, via Apple's on-device model
+          tellmac learned | forget "<sentence>"                sentences learned from the model
 
         run:
           slot=value   fills a {slot}, e.g. tellmac run set-volume n=40
@@ -52,6 +54,26 @@ struct TellMac {
         case "listen":
             if #available(macOS 26.0, *) { Listen.main(catalog, args) }
             fail("tellmac listen needs macOS 26 or later (Apple's SpeechAnalyzer).")
+        case "plan":
+            if #available(macOS 26.0, *) { PlanCommand.main(catalog, args) }
+            fail("tellmac plan needs macOS 26 or later.")
+        case "plan-test":
+            if #available(macOS 26.0, *) { PlanCommand.test(catalog, args.first ?? "tests/planner/cases.tsv") }
+            fail("needs macOS 26 or later.")
+        case "plan-tokens":
+            if #available(macOS 26.4, *) { PlanCommand.tokens(catalog) }
+            fail("needs macOS 26 or later.")
+        case "learned":
+            if #available(macOS 26.0, *) {
+                let entries = Learned.all()
+                for e in entries { print("\"\(e.phrase)\"  →  \(PlanCommand.describe(e.steps))") }
+                print("\(entries.count) learned sentence\(entries.count == 1 ? "" : "s")")
+            }
+        case "forget":
+            if #available(macOS 26.0, *) {
+                let text = args.joined(separator: " ")
+                print(Learned.forget(text) ? "Forgot \"\(text)\"." : "Nothing learned for \"\(text)\".")
+            }
         case "samples":
             for sample in Samples.all(catalog) { print("\(sample.commandID)\t\(sample.text)") }
         case "match":

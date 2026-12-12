@@ -1,0 +1,115 @@
+// tellmac plan / learned / forget: free-form sentences through Apple's on-device model (D-011).
+
+import AppKit
+import TellMacCore
+
+@available(macOS 26.0, *)
+@MainActor
+enum PlanCommand {
+    static func describe(_ steps: [PlanStep]) -> String {
+        steps.map { s in
+            let slots = s.slots.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " ")
+            return s.commandID + (slots.isEmpty ? "" : " " + slots)
+        }.joined(separator: "  →  ")
+    }
+
+    /// Runs a plan's steps in order with their safety levels; returns whether every step ran.
+    static func run(_ steps: [PlanStep], catalog: Catalog, runner: Runner, say: (String) -> Void) -> Bool {
+        for (i, step) in steps.enumerated() {
+            guard let command = catalog.command(step.commandID) else { return false }
+            if i > 0 { RunLoop.current.run(until: Date().addingTimeInterval(0.6)) }  // let an app open or come forward
+            do {
+                try runner.run(command, slots: step.slots)
+            } catch RunError.notConfirmed(_) {
+                say("Not confirmed, so the rest of the plan was skipped.")
+                return false
+            } catch {
+                say("\(command.id): \(error). The rest of the plan was skipped.")
+                return false
+            }
+        }
+        return true
+    }
+
+    static func main(_ catalog: Catalog, _ args: [String]) -> Never {
+        let run = args.contains("--run")
+        let text = args.filter { $0 != "--run" }.joined(separator: " ")
+        guard !text.isEmpty else { TellMac.fail("Usage: tellmac plan \"<sentence>\" [--run]") }
+        guard Planner.isAvailable else { TellMac.fail("Apple's on-device model isn't available on this Mac (Apple Intelligence must be on).") }
+        Task { @MainActor in
+            do {
+                let values = SlotValues.onThisMac(catalog: catalog)
+                let planner = try Planner(catalog: catalog, values: values)
+                let plan = try await planner.plan(text)
+                if plan.steps.isEmpty {
+                    print(String(format: "No plan (%.0f ms): %@", plan.modelMs, plan.reply.isEmpty ? "no command fits" : plan.reply))
+                    exit(1)
+                }
+                print(String(format: "Plan (%.0f ms): %@", plan.modelMs, describe(plan.steps)))
+                if run {
+                    let runner = Runner(catalog: catalog, say: { print("  " + $0) }, confirm: { command, p in
+                        Confirmation.askOnTerminal(commandID: command.id, prompt: "TellMac is about to: \(command.title). It will \(p).")
+                    })
+                    if PlanCommand.run(plan.steps, catalog: catalog, runner: runner, say: { print("  " + $0) }) {
+                        Learned.save(text, plan.steps)
+                        print("  Learned: next time \"\(text)\" runs without the model.")
+                    }
+                }
+                exit(0)
+            } catch {
+                TellMac.fail("plan: \(error)")
+            }
+        }
+        RunLoop.main.run()
+        exit(0)
+    }
+
+    /// T-010: runs every sentence in a cases file through the fast matcher, then the model.
+    static func test(_ catalog: Catalog, _ path: String) -> Never {
+        guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { TellMac.fail("Can't read \(path)") }
+        let cases = text.split(separator: "\n").filter { !$0.hasPrefix("#") && !$0.isEmpty }.map { $0.split(separator: "\t").map(String.init) }
+        Task { @MainActor in
+            do {
+                let values = SlotValues.onThisMac(catalog: catalog)
+                let matcher = Matcher(catalog: catalog)
+                let planner = try Planner(catalog: catalog, values: values)
+                planner.prewarm()
+                _ = try? await planner.plan("hello")  // warm up, not counted
+                var right = 0, fast = 0
+                var modelTimes: [Double] = []
+                for c in cases where c.count >= 2 {
+                    let sentence = c[0], expected = c[1]
+                    let u = try await planner.understand(sentence, matcher: matcher)
+                    let steps = u.steps
+                    var how = u.source.rawValue
+                    if u.modelMs > 0 { modelTimes.append(u.modelMs); how += String(format: " %.0f ms", u.modelMs) } else { fast += 1 }
+                    if steps.isEmpty && !u.reply.isEmpty { how += " (\(u.reply))" }
+                    let want = expected == "none" ? [] : expected.components(separatedBy: " > ").map { Set($0.components(separatedBy: "|")) }
+                    let ok = steps.count == want.count && zip(steps, want).allSatisfy { $1.contains($0.commandID) }
+                    right += ok ? 1 : 0
+                    print("\(ok ? "✓" : "✗") \(sentence)\n    → \(steps.isEmpty ? "nothing" : describe(steps))   [\(how)]\(ok ? "" : "   expected: \(expected)")")
+                }
+                let sorted = modelTimes.sorted()
+                let median = sorted.isEmpty ? 0 : sorted[sorted.count / 2]
+                let p90 = sorted.isEmpty ? 0 : sorted[min(sorted.count - 1, Int(Double(sorted.count) * 0.9))]
+                print(String(format: "\n%d of %d right; %d without the model, %d with it (model median %.0f ms, 90th percentile %.0f ms)",
+                             right, cases.count, fast, modelTimes.count, median, p90))
+                exit(0)
+            } catch { TellMac.fail("plan-test: \(error)") }
+        }
+        RunLoop.main.run()
+        exit(0)
+    }
+
+    @available(macOS 26.4, *)
+    static func tokens(_ catalog: Catalog) -> Never {
+        Task { @MainActor in
+            let planner = try? Planner(catalog: catalog, values: SlotValues.onThisMac(catalog: catalog))
+            let n = await planner?.instructionTokens()
+            print("instructions: \(n.map(String.init) ?? "?") tokens; model context: \(Planner.contextSize) tokens")
+            exit(0)
+        }
+        RunLoop.main.run()
+        exit(0)
+    }
+}

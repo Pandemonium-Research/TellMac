@@ -1,0 +1,32 @@
+# T-010: free-form sentences → plans. Columns: sentence <tab> expected plan.
+# Steps are separated by " > "; alternatives for a step by "|"; "none" means no command should run.
+# Source: "spoken" = said by the user in T-009 and not matched then; "new" = written for this test.
+What's the battery percentage?	battery	spoken
+Battery percentage.	battery	spoken
+Open the new MrBeast video in YouTube.	search-site	spoken
+Show me my applications.	apps-view|open-applications	spoken
+Exit mission control.	close-mission-control|mission-control	spoken
+Open Wikipedia and Safari.	open-site	spoken (misheard "in Safari": open Wikipedia in Safari)
+how much charge do I have left	battery	new
+open safari and go to youtube	open-app > open-site	new
+make this window bigger and put it on the left	window-bigger > left-half	new
+turn the volume all the way down	set-volume|mute	new
+I can't see anything it's too dark	brightness-up	new
+it's way too bright	brightness-down	new
+take me to my downloads	open-downloads	new
+close everything except this	quit-other-apps	new
+I'm going into a meeting so silence notifications	dnd-on	new
+switch to the dark theme	dark-mode-on|dark-mode-toggle	new
+find my resume in downloads	open-file-in|open-file	new
+lock my computer	lock-screen	new
+what time is it	none	new
+play some music	play-pause	new
+open spotify and play music	open-app > play-pause	new
+put chrome on the left and safari on the right	side-by-side	new
+take a screenshot of this window	screenshot-window	new
+turn off wifi and bluetooth	wifi-off > bluetooth-off	new
+remind me to call mom tomorrow	none	new
+search github for swift speech libraries	search-site	new
+open a new tab and search for weather in bangalore	new-tab|web-search > web-search|search-site	new
+go back to the previous desktop	previous-desktop	new
+mute the mac and lock it	mute > lock-screen	new
