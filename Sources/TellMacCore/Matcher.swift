@@ -106,8 +106,9 @@ public struct SlotValues: Sendable {
         case "folder":
             return FileSearch.folder(named: words) != nil ? words : nil
         case "field":
-            // "search bar", "prompt box": must name a kind of field (D-016).
-            return words.split(separator: " ").contains { Typing.fieldWords.contains(String($0)) } ? words : nil
+            // "search bar", "prompt box", "textbox": must name a kind of field (D-016).
+            let split = Typing.splitFieldWords(words)
+            return split.split(separator: " ").contains { Typing.fieldWords.contains(String($0)) } ? split : nil
         case "assistant":
             return ["chatgpt": "ChatGPT", "chat gpt": "ChatGPT", "claude": "Claude", "gemini": "Gemini"][words]
         case "n":

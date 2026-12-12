@@ -385,6 +385,19 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - **Clean-up:** the test document was emptied and deleted without saving. On-screen testing then stopped because the user was using the Mac.
 - **`ask-ai`:** dry run only. A real run would send a question from the user's ChatGPT or Claude account, so it waits for the user's OK.
 - **Typing mode:** not yet run live.
+- **The user's typing test, 12 Dec 2026** (conversation mode, YouTube open in Safari):
+  - **Failures:**
+    - "Type MrBeast video in the textbox" typed nothing: "textbox" as one word wasn't a field name, so it tried the cursor's field, and there was none.
+    - "Type in the search box for MrBeast video": that word order wasn't known.
+    - "Go to Mission Control" matched the app *Mission Control* through "go to {app}" and waited 6 s for it.
+    - "Oh, wait, it needs to. Okay, close Safari.": chatter in front of the command.
+  - **Fixed:**
+    - field names written as one word ("textbox" → text box); a generic "text box" picks the page's search field;
+    - "type in the {field} for {text}";
+    - "(go|switch) to mission control";
+    - when a whole utterance doesn't match, its last sentence is tried.
+  - **Unit tests:** 49 pass.
+  - **Still unhandled:** "It did start close mission control" → the model chose open Mission Control at exactly 95%. Mission Control toggles, so the effect was right, but by luck.
 - **From the user's conversation-mode test, fixed here:**
   - "Move to the left tab" → previous tab;
   - "Move right again" ("again" ignored);

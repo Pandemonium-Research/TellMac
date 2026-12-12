@@ -62,6 +62,10 @@ import Testing
         ("ask claude what the capital of peru is", "ask-ai"),
         ("start typing", "start-typing"),
         ("stop typing", "stop-typing"),
+        // From the user's typing test (T-015):
+        ("Type MrBeast video in the textbox.", "type-in-field"),
+        ("Type in the search box for MrBeast video.", "type-in-field"),
+        ("Go to mission control.", "mission-control"),
     ])
     func matches(text: String, id: String) {
         #expect(match(text)?.command.id == id, "\(text)")
@@ -193,6 +197,8 @@ import Testing
         // "type I live in London" is plain typing, not typing into a field called London.
         #expect(MatcherTests.matcher.match("type I live in London", values: values)?.command.id == "type-text")
         #expect(values.value("assistant", "chat gpt", range: nil) == "ChatGPT")
+        #expect(values.value("field", "textbox", range: nil) == "text box")
+        #expect(MatcherTests.matcher.match("Type in the search box for MrBeast video.", values: values)?.slots == ["field": "search box", "text": "mrbeast video"])
     }
 }
 

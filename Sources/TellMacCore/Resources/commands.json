@@ -136,7 +136,7 @@
      "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "later", "sources": ["Ta"], "ranges": {"n": [1, 9]},
      "note": "Talon's method (hold the title bar, press ⌃N) drives the mouse; left for later."},
 
-    {"id": "mission-control", "group": "desktops", "title": "Mission Control", "say": ["[open|show] mission control"],
+    {"id": "mission-control", "group": "desktops", "title": "Mission Control", "say": ["[open|show] mission control", "(go|switch) to mission control"],
      "run": {"kind": "keys", "keys": ["ctrl+up"]}, "safety": "run", "status": "verified", "sources": ["Ta", "RE"],
      "note": "⌃↑, as the user asked; pressing it again closes Mission Control."},
     {"id": "close-mission-control", "group": "desktops", "title": "Close Mission Control", "say": ["(close|exit|leave|hide) [the] mission control"],
@@ -393,7 +393,7 @@
     {"id": "type-text", "group": "editing", "title": "Type text", "say": ["type {text}", "type out {text}"],
      "run": {"kind": "builtin", "op": "type-text"}, "safety": "run", "status": "untested", "sources": ["VC"],
      "note": "Types what was said into the field that has the cursor; refuses when no text field has it, and never types into password fields (D-016)."},
-    {"id": "type-in-field", "group": "editing", "title": "Type text into a named field", "say": ["(type|put|enter|write) {text} (in|into) [the|my] {field}"],
+    {"id": "type-in-field", "group": "editing", "title": "Type text into a named field", "say": ["(type|put|enter|write) {text} (in|into) [the|my] {field}", "(type|search|write) (in|into) [the|my] {field} for {text}"],
      "run": {"kind": "builtin", "op": "type-in-field"}, "safety": "run", "status": "untested", "sources": ["VC"],
      "note": "Finds the field in the front window by its name or kind (search, address, prompt…) through Accessibility, puts the cursor there and types (D-016)."},
     {"id": "press-enter", "group": "editing", "title": "Press Return (send)", "say": ["press (enter|return)", "hit (enter|return)", "send it", "submit it", "send (that|this|the message)"],

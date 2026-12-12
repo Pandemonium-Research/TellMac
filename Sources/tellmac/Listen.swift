@@ -308,7 +308,11 @@ final class ListenSession {
             return true
         }
         var found: (Match, String)?
-        for candidate in heard.candidates {
+        // "Oh, wait. Okay, close Safari.": when the whole thing doesn't match, its last sentence may.
+        var candidates = heard.candidates
+        let sentences = heard.best.split(whereSeparator: { ".?!".contains($0) }).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        if sentences.count > 1, let last = sentences.last { candidates.append(last) }
+        for candidate in candidates {
             if let m = matcher.match(candidate, values: values) { found = (m, candidate); break }
         }
         guard let (match, used) = found else {

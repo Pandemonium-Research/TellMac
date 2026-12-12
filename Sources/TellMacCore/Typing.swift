@@ -8,6 +8,17 @@ import ApplicationServices
 public enum Typing {
     static let editableRoles: Set<String> = ["AXTextField", "AXTextArea", "AXSearchField", "AXComboBox"]
 
+    /// Splits field names written as one word: "textbox" → "text box", "searchbar" → "search bar".
+    public static func splitFieldWords(_ words: String) -> String {
+        words.split(separator: " ").map { w -> String in
+            let s = String(w)
+            for tail in ["box", "bar", "field", "area"] where s.count > tail.count && s.hasSuffix(tail) {
+                return String(s.dropLast(tail.count)) + " " + tail
+            }
+            return s
+        }.joined(separator: " ")
+    }
+
     /// Words that name a kind of field ("search bar", "prompt box"); a {field} slot must contain one.
     public static let fieldWords: Set<String> = [
         "bar", "box", "field", "search", "address", "url", "prompt", "message", "chat", "input", "text", "area",
@@ -98,7 +109,7 @@ public enum Typing {
 
     /// The field in the front window that best fits a spoken name ("search bar", "prompt box").
     static func field(named spoken: String, in app: NSRunningApplication) -> AXUIElement? {
-        let words = Set(Matcher.normalize(spoken))
+        let words = Set(Matcher.normalize(splitFieldWords(spoken)))
         let candidates = fields(in: app)
         guard !candidates.isEmpty else { return nil }
         let labels = candidates.map(label)
@@ -112,8 +123,11 @@ public enum Typing {
         // Words from the field's own label ("subject", "name").
         let wanted = words.subtracting(["the", "a", "bar", "box", "field", "input", "area"])
         if !wanted.isEmpty, let i = labels.firstIndex(where: { l in wanted.contains { l.contains($0) } }) { return candidates[i] }
-        // Only one field: that one.
-        return candidates.count == 1 ? candidates[0] : nil
+        // Only one field: that one. A generic "text box" on a page with several: its search field, if it has one.
+        if candidates.count == 1 { return candidates[0] }
+        if words.isSubset(of: ["text", "box", "field", "input", "the", "a", "area", "bar"]),
+           let i = labels.firstIndex(where: { $0.contains("search") }) { return candidates[i] }
+        return nil
     }
 
     // MARK: Typing
@@ -130,7 +144,7 @@ public enum Typing {
 
     /// Finds a field by its spoken name in the front window, puts the cursor there and types.
     public static func type(_ text: String, intoFieldNamed spoken: String, app: NSRunningApplication) throws {
-        let words = Set(Matcher.normalize(spoken))
+        let words = Set(Matcher.normalize(splitFieldWords(spoken)))
         // Browsers: the address bar is ⌘L away, which is more reliable than finding it.
         let browsers: Set<String> = ["com.apple.Safari", "com.google.Chrome", "org.mozilla.firefox", "company.thebrowser.Browser",
                                      "com.microsoft.edgemac", "com.brave.Browser"]
