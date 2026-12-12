@@ -270,8 +270,10 @@ public final class NotchPanel: NSObject {
             let typing = conversationTitle.hasPrefix("Typing")
             return Look(symbol: typing ? "keyboard.fill" : "bubble.left.and.bubble.right.fill",
                         tint: typing ? .systemTeal : .systemPurple, compact: true, wave: true, stop: true)
-        case .working:
-            return Look(symbol: "sparkles", tint: .systemBlue, compact: true, wingText: "Working…", pulse: true)
+        case .working(let words):
+            // What was heard, while TellMac works out what to do (the user's choice, 12 Dec 2026).
+            let w = words.trimmingCharacters(in: .whitespaces)
+            return Look(symbol: "sparkles", tint: .systemBlue, compact: true, wingText: w.isEmpty ? "Working…" : "“\(w)”", pulse: true)
         case .done(let heard, let did, let symbol):
             let text = did.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
             // Short results stay compact; answers and longer messages open up (D-017).
@@ -281,6 +283,10 @@ public final class NotchPanel: NSObject {
             return Look(symbol: symbol ?? "checkmark.circle.fill", tint: .systemGreen, compact: false,
                         title: heard.isEmpty ? "TellMac" : "“\(heard)”", detail: did, autoHide: did.count > 60 ? 8 : 6)
         case .nothing(let heard, let why):
+            // When words were heard but nothing was done, show exactly what was heard, so a mishearing is visible.
+            if !heard.trimmingCharacters(in: .whitespaces).isEmpty {
+                return Look(symbol: "questionmark.circle.fill", tint: .systemGray, compact: false, title: "“\(heard)”", detail: why, autoHide: 4)
+            }
             return Look(symbol: "questionmark.circle.fill", tint: .systemGray, compact: true,
                         wingText: Self.shortReason(heard: heard, why: why), autoHide: 2.5)
         case .error(let text):
@@ -410,8 +416,27 @@ public final class NotchPanel: NSObject {
 
     // MARK: Showing
 
+    /// When the heard words went up (`.working` with words), so a quick result doesn't replace them unseen.
+    var wordsShownAt: Date?
+    var delayedShow: DispatchWorkItem?
+    static let wordsMinimum = 0.8
+
     public func show(_ state: PanelState) {
         hideWork?.cancel()
+        delayedShow?.cancel()
+        delayedShow = nil
+        if case .working(let words) = state, !words.trimmingCharacters(in: .whitespaces).isEmpty {
+            wordsShownAt = Date()
+        } else if case .done = state, look(for: state).compact, let at = wordsShownAt,
+                  Date().timeIntervalSince(at) < Self.wordsMinimum {
+            // Words, then result: let the words be read first.
+            let work = DispatchWorkItem { [weak self] in MainActor.assumeIsolated { self?.wordsShownAt = nil; self?.show(state) } }
+            delayedShow = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.wordsMinimum - Date().timeIntervalSince(at), execute: work)
+            return
+        } else {
+            wordsShownAt = nil
+        }
         let look = look(for: state)
         transition(to: look)
         if let seconds = look.autoHide { scheduleHide(after: seconds) }
@@ -612,11 +637,12 @@ public final class NotchPanel: NSObject {
         conversationTitle = "Typing what you say"
         looks.append(("3-typing-mode", look(for: .conversation(""))))
         looks += [
-            ("4-working", look(for: .working("open safari"))),
+            ("4-working", look(for: .working("Open Safari"))),
             ("5-done-short", look(for: .done(heard: "Open Safari", did: "Opened Safari.", icon: Self.symbol(commandID: "open-app", group: "apps")))),
             ("6-done-answer", look(for: .done(heard: "What's the battery percentage?", did: "Battery 100%, charged, on the power adapter.",
                                              icon: Self.symbol(commandID: "battery", group: "power")))),
             ("7-nothing", look(for: .nothing(heard: "", why: "Nothing was heard"))),
+            ("7b-no-command", look(for: .nothing(heard: "Open the pod bay doors", why: "No command matches, so nothing was done"))),
             ("8-error", look(for: .error("type-text: the cursor isn't in a text field; click into one, or say “type … in the search bar”"))),
             ("9-question", Look(symbol: "hand.raised.fill", tint: .systemYellow, compact: false, title: "Quit all 6 apps?",
                                 detail: "Each app asks about unsaved work · cancels in 9 s", buttons: true)),

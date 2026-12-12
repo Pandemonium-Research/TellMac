@@ -451,7 +451,8 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - **First version:** the contents were pushed out of view and the corners were square with white behind them (F-022). Fixed and checked again.
   - **Icons:** "?" and "!" showed as plain dots and were then too faint; now a white mark on the colour.
 - **Unit tests:** 49 pass. `tellmac check` finds no problems.
-- **Not yet seen live:** the spring, the wave following the voice, and clicking Stop / Run on the new buttons. `tellmac panel-demo` plays every state on screen in 40 s, for the user to try.
+- **Not yet seen live:** the spring, the wave following the voice, and clicking Stop / Run on the new buttons. `tellmac panel-demo` plays every state on screen in 45 s, for the user to try.
+- **Heard words (the user's choice):** pictures checked: "“Open Safari”" while working, and an opened-up pill for "“Open the pod bay doors”" with "No command matches, so nothing was done".
 
 ### The user's live test log, 12 Dec 2026 (conversation mode: Notes, WhatsApp, Safari, Spotify)
 Recorded without the names or note titles it contained.

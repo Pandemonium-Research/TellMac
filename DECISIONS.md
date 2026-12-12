@@ -256,6 +256,11 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - **The wave:** five bars following the microphone, measured against the room's level (`Listener.loudness`).
   - **Icons:** one per kind of command: by command where it matters (battery, mute, search…), else by group. All are SF Symbols.
   - **Look:** system font and colours throughout; buttons drawn as capsules for the dark pill, instead of the standard light buttons.
+  - **What was heard (the user's choice, 12 Dec 2026, "words, then result"):** the compact pill hid the heard words. Now:
+    - while TellMac works, the pill shows the words ("“Open Safari”"), for at least 0.8 s;
+    - then the result replaces them;
+    - when words were heard but nothing was done (no command, not confirmed), the pill opens up to show them, so a mishearing is visible.
+  - **Live words while speaking:** recommended (a mishearing shows straight away). Waiting for the user's yes.
 
 ## D-018 · Clicking things inside a window
 - **Date:** 12 Dec 2026 · **Decided by:** the user (all three ways; the recommended click method and safety).

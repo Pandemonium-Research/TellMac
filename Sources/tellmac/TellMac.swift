@@ -18,7 +18,7 @@ struct TellMac {
           tellmac samples                                      one example sentence per command (for speech tests)
           tellmac match "<text>"                               which command a sentence means, and its slots
           tellmac panel-preview [<folder>]                     pictures of every kind of pill, drawn off screen
-          tellmac panel-demo                                   every kind of pill, live on screen (40 s; nothing runs)
+          tellmac panel-demo                                   every kind of pill, live on screen (45 s; nothing runs)
           tellmac targets <app> ["<click command>"] [--click]  what clicking would find in that app's window (--click: press it)
           tellmac listen [--wake] [--pause <s>] [--dry-run] [--no-panel] [--no-model] [--file <audio>]  hold ⌥Space and speak; --wake: also "Hey Mac, …"
           tellmac plan "<sentence>" [--run]                    free-form sentence → commands, via Apple's on-device model
@@ -157,8 +157,9 @@ struct TellMac {
                     (10.5, { print("an answer"); p.show(.done(heard: "What's the battery percentage?", did: "Battery 100%, charged, on the power adapter.", icon: "battery.100percent")) }),
                     (16.0, { print("conversation off"); p.setConversation(nil) }),
                     (17.0, { print("nothing heard"); p.show(.nothing(heard: "", why: "Nothing was heard")) }),
-                    (20.0, { print("an error"); p.show(.error("type-text: the cursor isn't in a text field; click into one, or say “type … in the search bar”")) }),
-                    (26.5, {
+                    (19.5, { print("no command for what was heard"); p.show(.nothing(heard: "Open the pod bay doors", why: "No command matches, so nothing was done")) }),
+                    (24.0, { print("an error"); p.show(.error("type-text: the cursor isn't in a text field; click into one, or say “type … in the search bar”")) }),
+                    (30.5, {
                         print("a question: click Run or Cancel, or press ⌥Return / ⌥Esc (nothing runs either way)")
                         let c = Confirmation.askOnPanel(commandID: "panel-demo", question: "Run the demo command?", what: "Nothing will happen either way")
                         print(c == nil ? "  not confirmed (\(p.lastAnswer))" : "  confirmed (\(p.lastAnswer))")
@@ -169,7 +170,7 @@ struct TellMac {
                 for (at, step) in steps {
                     DispatchQueue.main.asyncAfter(deadline: .now() + at) { MainActor.assumeIsolated { step() } }
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 41) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 45) {
                     print(String(format: "done (%.0f s)", Date().timeIntervalSince(start)))
                     exit(0)
                 }

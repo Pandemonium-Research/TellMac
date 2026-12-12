@@ -22,7 +22,8 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
     - It now runs inside `tellmac` (mlx-swift, D-013), 8-bit, about 60 ms per sentence. Version 2 (D-015) was retrained with more "nothing fits" examples, and wrongly picks something on everyday requests TellMac can't do 3.0% of the time instead of 7.0%, and gets 53 of 58 fresh published requests right (F-019). Sentences the fast matcher doesn't know go to it. Plans at least 95% sure run; others wait on the panel for a click or ⌥Return (T-013).
   - **Notch panel (D-014, D-017):** `tellmac listen` shows a black pill that springs out of the notch.
     - **Compact,** like the notch widened, while listening (with a live sound wave), working, in conversation or typing mode (with Stop), and for short results ("Opened Safari").
-    - **Expanded** for answers, errors and questions. Confirm-level commands are confirmed there by a click or ⌥Return.
+    - **Expanded** for answers, errors, questions, and for words heard that no command matched. Confirm-level commands are confirmed there by a click or ⌥Return.
+    - **What it heard** shows while it works, for at least 0.8 s, before the result replaces it.
     - Each kind of command has its own icon.
     - Without a notch, it floats below the menu bar.
     - Pictures: [with a notch](docs/images/pill.png), [without](docs/images/pill-no-notch.png).
@@ -93,7 +94,7 @@ swift build
 .build/debug/tellmac listen                    # hold ⌥Space, say a command, let go; shows the notch panel (--dry-run, --no-panel)
 .build/debug/tellmac listen --wake             # also always-on: "Hey Mac, open Safari" / "TellMac, …"
 .build/debug/tellmac try-confirm --panel       # try the panel's confirm question; runs nothing
-.build/debug/tellmac panel-demo                # every kind of pill, live on screen (40 s); runs nothing
+.build/debug/tellmac panel-demo                # every kind of pill, live on screen (45 s); runs nothing
 .build/debug/tellmac panel-preview <folder>    # pictures of every kind of pill, drawn off screen
 .build/debug/tellmac plan "open safari and go to youtube"   # free-form sentence → commands (Apple's model); --run to run
 .build/debug/tellmac plan-test tests/planner/heldout.tsv     # score the model on the frozen held-out sentences
