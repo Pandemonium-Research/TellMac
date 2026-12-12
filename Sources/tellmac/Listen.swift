@@ -36,6 +36,7 @@ final class ListenSession {
         self.catalog = catalog
         self.usePanel = usePanel
         self.dryRun = dryRun
+        NumberOverlay.enabled = usePanel
         matcher = Matcher(catalog: catalog)
         values = SlotValues.onThisMac(catalog: catalog)
         runner = Runner(catalog: catalog, dryRun: dryRun, say: { text in
@@ -312,6 +313,10 @@ final class ListenSession {
         var candidates = heard.candidates
         let sentences = heard.best.split(whereSeparator: { ".?!".contains($0) }).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         if sentences.count > 1, let last = sentences.last { candidates.append(last) }
+        // While the numbers show (D-018), a number alone clicks it: "seven".
+        if NumberOverlay.shared.isShowing, let n = Numbers.parse(Matcher.normalize(heard.best).joined(separator: " ")) {
+            candidates.insert("click \(n)", at: 0)
+        }
         for candidate in candidates {
             if let m = matcher.match(candidate, values: values) { found = (m, candidate); break }
         }

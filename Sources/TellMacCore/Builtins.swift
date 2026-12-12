@@ -21,6 +21,8 @@ enum Builtins {
         // display, sound, network, power
         "night-shift-on", "night-shift-off", "sound-output", "mic-mute", "mic-unmute",
         "type-text", "type-in-field", "ask-ai",
+        // clicking inside a window (D-018)
+        "click-named", "click-position", "show-numbers", "hide-numbers", "click-number",
         "wifi-on", "wifi-off", "network-info", "battery", "vpn-connect", "vpn-disconnect", "keep-awake", "stop-keep-awake",
         // editing, TellMac
         "clear-clipboard", "help", "repeat", "note",
@@ -28,9 +30,28 @@ enum Builtins {
         "not-built",
     ]
 
-    nonisolated static let needsAccessibility: Set<String> = ["side-by-side", "next-desktop", "previous-desktop", "go-to-desktop", "close-mission-control"]
+    nonisolated static let needsAccessibility: Set<String> = ["side-by-side", "next-desktop", "previous-desktop", "go-to-desktop", "close-mission-control",
+                                                              "type-text", "type-in-field", "click-named", "click-position", "show-numbers", "click-number"]
     /// Files that can run code: shown in Finder, never opened by voice.
     nonisolated static let runsCode: Set<String> = ["app", "pkg", "mpkg", "command", "sh", "tool", "terminal", "workflow", "scpt", "applescript", "dmg"]
+
+    /// Clicks a button, link or item found by name, position or number, with the menu rules (D-007): a risky
+    /// label ("Delete", "Send", "Erase…") is asked about on the panel first; a hands-only one is refused.
+    static func clickSafely(_ t: Clicking.Target, command: Command, app: NSRunningApplication, runner: Runner) throws {
+        let what = Clicking.name(t)
+        switch MenuSafety.classify(t.label) {
+        case .handsOnly:
+            throw RunError.failed("\(what) is hands-only: TellMac won't click it; click it yourself")
+        case .confirm:
+            guard let ok = runner.confirm(command, "click \(what) in \(Apps.name(app))"), ok.commandID == command.id else {
+                throw RunError.notConfirmed(command.id)
+            }
+        case .run:
+            break
+        }
+        Clicking.click(t)
+        runner.say("Clicked \(what).")
+    }
 
     static func describe(_ op: String, command: Command, slots: [String: String], runner: Runner) throws -> String {
         func slot(_ n: String) -> String { slots[n] ?? "?" }
@@ -272,6 +293,50 @@ enum Builtins {
             say("Typed it in the \(try slot("field")).")
         case "ask-ai":
             try Self.askAssistant(try slot("assistant"), try slot("text"), say: say)
+        case "click-named":
+            guard let app = AX.frontApp() else { throw RunError.failed("no app is in front") }
+            let label = try slot("label")
+            guard let t = Clicking.find(named: label, in: app) else {
+                throw RunError.notFound("nothing called “\(label)” in \(Apps.name(app))'s window; say “show numbers” to click it by number")
+            }
+            try Self.clickSafely(t, command: command, app: app, runner: runner)
+        case "click-position":
+            guard let app = AX.frontApp() else { throw RunError.failed("no app is in front") }
+            let spoken = try slot("ordinal")
+            let n = spoken == "last" ? -1 : spoken == "second last" ? -2 : Int(spoken) ?? 1
+            guard let t = Clicking.find(ordinal: n, thing: slots["thing"], area: slots["area"], in: app) else {
+                throw RunError.notFound("couldn't find a list\(slots["area"].map { " on the \($0)" } ?? "") with that many items in \(Apps.name(app))")
+            }
+            try Self.clickSafely(t, command: command, app: app, runner: runner)
+        case "show-numbers":
+            guard let app = AX.frontApp() else { throw RunError.failed("no app is in front") }
+            let list = Array(Clicking.targets(in: app).prefix(300))
+            guard !list.isEmpty else { throw RunError.notFound("found nothing to click in \(Apps.name(app))'s window") }
+            Clicking.numbered = list
+            Clicking.numberedApp = app.processIdentifier
+            if NumberOverlay.enabled {
+                NumberOverlay.shared.show(list)
+                say("Showing \(list.count) numbers. Say “click” and a number, or “hide numbers”.")
+            } else {
+                for (i, t) in list.enumerated() { say("\(i + 1)  \(Clicking.name(t))  (\(t.role.replacingOccurrences(of: "AX", with: "")))") }
+            }
+        case "hide-numbers":
+            NumberOverlay.shared.hide()
+            Clicking.numbered = []
+            say("Numbers hidden.")
+        case "click-number":
+            guard let app = AX.frontApp() else { throw RunError.failed("no app is in front") }
+            let n = Numbers.parse(try slot("n")) ?? 0
+            var list = Clicking.numbered
+            if list.isEmpty || Clicking.numberedApp != app.processIdentifier {
+                // Badges are only on screen while TellMac listens; without them a number would be a guess.
+                if NumberOverlay.enabled { throw RunError.failed("no numbers are showing for \(Apps.name(app)); say “show numbers” first") }
+                list = Array(Clicking.targets(in: app).prefix(300))
+            }
+            guard list.indices.contains(n - 1) else { throw RunError.notFound("there's no number \(n); the numbers go up to \(list.count)") }
+            NumberOverlay.shared.hide()
+            Clicking.numbered = []
+            try Self.clickSafely(list[n - 1], command: command, app: app, runner: runner)
         case "battery":
             let out = try Proc.run("/usr/bin/pmset", ["-g", "batt"]).out
             say(Self.batterySentence(out))

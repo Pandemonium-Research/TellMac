@@ -94,7 +94,7 @@ public enum Typing {
     static func fields(in app: NSRunningApplication) -> [AXUIElement] {
         enableAccessibility(app)
         let root = AX.application(app)
-        guard let window = AX.element(root, kAXFocusedWindowAttribute) ?? AX.element(root, kAXMainWindowAttribute) else { return [] }
+        guard let window = AX.frontWindow(root) else { return [] }
         var found: [AXUIElement] = []
         var queue = [window]
         var seen = 0

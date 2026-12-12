@@ -42,7 +42,7 @@ public enum WindowOps {
     static func run(_ op: String, say: (String) -> Void) throws {
         guard let app = AX.frontApp() else { throw RunError.notFound("no app is in front") }
         let appElement = AX.application(app)
-        guard let window = AX.element(appElement, kAXFocusedWindowAttribute) ?? AX.element(appElement, kAXMainWindowAttribute) else {
+        guard let window = AX.frontWindow(appElement) else {
             throw RunError.notFound("\(app.localizedName ?? "the app in front") has no window to move")
         }
         guard let current = frame(of: window) else { throw RunError.failed("couldn't read the window's position") }
@@ -73,7 +73,7 @@ public enum WindowOps {
     @MainActor
     static func place(_ app: NSRunningApplication, _ op: String) throws {
         let element = AX.application(app)
-        guard let window = AX.element(element, kAXFocusedWindowAttribute) ?? AX.element(element, kAXMainWindowAttribute),
+        guard let window = AX.frontWindow(element),
               let current = frame(of: window) else {
             throw RunError.notFound("\(app.localizedName ?? "the app") has no window to move")
         }

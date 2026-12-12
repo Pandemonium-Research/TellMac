@@ -242,6 +242,18 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - a compact pill that expands for answers and questions;
   - macOS-matching colours and type.
 
+## D-018 · Clicking things inside a window
+- **Date:** 12 Dec 2026 · **Decided by:** the user (all three ways; the recommended click method and safety).
+- **By name:** "click Done", "press the Send button", "click the Downloads link". TellMac finds a button, link, tab, checkbox or list item by its label through Accessibility.
+- **By position:** "open the top note on the left", "click the second result", "open the first email". It picks an item from a list, table or sidebar by order and side.
+- **Numbers on screen:** "show numbers" puts numbered badges on everything clickable in the front window, as Voice Control does. "Click 7" (or just "7" while they show) clicks one; "hide numbers" removes them.
+- **How it clicks:** an Accessibility press first (the pointer doesn't move); if the element can't be pressed, a real click at its centre, with the pointer put back.
+- **Risky buttons** (Delete, Send, Erase, Empty Bin and the other words of the menu rules, D-007): asked about on the panel first, confirmed by a click or ⌥Return, never by voice. Hands-only words are refused.
+- **Built (12 Dec 2026):** five commands in a new "clicking" group: click-named, click-position, show-numbers, hide-numbers and click-number (FINDINGS F-021, TESTS T-016).
+  - **Which list "the first …" means:** the list named like the thing said ("note" → a list described as Notes); else the list on the side said; else the largest list. On a web page: its links in reading order, without the page's top 64 points (the header) and, unless "on the left" is said, its left column.
+  - **Badges** stay a minute, or until a click by number or "hide numbers". While they show, a number alone ("seven") clicks.
+  - **`tellmac run click-number`** without badges numbers the items the same way, for testing.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

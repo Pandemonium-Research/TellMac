@@ -109,6 +109,23 @@ public struct SlotValues: Sendable {
             // "search bar", "prompt box", "textbox": must name a kind of field (D-016).
             let split = Typing.splitFieldWords(words)
             return split.split(separator: " ").contains { Typing.fieldWords.contains(String($0)) } ? split : nil
+        case "label":
+            // "click Done": any name, but not a number ("click 7") or a position ("click the second result") (D-018).
+            let w = words.split(separator: " ").map(String.init)
+            guard !w.isEmpty, w.count <= 6, Numbers.parse(words) == nil else { return nil }
+            let first = w[0] == "the" && w.count > 1 ? w[1] : w[0]
+            if let n = Clicking.ordinals[first], !(["one", "two", "three"].contains(first)), n != 0 { return nil }
+            return words
+        case "ordinal":
+            guard let n = Clicking.ordinals[words] else { return nil }
+            return n == -1 ? "last" : n == -2 ? "second last" : String(n)
+        case "thing":
+            let w = Set(words.split(separator: " ").map(String.init))
+            guard (1...2).contains(w.count), w.isDisjoint(with: ["tab", "tabs", "desktop", "space", "window", "windows", "display",
+                                                                 "screen", "app", "download", "screenshot"]) else { return nil }
+            return words
+        case "area":
+            return Clicking.areas.contains(words) ? words : nil
         case "assistant":
             return ["chatgpt": "ChatGPT", "chat gpt": "ChatGPT", "claude": "Claude", "gemini": "Gemini"][words]
         case "n":

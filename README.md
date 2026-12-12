@@ -28,6 +28,12 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
     - "ask ChatGPT / Claude / Gemini …" asks an assistant;
     - "start typing" … "stop typing" types everything you say.
     - Password fields are never typed into.
+  - **Clicking inside windows (D-018):**
+    - "click Done", "press the Send button", "click the Downloads link": by name;
+    - "open the top note on the left", "click the second result", "open the first video": by position;
+    - "show numbers", then "click 7" (or just "seven"): numbered badges on everything clickable, like Voice Control.
+    - Risky buttons (Delete, Send, Erase…) are asked about on the panel first; voice can't confirm them.
+    - `tellmac targets <app> ["<command>"]` shows what would be clicked, without clicking.
   - **Conversation mode (D-015):** press ⌥⇧Space or say "Hey Mac, keep listening". Everything you say is then a command, with no wake word, until you say "that's all", click Stop on the panel, press ⌥⇧Space, or a minute passes with no command.
   - **Always-on (D-014):** `tellmac listen --wake`, or say "start listening". Say "Hey Mac, …" or "TellMac, …" without touching the keyboard; "Hey Mac, stop listening" turns it off. In tests, 12 of 12 wake words were heard and nothing triggered in 144 s of everyday speech (T-012).
 - The rest of the design is not decided.

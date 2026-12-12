@@ -31,6 +31,18 @@ public enum AX {
         return list.compactMap { CFGetTypeID($0) == AXUIElementGetTypeID() ? ($0 as! AXUIElement) : nil }
     }
 
+    /// The window the user sees in front. The focused window, unless that's an invisible helper window
+    /// (Chrome keeps some, with no subrole and nothing inside): then the frontmost standard window.
+    static func frontWindow(_ app: AXUIElement) -> AXUIElement? {
+        let focused = element(app, kAXFocusedWindowAttribute) ?? element(app, kAXMainWindowAttribute)
+        if let focused, string(focused, kAXSubroleAttribute) != "AXUnknown" { return focused }
+        let windows = (value(app, kAXWindowsAttribute) as? [AnyObject] ?? []).compactMap {
+            CFGetTypeID($0) == AXUIElementGetTypeID() ? ($0 as! AXUIElement) : nil
+        }
+        return windows.first { string($0, kAXSubroleAttribute) == "AXStandardWindow" && (value($0, kAXMinimizedAttribute) as? Bool) != true }
+            ?? focused
+    }
+
     @discardableResult
     static func press(_ element: AXUIElement) -> AXError {
         AXUIElementPerformAction(element, kAXPressAction as CFString)

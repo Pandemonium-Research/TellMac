@@ -38,7 +38,13 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
       - run "ask …" live, with the user's OK (it sends from their account);
       - run typing mode live;
       - the next model training should learn the typing commands; `templates/5-nothing-fits.tsv` no longer lists "type hello world".
-  - **New idea from the user's test: clicking things inside a window** ("open the top note on the left", "click Done"). TellMac would find on-screen elements through Accessibility. Not designed yet.
+  - Done (D-018): clicking inside windows.
+    - Built: by name, by position and numbers on screen; risky buttons are asked about on the panel.
+    - Next:
+      - the user tries it live: the badges, Notes ("open the top note on the left"), YouTube ("open the first video");
+      - Chrome web pages: check with Chrome on screen; if the page still doesn't appear, set `AXEnhancedUserInterface` for Chromium browsers and turn it off around window moves, as Rectangle does (F-021);
+      - "open" on a Finder row only selects it; open it too (⌘↓);
+      - the next model training should learn the clicking commands.
   - Done (D-015): conversation mode (⌥⇧Space, "keep listening" / "that's all", Stop on the panel, off after a minute with no command); app nicknames; carrying the verb into a short second step; the battery answer on the panel.
   - Done (D-015, F-019): model version 2 (more "nothing fits" training), now in use; "find" needs an on-page wording.
   - Next:

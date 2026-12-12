@@ -204,6 +204,14 @@ Rules for commands found automatically, such as menu items:
 | Reload | reload\|refresh [the page] | `key ⌘R` | run | mac |
 | Back / forward | go back\|forward | `key ⌘[` / `⌘]` | run | VC |
 
+## 13b. Clicking inside windows (D-018, added 12 Dec 2026)
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Click by name | click [on] [the] {label}\|press the {label} button\|open the {label} link | `ax` press; a real click if it can't be pressed | run; risky names ask first (D-007) | VC |
+| Click by position | open\|click\|select the {first\|second\|top\|last…} {thing} [on the left\|right\|in the sidebar] | `ax`: the nth row of a list, or the nth link on a web page | run; risky names ask first | mac |
+| Show / hide numbers | show [the] numbers\|hide [the] numbers | badges over everything clickable | run | VC |
+| Click a number | click {n}\|number {n} (or just the number while they show) | `ax` press | run; risky names ask first | VC |
+
 ## 14. TellMac itself
 | Command | Say | Safety | Seen in |
 |---|---|---|---|
@@ -262,6 +270,7 @@ Where `commands.json` differs from the approved tables above, and why:
   - two listening commands for typing mode ("start typing" / "stop typing");
   - tab phrasings "move/go/switch to the left/right tab";
   - "again" at the end of a command is ignored.
+- **Clicking (D-018, 12 Dec 2026):** a new group, 13b, with five commands: click by name, click by position, show numbers, hide numbers, and click a number.
 - **Free-form sentences (D-011, D-012):** when no phrase matches, TellMac splits the sentence at "and"/"then", or asks a language model to pick commands (`tellmac plan`). That's in progress; see BACKLOG.
 - **Found automatically** has its own group with three commands: open a Settings pane by name, open System Settings, and run one of your Shortcuts.
 - **Not built yet** (status "later"): move a window to another desktop, clear notifications, Focus modes by name, move to a display by name, and stop/start listening and cancel, which come with speech.

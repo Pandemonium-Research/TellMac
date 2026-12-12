@@ -21,6 +21,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-013 | The trained model inside TellMac (Swift, mlx-swift; D-013) | Scripted + speech through the speakers | 12 Dec 2026 | ✅ Same scores as Python (25/32, 136/182); 58 ms; 4 of 4 end-to-end sentences right |
 | T-014 | Conversation mode, nicknames, carrying the verb; model version 2 on fresh sets (D-015) | Scripted + speech through the speakers | 12 Dec 2026 | ⚠️ Model 2 halves wrong actions on unseen requests (MASSIVE 7.0% → 3.0%); conversation mode's live retest pending |
 | T-015 | Typing into fields (D-016) | Scripted (TextEdit) + unit tests | 12 Dec 2026 | ⚠️ Typing and typing into the find field work; typing mode and "ask …" not yet run live |
+| T-016 | Clicking inside windows (D-018) | Scripted (test page in background Safari, Activity Monitor read-only) + unit tests | 12 Dec 2026 | ⚠️ By name, by position and clicking work; the number badges, the panel question for risky buttons and Chrome pages not yet run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -403,6 +404,34 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - "Move right again" ("again" ignored);
   - "Open YouTube and MrBeast latest video" → search YouTube;
   - "that's all" said with conversation mode off now says so, instead of falling into the wrong branch.
+
+## T-016 · Clicking inside windows (D-018)
+- **Unit tests:** 49 pass. New cases:
+  - "click Done", "press the Send button" and "open the downloads link" → click by name;
+  - "Open the top note on the left" → position 1, thing "note", area "left";
+  - "click the second result", "open the first video" and "click the last one in the sidebar" → click by position;
+  - "show numbers", "hide the numbers", "click 7", "click seven" and "number twelve";
+  - checks that "press enter", "open a new tab", "open the last download" and "go to the second desktop" are still not clicking.
+- **What would be clicked, read only** (`tellmac targets <app> "<command>"`, which clicks nothing):
+  - **Activity Monitor:**
+    - "click Memory" and "click the CPU tab" → the Memory and CPU tabs;
+    - "click inspect" → Inspector;
+    - "select the first process" and "click the second one" → the first and second rows;
+    - "click the stop button" → Stop (Activity Monitor then asks with its own dialog).
+  - **Chrome:** nothing found. Its full-screen window was on another desktop: the toolbar was hidden above the screen, and the page wasn't shown to Accessibility (F-021).
+- **Real clicks on a local test page in Safari, in the background** (`tellmac targets Safari "…" --click`; Safari stayed behind and the pointer didn't move):
+  - "click the second result" → page title "clicked: result 2" ✅;
+  - "click subscribe" → "clicked: subscribe" ✅;
+  - "click remember me" → "clicked: checkbox" ✅;
+  - "click delete all" → found, confirm-level, not clicked ✅ (only the panel can confirm it);
+  - "open the top link on the left" → first "Side link two" (the header rule cut too much), then "Home" (no header rule on the left), then, fixed, "Side link one" ✅;
+  - "click the first result" / "click the last result" → the first and third results ✅.
+- **Clean-up:** Safari was opened for the test and quit afterwards.
+- **Command model** (fresh set, Swift, after the new commands): 54 of 58 right and 4 wrong, with 1 wrong one over 95%: "Hey Siri, block off an hour" → mute (96%). It was already 94% in the earlier Python run; the model's prompt has no command list, so the new commands don't change it.
+- **Not yet run live:**
+  - the number badges (they only show while `tellmac listen` runs);
+  - the panel question for a risky button;
+  - clicking by voice in Notes, Mail or Finder.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

@@ -3,6 +3,7 @@
 //   tellmac candidates <file>         for each sentence (one per line), the ~20 related command ids (JSON lines)
 //   tellmac validate <file>           for each JSON line {"command":…, "slots":{…}}, TellMac's verdict (JSON lines)
 
+import AppKit
 import Foundation
 import TellMacCore
 
@@ -25,6 +26,46 @@ enum DevTools {
     static func printJSON(_ object: Any) {
         let data = try! JSONSerialization.data(withJSONObject: object, options: [.sortedKeys, .withoutEscapingSlashes])
         print(String(decoding: data, as: UTF8.self))
+    }
+
+    /// What the clicking commands (D-018) would find in an app's front window, without clicking or bringing it forward.
+    @MainActor
+    static func targets(_ catalog: Catalog, _ args: [String]) {
+        guard let name = args.first, let app = NSWorkspace.shared.runningApplications.first(where: { $0.localizedName?.lowercased() == name.lowercased() }) else { print("Say which running app: tellmac targets <app> [\"click …\"]"); exit(1) }
+        guard AX.isTrusted(prompt: false) else { print("TellMac needs the Accessibility permission."); exit(1) }
+        let start = Date()
+        let press = args.contains("--click")
+        let args = args.filter { $0 != "--click" }
+        if args.count > 1 {
+            let text = args.dropFirst().joined(separator: " ")
+            guard let m = Matcher(catalog: catalog).match(text, values: SlotValues.onThisMac(catalog: catalog)) else { print("No command matches \"\(text)\""); exit(1) }
+            var found: Clicking.Target?
+            switch m.command.id {
+            case "click-named": found = Clicking.find(named: m.slots["label"] ?? "", in: app)
+            case "click-position":
+                let o = m.slots["ordinal"] ?? "1"
+                found = Clicking.find(ordinal: o == "last" ? -1 : o == "second last" ? -2 : Int(o) ?? 1, thing: m.slots["thing"], area: m.slots["area"], in: app)
+            case "click-number":
+                let list = Clicking.targets(in: app)
+                let n = Numbers.parse(m.slots["n"] ?? "") ?? 0
+                found = list.indices.contains(n - 1) ? list[n - 1] : nil
+            default: print("\(m.command.id) isn't a clicking command"); exit(1)
+            }
+            let ms = Date().timeIntervalSince(start) * 1000
+            guard let t = found else { print(String(format: "%@ %@: nothing found (%.0f ms)", m.command.id, m.slots.description, ms)); exit(1) }
+            let risk = MenuSafety.classify(t.label)
+            print(String(format: "%@ → %@ (%@) at %.0f,%.0f; safety %@  (%.0f ms)", m.command.id, Clicking.name(t), t.role, t.frame.midX, t.frame.midY, risk.rawValue, ms))
+            // --click: press it, for testing in a test page. Never a risky one: those need the panel's confirmation.
+            if press {
+                guard risk == .run else { print("  not clicked: \(risk.rawValue)-level, only TellMac's panel can confirm it"); exit(1) }
+                Clicking.click(t)
+                print("  clicked")
+            }
+        } else {
+            let list = Clicking.targets(in: app)
+            for (i, t) in list.prefix(300).enumerated() { print("\(i + 1)\t\(t.role.replacingOccurrences(of: "AX", with: ""))\t\(Clicking.name(t))") }
+            print(String(format: "%d targets (%.0f ms)", list.count, Date().timeIntervalSince(start) * 1000))
+        }
     }
 
     static func functions(_ catalog: Catalog) {

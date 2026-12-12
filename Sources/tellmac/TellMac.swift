@@ -17,6 +17,7 @@ struct TellMac {
           tellmac try-confirm [--panel]                        try the confirmation prompt (terminal or panel); runs nothing
           tellmac samples                                      one example sentence per command (for speech tests)
           tellmac match "<text>"                               which command a sentence means, and its slots
+          tellmac targets <app> ["<click command>"] [--click]  what clicking would find in that app's window (--click: press it)
           tellmac listen [--wake] [--pause <s>] [--dry-run] [--no-panel] [--no-model] [--file <audio>]  hold ⌥Space and speak; --wake: also "Hey Mac, …"
           tellmac plan "<sentence>" [--run]                    free-form sentence → commands, via Apple's on-device model
           tellmac learned | forget "<sentence>"                sentences learned from the model
@@ -103,6 +104,8 @@ struct TellMac {
             }
         case "samples":
             for sample in Samples.all(catalog) { print("\(sample.commandID)\t\(sample.text)") }
+        case "targets":
+            if #available(macOS 26.0, *) { DevTools.targets(catalog, args) }
         case "match":
             let text = args.joined(separator: " ")
             let matcher = Matcher(catalog: catalog)

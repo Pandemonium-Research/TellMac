@@ -66,6 +66,24 @@ import Testing
         ("Type MrBeast video in the textbox.", "type-in-field"),
         ("Type in the search box for MrBeast video.", "type-in-field"),
         ("Go to mission control.", "mission-control"),
+        // Clicking inside a window (D-018):
+        ("click Done", "click-named"),
+        ("Click on the Save button.", "click-named"),
+        ("press the send button", "click-named"),
+        ("open the downloads link", "click-named"),
+        ("Open the top note on the left.", "click-position"),
+        ("click the second result", "click-position"),
+        ("open the first video", "click-position"),
+        ("select the last item in the sidebar", "click-position"),
+        ("show numbers", "show-numbers"),
+        ("hide the numbers", "hide-numbers"),
+        ("click 7", "click-number"),
+        ("click seven", "click-number"),
+        ("number twelve", "click-number"),
+        // Not clicking:
+        ("press enter", "press-enter"),
+        ("open a new tab", "new-tab"),
+        ("open the last download", "open-last-download"),
     ])
     func matches(text: String, id: String) {
         #expect(match(text)?.command.id == id, "\(text)")
@@ -198,6 +216,9 @@ import Testing
         #expect(MatcherTests.matcher.match("type I live in London", values: values)?.command.id == "type-text")
         #expect(values.value("assistant", "chat gpt", range: nil) == "ChatGPT")
         #expect(values.value("field", "textbox", range: nil) == "text box")
+        #expect(MatcherTests.matcher.match("Open the top note on the left.", values: values)?.slots == ["ordinal": "1", "thing": "note", "area": "left"])
+        #expect(MatcherTests.matcher.match("click the last one", values: values)?.slots == ["ordinal": "last", "thing": "one"])
+        #expect(MatcherTests.matcher.match("go to the second desktop", values: values)?.command.id != "click-position")
         #expect(MatcherTests.matcher.match("Type in the search box for MrBeast video.", values: values)?.slots == ["field": "search box", "text": "mrbeast video"])
     }
 }

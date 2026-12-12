@@ -47,6 +47,10 @@ The last build had 6,790 examples:
 - **A fresh test:** `massive_test.py` writes MASSIVE's held-back test part as a "nothing fits" test.
 - **Results:** in FINDINGS.md F-019.
 
+## Not learned yet (for the next training)
+- **Commands added after version 2:** typing (D-016) and clicking (D-018). These are handled by the fast matcher, so the model never plans them yet.
+- **`templates/5-nothing-fits.tsv`** no longer has "type hello world", which is now a command.
+
 ## Repeat
 
 ```sh

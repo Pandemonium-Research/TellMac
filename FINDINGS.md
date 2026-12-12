@@ -522,3 +522,20 @@ Decision D-016; test T-015.
 - **TextEdit's find bar** only appears to Accessibility while it is open. TextEdit renames an unsaved document after its first line ("Untitled Text Edit Document").
 - **A search field's old text is replaced** (⌘A first). Other fields are added to, so a draft in a chat box isn't lost.
 
+## F-021 · Clicking inside windows through Accessibility (measured, 12 Dec 2026)
+Decision D-018; test T-016.
+- **An Accessibility press works on a window behind others,** without moving the pointer or bringing the app forward. On a test page in a background Safari window, these all happened:
+  - a link (the second result) was followed;
+  - a button (Subscribe) was pressed;
+  - a checkbox was ticked.
+- **Safari shows its web pages to Accessibility without being asked.** Links, buttons and checkboxes come with their text.
+- **Chrome:**
+  - It keeps invisible helper windows (subrole `AXUnknown`, nothing inside), and one of them can be the "focused window". TellMac now takes the frontmost standard window instead, for clicking, typing into fields and window commands alike (`AX.frontWindow`).
+  - In full screen, Chrome's toolbar sits above the screen (y = −72) until the pointer reaches the top. Its buttons are rightly not offered.
+  - Chrome's web page didn't appear to Accessibility while its full-screen window was on another desktop, even with `AXEnhancedUserInterface` on for a moment (then turned back off). Not yet checked with Chrome on screen.
+- **Speed:** finding everything clickable in Activity Monitor took 770 ms when the walk went through every table row, and 132 ms using only the rows on view (`AXVisibleRows`). Finding one item by name takes 0.2–0.9 s; by position, 0.15–0.3 s.
+- **Labels:**
+  - window buttons have no title, only a kind ("close button");
+  - Safari's tab buttons repeat their title as their description ("YouTube YouTube"), so repeats are dropped;
+  - a link's text is inside it, in its children.
+

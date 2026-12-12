@@ -78,7 +78,8 @@ public final class Runner {
         case .keys: return action.frontApp == nil
         case .menu: return action.app == nil
         case .window: return true
-        case .builtin: return ["quit-front", "hide-front", "restart-front", "next-app", "previous-app"].contains(action.op ?? "")
+        case .builtin: return ["quit-front", "hide-front", "restart-front", "next-app", "previous-app",
+                               "type-text", "type-in-field", "click-named", "click-position", "show-numbers", "click-number"].contains(action.op ?? "")
         default: return false
         }
     }
