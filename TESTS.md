@@ -10,6 +10,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-002 | `tellmac-menus` arguments, errors and exit codes | Manual | 12 Dec 2026 | ⚠️ 9 of 10 cases checked |
 | T-003 | Part 1 done-check: menus of Safari, Finder, Notes, VS Code | Scripted, manual set-up | 12 Dec 2026, 3 runs plus 1 before a fix | ✅ Pass; F-005 |
 | T-004 | Probes of raw shortcut values and section headings | Exploration | 12 Dec 2026 | Found 3 decoding bugs, all fixed; F-006 |
+| T-005 | Starter command list: run-level commands work on this Mac | Scripted, planned | — | ⏳ Waiting for the list to be approved (D-006) |
 
 **Automated tests: none yet.** The Command Line Tools on the development Mac include Swift Testing (`Testing.framework`) but not XCTest. So `swift test` with Swift Testing should work without Xcode; that hasn't been tried yet. See BACKLOG.md.
 
@@ -68,6 +69,10 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - Section headings can't be told apart from items.
   - Cocoa items carry `AXIdentifier` (for example `_zoomLeft:`).
   - All in FINDINGS F-006. The first three led to fixes in `Shortcut.format`.
+
+## T-005 · Starter command list (planned)
+- **Proposed:** every run-level command in the approved list is run on this Mac and its effect checked. Volume, appearance and similar settings are read back. Disruptive ones (sleep, lock, displays off) run only with the user's OK. Confirm-level commands are tested with `--dry-run`, plus one confirm-then-cancel test.
+- **Status:** not agreed or run yet.
 
 ## Not covered yet
 - **No automated tests** for shortcut decoding (`Shortcut.format`, the glyph and key-code tables).

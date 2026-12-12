@@ -38,6 +38,30 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 ## D-005 · Next part: speech to text
 - **Date:** 12 Dec 2026 · **Decided by:** the user ("then we can start speech")
 - **Scope and done-check:** not agreed yet. The proposed starting point is the comparison in BACKLOG.md.
+- **Order changed by D-006:** speech now comes after the starter command list.
+
+## D-006 · Build a starter command list before speech
+- **Date:** 12 Dec 2026 · **Decided by:** the user ("build the starter list first, then speech")
+- **What:** TellMac should be useful straight away, so it ships with commands before it learns any. The list has three parts:
+  1. commands found automatically: apps, Settings panes, Shortcuts, menus, websites;
+  2. a hand-written core of system commands;
+  3. ideas taken from competitors' command sets (the user asked for Raycast, Talon "or any of the competitors").
+- **Evidence:** [docs/command-survey.md](docs/command-survey.md), F-008. Draft list: [docs/starter-commands.md](docs/starter-commands.md).
+- **Approved by the user on 12 Dec 2026** ("approved … commit and build it"):
+  - the draft list as written;
+  - the build plan: a JSON command file, a runner with a dry-run mode, and automatic discovery of apps, Settings panes and Shortcuts;
+  - the T-005 done-check (BACKLOG.md).
+- **Also asked:** check the 13 methods marked "verify", and read Raycast's window-management commands.
+
+## D-007 · Safety: destructive actions need the keyboard or mouse
+- **Date:** 12 Dec 2026 · **Decided by:** the user ("destructive actions must have a confirm or need to use the keeb/mouse to be safe. this philosophy must be built in")
+- **Rule:** every command carries a safety level, and it is part of the data, not an afterthought.
+  - Destructive or hard-to-undo actions ask for confirmation, or can only be done by hand.
+  - This applies to commands found automatically, such as menu items, as well as hand-written ones.
+- **Details, agreed 12 Dec 2026:**
+  - three levels: **run**, **confirm** and **hands-only**;
+  - **confirmation is by key press or click only**, never by voice (user: "key/click confirm only"), so background speech can't approve a destructive action;
+  - menu items are classified by the rules in [docs/starter-commands.md](docs/starter-commands.md#safety-levels-d-007).
 
 ## Open, not decided
 - **Speech-to-text engine.** Apple's built-in recognizers, Parakeet, Whisper, or something else. Published comparisons conflict and none tests short commands (F-004). Proposed: measure on our own command phrases first (BACKLOG).

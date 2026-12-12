@@ -143,3 +143,25 @@ The user asked whether TellMac could handle "open Mission Control", "open Settin
 - This Mac's main display has 5 spaces, of types 4, 4, 0, 4, 4 in order. Type 0 is a normal desktop; type 4 is believed to be a full-screen app. So there may be no "Desktop 2" right now.
 - Synthetic key and mouse presses are believed to need the same Accessibility permission (not verified).
 - **Conclusion:** menus give each app's own commands. Control of the system needs a separate, hand-made set of system actions run through shell commands, URLs, key presses and AppleScript. "Complete control" also needs a fallback that works the on-screen interface. There is no such list in the repo yet (BACKLOG: starter command list).
+
+## F-008 · What other tools offer as commands (12 Dec 2026)
+Full survey: [docs/command-survey.md](docs/command-survey.md). Sources read:
+- **Voice Control:** its English command strings, read on this Mac.
+- **Raycast:** the system-commands manual page; the names of the 139 scripts in Script Commands' `commands/system` (MIT); the names of all 3,809 extensions (MIT).
+- **Talon community** (MIT): its window, tab, desktop, media, screenshot and website files.
+- **Rectangle** (MIT): `WindowAction.swift`.
+- **Atticus** (MIT): `fast()` and its guide.
+- **Alfred:** its system-commands help page.
+
+What it showed:
+- **Voice Control has 700 command strings:** 383 system, 187 text, 57 accessibility, 42 VoiceOver, 13 dictation and others. About 160 system commands remain once gestures, overlays and pointer commands are dropped. It has no Mission Control, Wi-Fi, Bluetooth, brightness, Focus, sleep, restart, Trash or "Desktop N" commands, but it does have "Next space" and "Previous space".
+- **No single tool covers everything** (see the table in the survey). Raycast and Alfred cover power, session and system toggles. Talon and Rectangle cover windows and desktops. Voice Control covers system screens and editing.
+- **Talon switches desktops with key presses** (⌃N, ⌃←, ⌃→, ⌃↑ for Mission Control). It moves a window to another desktop by holding its title bar while pressing ⌃N, the approach noted in F-007.
+- **Voice Control writes phrases** with `[optional]` words, `a|b` alternatives and `{slots}`. This is a compact format TellMac can reuse.
+- **Safety practice:**
+  - Atticus asks before anything that deletes, sends, buys or changes a file, and blocks `rm`, `sudo`, disk tools and shutdown.
+  - Raycast and Alfred have optional warnings for Empty Trash and Quit All.
+  - None needs a key press or click to confirm, which D-007 proposes.
+- **This Mac has the built-in tools for most commands:** `pmset`, `screencapture`, `networksetup` (Wi-Fi device `en0`), `shortcuts`, `caffeinate`, `osascript`, `open` and `scutil`. Missing: `blueutil` and `SwitchAudioSource`, so Bluetooth on/off needs another route. Audio-device switching can use CoreAudio directly.
+- **Shortcuts:** the user has 0 Shortcuts.
+- **Settings panes:** `/System/Library/ExtensionKit/Extensions/` holds 179 extensions; the panes are a subset, still to be filtered.

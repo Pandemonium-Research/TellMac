@@ -1,0 +1,226 @@
+# Starter command list: draft for review (12 December 2026)
+
+**Status: approved by the user on 12 Dec 2026; being built.** The commands TellMac should know before it learns anything, so it's useful straight away (DECISIONS.md D-006). Drawn from the survey in [command-survey.md](command-survey.md).
+
+It has three layers:
+1. **Found automatically on each Mac:** apps, Settings panes, your Shortcuts, the front app's menus (Part 1), and a short list of websites.
+2. **Hand-written system commands:** the tables below, 106 rows (about 150 commands, since rows such as "Halves" hold 4) in 14 groups.
+   - 7 rows need confirmation and 2 are hands-only.
+   - 13 rows have a method marked **verify**.
+3. **Later:** anything the LLM fallback learns.
+
+## Safety levels (D-007)
+
+Every command has one of three levels:
+
+| Level | What happens |
+|---|---|
+| **run** | Runs straight away. Reversible or harmless. |
+| **confirm** | TellMac shows what it's about to do and runs it only after a **key press or click** (Return or click to run, Esc or 10 s of silence to cancel). Voice can never confirm (D-007). |
+| **hands-only** | Never run by voice. TellMac opens the place where you do it yourself and says so. |
+
+Rules for commands found automatically, such as menu items:
+- **A title ending in "…" runs.** By Mac convention the app then shows its own dialog, which needs your keyboard or mouse (for example "Empty Bin…").
+- **A title starting with a destructive word and no "…" needs confirmation.** The words: Delete, Erase, Empty, Remove, Discard, Clear, Reset, Revert, Force Quit, Quit All, Log Out, Restart, Shut Down, Send, Pay, Buy, Purchase, Uninstall, Format, Replace All. This catches the Option-key versions that skip the app's dialog, such as "Empty Bin" (F-006).
+- **"Delete Immediately", "Erase…" and anything that needs an admin password are hands-only.**
+- **Unknown items run only if they're on the front app's own menus**, because pressing a menu item is what you'd do with the mouse anyway.
+
+## Key to the tables
+
+- **Say:** example phrasings. `[ ]` marks optional words, `|` separates alternatives, and `{ }` is a slot, as in Voice Control's own list. Real phrase lists will be longer.
+- **How:**
+  - `key` = a key press sent for you;
+  - `menu` = press a menu item;
+  - `ax` = move or resize a window through Accessibility;
+  - `sh` = shell command;
+  - `osa` = AppleScript;
+  - `url` = open a link;
+  - **verify** = the method isn't confirmed on macOS 27 yet.
+- **Seen in:**
+  - VC = Voice Control
+  - Ra = Raycast built-in
+  - RS = Raycast Script Commands
+  - RE = Raycast extensions
+  - Ta = Talon
+  - Re = Rectangle
+  - At = Atticus
+  - Al = Alfred
+  - In = Infina
+  - mac = macOS menus
+
+## 1. Apps
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Open an app | open\|launch {app} | `sh open -a` | run | VC Ta At Ra Al In |
+| Switch to an app | switch to\|show\|focus {app} | activate app | run | VC Ta At |
+| Quit an app | quit\|close {app} | quit Apple event; the app asks to save | run | VC At Al |
+| Quit this app | quit [this] app | quit Apple event | run | VC |
+| Hide an app / this app | hide {app}\|hide [this] app | hide | run | VC Al |
+| Hide all other apps | hide [all] other apps | `key ⌥⌘H` | run | Ra |
+| Show all hidden apps | show all apps\|unhide all | unhide each | run | Ra |
+| Next / previous app | next\|previous app | activate next running app | run | VC |
+| Show this app's windows | show app windows | `key ⌃↓` | run | VC |
+| Restart an app | restart {app}\|restart this app | quit, then open | run | Ra |
+| Force-quit an app | force quit {app} | kill the process; unsaved work is lost | **confirm** | Al |
+| Quit all apps | quit all [apps] [except this one] | quit each | **confirm** | Ra Al RS |
+| Force Quit window | open force quit | `key ⌥⌘⎋` | run | mac |
+
+## 2. Windows (the front window)
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Close window | close [this] window | `key ⌘W`; the app asks to save | run | VC Ta |
+| Minimize window / all of this app's windows | minimize [this] window\|minimize all | `key ⌘M` / `key ⌥⌘M` | run | VC RS |
+| New window | new window | `key ⌘N` | run | VC Ta |
+| Next / previous window | next\|previous window | `key ⌘\`` / `key ⇧⌘\`` | run | VC Ta |
+| Full screen on / off | [enter\|exit] full screen | `menu Window > Enter/Exit Full Screen` | run | VC At |
+| Fill the screen | maximize\|fill [the] screen | `menu Window > Fill` (🌐⌃F) | run | VC Re Ta At |
+| Center | center [the] window | `menu Window > Centre` (🌐⌃C) | run | Re Ta At |
+| Halves (4) | left\|right\|top\|bottom half | `menu Move & Resize` (🌐⌃←→↑↓) | run | Re Ta At |
+| Quarters (4) | top left\|top right\|bottom left\|bottom right | `menu Move & Resize` | run | Re Ta |
+| Thirds (5) | left\|middle\|right third, left\|right two thirds | `ax` set frame (no macOS menu item) | run | Re Ta |
+| Bigger / smaller | make [it] bigger\|smaller | `ax` | run | Re |
+| Back to previous size | restore [the] window\|previous size | `menu Move & Resize > Return to Previous Size` | run | Re |
+| Move to another display | move [it] to [the] next\|other display\|to {display} | `menu Window > Move to …` or `ax` | run | Re Ta At |
+| Two apps side by side | put {app} and {app} side by side | `menu Move & Resize > Left & Right` | run | mac |
+| Move window to a desktop | move [this] window to desktop {n}\|left\|right | hold the title bar, then `key ⌃{n}` (Talon's method; fragile) | run | Ta |
+
+## 3. Desktops and overview
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Mission Control | [open\|show] mission control | `sh open -a "Mission Control"` | run | Ta RE |
+| Next / previous desktop | next\|previous desktop\|space, move right\|left | `key ⌃→` / `key ⌃←` | run | VC Ta |
+| Go to desktop N | [go to] desktop {n} | `key ⌃{n}`; the shortcut may need switching on (F-007) | run | Ta |
+| Show / hide the desktop | show\|hide [the] desktop | `key 🌐H` (verify) | run | VC Ra RE |
+| Apps view (Launchpad) | show [all] apps\|launchpad | verify on macOS 27 | run | |
+| Stage Manager on / off | stage manager on\|off | verify | run | Ra |
+
+## 4. System screens
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Spotlight | open spotlight | `key ⌘Space` | run | VC |
+| Spotlight search | search spotlight for {text} | `key ⌘Space`, then type | run | VC |
+| Control Center | open\|close control center | `ax` press its menu-bar item (verify) | run | VC |
+| Notification Center | open\|close notification center | verify | run | VC |
+| Clear notifications | clear\|dismiss notifications | verify | run | Ra RS |
+| Siri | open siri | verify | run | VC |
+| Dock auto-hide | show\|hide [the] dock | `key ⌥⌘D` | run | VC RS |
+| Menu bar auto-hide | show\|hide [the] menu bar | verify | run | VC RE |
+| Emoji picker | emoji\|emoji and symbols | `menu Edit > Emoji & Symbols` | run | mac |
+| Dictation | start dictation | `menu Edit > Start Dictation…` | run | mac |
+| Screen saver | start [the] screen saver | `sh open -a ScreenSaverEngine` | run | Ra Al RS |
+
+## 5. Sound and media
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Volume up / down | [turn] [the] volume up\|down, louder\|quieter | `osa set volume output volume` ±10 | run | VC Ta Ra |
+| Set volume | [set] volume [to] {n} [percent] | `osa` | run | Ta Ra |
+| Mute / unmute | mute\|unmute [the sound] | `osa` | run | VC Ta Ra |
+| Play / pause | play\|pause\|resume [music] | media key event | run | Ta Ra At |
+| Next / previous track | next\|previous track\|song, skip | media key event | run | Ta Ra |
+| Sound output | switch sound\|audio to {device} | CoreAudio from Swift (no extra tool) | run | RS RE |
+| Microphone mute | mute\|unmute [the] mic[rophone] | input volume to 0 / back | run | RS |
+
+## 6. Display
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Brightness up / down | brighter\|dimmer, brightness up\|down | brightness key event (verify on external displays) | run | RS RE |
+| Dark mode | dark mode [on\|off]\|light mode\|toggle dark mode | `osa` System Events appearance | run | VC Ra RS In |
+| Night Shift | night shift on\|off | verify | run | RS RE |
+| Turn off the displays | turn off [the] screen\|sleep displays | `sh pmset displaysleepnow` | run | Ra Al |
+
+## 7. Wi-Fi, Bluetooth and network
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Wi-Fi on / off | wi-fi on\|off | `sh networksetup -setairportpower en0 on\|off` | run | RS |
+| Network info | which wi-fi am i on, what's my ip [address] | `sh networksetup`, `ipconfig` (answer only) | run | RS |
+| Bluetooth on / off | bluetooth on\|off | no built-in tool; private API or `blueutil` (not installed) (verify) | run | Ra RE |
+| VPN | connect\|disconnect [the] vpn [{name}] | `sh scutil --nc start\|stop` | run | RS RE |
+| AirDrop | open airdrop | `key ⇧⌘R` in Finder | run | RE |
+
+## 8. Focus and notifications
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Do Not Disturb | do not disturb on\|off | verify (a Shortcuts "Set Focus" action, or Control Center) | run | RS RE |
+| Focus modes | {focus} [mode] on\|off | verify | run | RE |
+
+## 9. Power and session
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Lock screen | lock [the] screen\|lock [my] mac | `menu Apple > Lock Screen` | run | VC Ra Al |
+| Sleep | [go to] sleep\|sleep [the] mac | `sh pmset sleepnow` | run | Ra Al |
+| Keep awake | keep [the mac] awake [for {n} minutes]\|stop keeping awake | `sh caffeinate -di [-t]` / stop it | run | RS RE |
+| Battery | battery [level]\|how much battery | `sh pmset -g batt` (answer only) | run | RS RE |
+| Restart | restart [the] mac | System Events restart | **confirm** | Ra Al RS |
+| Shut down | shut down [the] mac | System Events shut down | **confirm** | Ra Al RS |
+| Log out | log out | System Events log out | **confirm** | Ra Al |
+| Low Power Mode | low power mode on\|off | needs an admin password, so open Battery settings instead | **hands-only** | RS |
+
+## 10. Screenshots
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Whole screen | take a screenshot | `sh screencapture` to Desktop | run | VC Ta RS |
+| Whole screen to clipboard | screenshot to clipboard | `sh screencapture -c` | run | Ta RS |
+| Selection | screenshot [a] selection\|area | `sh screencapture -i` (you drag) | run | Ta RS |
+| Window | screenshot [this] window | `sh screencapture -w` (you click) | run | Ta |
+| Screenshot tools / record | screenshot options\|record [the] screen | `key ⇧⌘5` | run | Ta |
+| Copy last screenshot | copy [the] last screenshot | find the newest screenshot, copy it | run | RS |
+
+## 11. Files and Finder
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Open a folder | open downloads\|documents\|desktop\|home\|applications\|icloud drive | `sh open ~/…` | run | At Ta RS |
+| New Finder window | new finder window | Finder | run | RE |
+| Open last download | open [the] last download | newest file in ~/Downloads | run | RS |
+| Open Trash | open [the] trash\|bin | Finder | run | Ra |
+| Empty Trash | empty [the] trash\|bin | Finder | **confirm** | Ra Al RS |
+| Move to Trash | delete\|trash [the] selected files\|this | `key ⌘⌫` in Finder | **confirm** | mac RS |
+| Delete immediately | delete permanently\|immediately | — | **hands-only** | mac |
+| Hidden files | show\|hide hidden files | `key ⇧⌘.` in Finder | run | Ra RS |
+| Eject disks | eject all [disks] | Finder / `diskutil eject`; macOS refuses busy disks | run | Ra Al RS |
+
+## 12. Editing (any app)
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Copy / cut / paste | copy\|cut\|paste [that] | `key ⌘C` / `⌘X` / `⌘V` | run | VC |
+| Paste as plain text | paste [as] plain text | `key ⌥⇧⌘V` | run | mac |
+| Undo / redo | undo\|redo [that] | `key ⌘Z` / `⇧⌘Z` | run | VC |
+| Select all | select all | `key ⌘A` | run | VC |
+| Find | find {text} | `key ⌘F`, then type | run | VC |
+| Save | save [this] [document] | `key ⌘S` | run | VC |
+| Print | print [this] | `key ⌘P` (opens the dialog) | run | mac |
+| Clear clipboard | clear [the] clipboard | empty the pasteboard | run | RS RE |
+
+## 13. Web and tabs
+| Command | Say | How | Safety | Seen in |
+|---|---|---|---|---|
+| Open a website | open {site} (gmail, youtube, github…) | `url`, from a short built-in list | run | Ta At In |
+| Web search | search [the web] for {text} | `url` with the default search engine | run | VC Ta |
+| Search a site | search youtube\|maps\|wikipedia\|github for {text} | `url` | run | Ta |
+| New / close / reopen tab | new tab\|close tab\|reopen [closed] tab | `key ⌘T` / `⌘W` / `⇧⌘T` | run | Ta In |
+| Next / previous tab | next\|previous tab | `key ⌃⇥` / `⌃⇧⇥` | run | Ta |
+| Go to tab N / last tab | [go to] tab {n}\|last tab | `key ⌘1`–`⌘9` | run | Ta |
+| Reload | reload\|refresh [the page] | `key ⌘R` | run | mac |
+| Back / forward | go back\|forward | `key ⌘[` / `⌘]` | run | VC |
+
+## 14. TellMac itself
+| Command | Say | Safety | Seen in |
+|---|---|---|---|
+| Help | what can i say\|show commands | run | VC Ta |
+| Stop / start listening | stop\|start listening | run | VC |
+| Repeat | repeat that\|do that again | run | VC |
+| Cancel | cancel\|never mind | run | |
+
+## Found automatically (layer 1)
+| Source | Commands it adds | How found |
+|---|---|---|
+| Installed apps | open / switch to / quit / hide {app} | /Applications, /System/Applications, ~/Applications |
+| Settings panes | open {pane} settings | system extensions (179 ExtensionKit items on this Mac; the panes are a subset, to filter) |
+| Your Shortcuts | run {shortcut} | `shortcuts list` (0 on this Mac now) |
+| Front app's menus | every menu item | `tellmac-menus` (Part 1): about 200–300 per app |
+| Websites | open {site} | a short hand-written list |
+
+## Not in the starter list (on purpose)
+- **Questions** ("what's the weather"). That's the LLM fallback's job.
+- **Sending messages or email.** Always confirm, and only once contacts are handled (backlog).
+- **Text dictation.** A separate feature.
+- **Mouse-grid clicking** ("click Sign in"). That's the on-screen fallback, later.
