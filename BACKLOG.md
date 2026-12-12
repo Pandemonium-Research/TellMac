@@ -15,23 +15,17 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - One real confirm-level run on something harmless, such as force-quitting TextEdit with no documents open.
   - Set up page history for go-back and go-forward. Try next and previous track while music plays.
   - Optional: allow System Events (Automation) so menu-bar hiding can work.
-- **Part 3: speech to text** (D-005). Scope and done-check still to be agreed; see the speech comparison below. Its test phrases can come from the starter list.
+- **Part 3: speech to text** (D-005), in progress.
+  - Done: the engine comparison (T-008, F-011) and the matcher.
+  - Next:
+    1. The user chooses the engine.
+    2. Live listening: a push-to-talk key, the microphone, the chosen engine, the matcher, then run the command with its safety level.
+  - Open questions from the comparison:
+    - whether a long-lived Apple analyzer makes the custom vocabulary fast;
+    - a more forgiving matcher ("Wi-Fi of" → "wi-fi off");
+    - deleting the models that aren't chosen (about 2 GB in `~/Library/Caches/TellMac/models`).
 
 ## Candidates
-- **Speech-to-text comparison on our own commands.** Record 50–100 spoken commands, including menu-item and app names.
-  - **Engines:**
-    - Apple `SpeechTranscriber`;
-    - Apple `DictationTranscriber` with the menu names passed as `contextualStrings`;
-    - Parakeet TDT v3 and EOU through FluidAudio;
-    - Whisper through WhisperKit;
-    - possibly Moonshine.
-  - **Measures:**
-    - commands matched correctly after transcription;
-    - word error rate;
-    - time from end of speech to text;
-    - memory;
-    - model size.
-  - *Needs installs: the FluidAudio and WhisperKit Swift packages, plus model downloads.* See F-004.
 - **Push-to-talk capture.** Hotkey, microphone, end-of-speech detection.
 - **More catalog sources.** AppleScript dictionaries (`sdef`), Shortcuts (`shortcuts list`), about 100 hand-picked system actions.
 - **Starter-list follow-ups** (found while building Part 2; each needs the user's OK to add):

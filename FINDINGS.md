@@ -255,3 +255,44 @@ From the on-screen part of T-005 ([results](tests/starter-commands/results/2026-
 - **Dictation is switched off on this Mac.** Pressing Start Dictation… brings up macOS's "enable Dictation?" question.
 - **Turning Wi-Fi back on took 7 s** to get an address again.
 - **Locking works through the Apple menu's Lock Screen** pressed in any app, with no shortcut and no permission beyond Accessibility. The locked state can be read from `CGSessionCopyCurrentDictionary` (`CGSSessionScreenIsLocked`).
+
+## F-011 · Speech engines on TellMac's commands (measured, 12 Dec 2026)
+Full results: [tests/speech/results/2026-12-12.md](tests/speech/results/2026-12-12.md). Tool: [bench/speech](bench/speech/). Test T-008.
+
+**On the user's own voice (32 sentences)** most engines got every command right:
+
+| Engine | Commands right | Median time | Memory |
+|---|---|---|---|
+| Apple SpeechTranscriber | 100% | 63 ms | 28 MB |
+| Apple DictationTranscriber | 100% | 86 ms | 29 MB |
+| Whisper small.en | 100% | 124 ms | 351 MB |
+| Whisper large-v3 turbo | 100% | 443 ms | 272 MB |
+| Apple Dictation + vocabulary | 100% | 1,478 ms | 29 MB |
+| Parakeet v2 | 96.9% | 45 ms | 440 MB |
+| Whisper base.en | 90.6% | 42 ms | 151 MB |
+| Parakeet streaming | 62.5% | 331 ms | 452 MB |
+
+**On macOS's synthetic voices (157 sentences each):**
+- **The Indian English voice was hard for all engines:** Apple and Parakeet v2 got about 74% right, and Whisper about 40%.
+- **The US voice was easier:** Apple with vocabulary 93.6%, Parakeet v2 93.0%, Apple 88–89%, Whisper 75–81%.
+
+**What this suggests (one speaker, quiet room, 32 real sentences; not yet decided):**
+- **Apple SpeechTranscriber** is as accurate as any engine on the real voice, fast, and the lightest by far. It needs no third-party code and no download beyond Apple's own model.
+- **Parakeet v2** is the fastest and the most accurate on synthetic speech, but uses up to 440 MB.
+- **Whisper** is accurate on the real voice but slower, and fails on the synthetic Indian voice.
+- **The custom vocabulary** isn't worth 1.4 s per command at this point.
+- **The streaming model** is the least accurate. It doesn't save time for sentences this short: 79 ms after the speech ends, against 43 ms for Parakeet v2 to process the whole sentence.
+
+**Facts learned on the way:**
+- **Apple's models are tracked per app.** Each program must `AssetInventory.reserve(locale:)` its language; another program's install shows as only "supported" until it does. `assetInstallationRequest` returns nil (nothing to download) when the files are already on the Mac. The model size isn't reported. At most 5 languages can be reserved per app.
+- **DictationTranscriber works with Dictation switched off** in System Settings.
+- **DictationTranscriber's `shortDictation` preset reports its only result with `isFinal == false`.** Code that keeps only final results gets empty text.
+- **en_IN writes British spellings** ("Centre"). The phrase list already accepts both.
+- **Without microphone access macOS records silence, not an error.** All 32 first recordings were zeros. A recorder must check `AVCaptureDevice.authorizationStatus` and the level of each take. VS Code's permission took effect without restarting it.
+- **Swift's package manager**:
+  - downloads every prebuilt binary a package declares, even one switched off with `traits: []` (FluidAudio's 94 MB text library);
+  - asks for the github.com password in the login keychain before such downloads, and treats "Deny" as a fatal error;
+  - `--disable-keychain` avoids both.
+- **WhisperKit now lives at `argmaxinc/argmax-oss-swift`.** Its server dependencies (Vapor, OpenAPI) are optional and off by default.
+- **FluidAudio's streaming model** returns nothing from `process()`; the whole transcript comes from `finish()`. It needs silence around speech to keep the first and last words.
+- **First load of a Core ML model** (download plus compiling for the Neural Engine) took 1–5 minutes; later loads took 0.2–30 s. macOS sometimes recompiles: Parakeet v2 once took 24 s and 440 MB, otherwise 0.2 s and 92 MB.

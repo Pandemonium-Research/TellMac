@@ -15,6 +15,8 @@ struct TellMac {
           tellmac check                                        check the command list for mistakes
           tellmac discover                                     what this Mac adds: apps, Settings panes, Shortcuts
           tellmac try-confirm                                  try the confirmation prompt; runs nothing
+          tellmac samples                                      one example sentence per command (for speech tests)
+          tellmac match "<text>"                               which command a sentence means, and its slots
 
         run:
           slot=value   fills a {slot}, e.g. tellmac run set-volume n=40
@@ -46,6 +48,18 @@ struct TellMac {
             let c = Confirmation.askOnTerminal(commandID: "try-confirm", prompt: "TellMac would now run a test command (nothing will happen).")
             print(c == nil ? "Result: not confirmed." : "Result: confirmed.")
             exit(c == nil ? 3 : 0)
+        case "samples":
+            for sample in Samples.all(catalog) { print("\(sample.commandID)\t\(sample.text)") }
+        case "match":
+            let text = args.joined(separator: " ")
+            let matcher = Matcher(catalog: catalog)
+            let values = SlotValues.onThisMac(catalog: catalog)
+            let start = Date()
+            let found = matcher.match(text, values: values)
+            let ms = Date().timeIntervalSince(start) * 1000
+            guard let found else { print(String(format: "No command matches \"%@\" (%.0f ms).", text, ms)); exit(1) }
+            let slots = found.slots.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " ")
+            print(String(format: "%@ %@  (phrase \"%@\", %.0f ms)", found.command.id, slots, found.phrase, ms))
         default: fail("Unknown command: \(verb)\n\n\(usage)")
         }
     }

@@ -7,7 +7,11 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
 **Status:** Mac only, written in Swift.
 - **Part 1 is done:** `tellmac-menus`, a command-line tool that lists an app's menu items (results in [FINDINGS.md](FINDINGS.md), F-005 and F-006).
 - **Part 2 is built:** `tellmac`, which runs the 157 starter commands by name, with the safety levels built in (D-007). 124 are verified on this Mac (TESTS.md T-005). The 8 confirm-level ones (restart, empty the Bin and others) have only been dry-run.
-- **Next:** speech to text (Part 3). The rest of the design is not decided.
+- **Part 3 (speech to text) is under way:**
+  - Done: a matcher that turns recognized text into a command, and a comparison of 8 speech engines on TellMac's commands ([bench/speech](bench/speech/), FINDINGS.md F-011).
+  - On the user's own voice, Apple's built-in recognizer got every command right in 63 ms.
+  - Next: the user chooses the engine, then live listening (push-to-talk).
+- The rest of the design is not decided.
 
 - [`DECISIONS.md`](DECISIONS.md): what has been decided, by whom and why.
 - [`FINDINGS.md`](FINDINGS.md): measurements and published facts, each with its source.
@@ -19,6 +23,7 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
 - [`tests/language-benchmark/`](tests/language-benchmark/): the start-up and memory benchmark behind the choice of Swift.
 - [`tests/menu-catalog/`](tests/menu-catalog/): the Part 1 check, the probe scripts and their results.
 - [`tests/TellMacCoreTests/`](tests/TellMacCoreTests/) and [`tests/starter-commands/`](tests/starter-commands/): the Part 2 unit tests and command checks.
+- [`bench/speech/`](bench/speech/) and [`tests/speech/`](tests/speech/): the Part 3 speech engine comparison and its results.
 
 ## Part 1: list an app's menu items
 
@@ -41,6 +46,8 @@ swift build
 .build/debug/tellmac run left-half --in Safari # bring an app forward first; act only if it's still in front
 .build/debug/tellmac check                     # check the command list for mistakes
 .build/debug/tellmac discover                  # apps, Settings panes and Shortcuts on this Mac
+.build/debug/tellmac match "open safari"       # which command a sentence means (Part 3's matcher)
+.build/debug/tellmac samples                   # one example sentence per command
 tests/run-unit-tests.sh                        # unit tests (works with only the Command Line Tools)
 ```
 

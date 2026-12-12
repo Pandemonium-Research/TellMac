@@ -37,8 +37,27 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 
 ## D-005 · Next part: speech to text
 - **Date:** 12 Dec 2026 · **Decided by:** the user ("then we can start speech")
-- **Scope and done-check:** not agreed yet. The proposed starting point is the comparison in BACKLOG.md.
 - **Order changed by D-006:** speech now comes after the starter command list.
+- **Scope, agreed 12 Dec 2026:** compare all engines now (the user chose this over "measure Apple first", which was recommended, and over "build live listening now"):
+  - Apple `SpeechTranscriber`, Apple `DictationTranscriber`, and `DictationTranscriber` with the command phrases as custom vocabulary;
+  - Parakeet through FluidAudio;
+  - Whisper through WhisperKit.
+- **Test sets:** every starter command spoken by macOS's own voice, plus about 30 commands in the user's voice. The user agreed to the recordings, which stay on the Mac and are never committed.
+- **What gets built:** a phrase matcher (spoken text to command), and a comparison tool that reports for each engine:
+  - commands matched correctly;
+  - word error rate;
+  - time to text;
+  - memory.
+- **Done-check:** the numbers are recorded in FINDINGS and TESTS, and the user then chooses the engine. There's no pass mark for this first measurement.
+- **Downloads approved by the user, 12 Dec 2026** (models in `~/Library/Caches/TellMac/models`):
+  - Apple's English (India) speech model;
+  - FluidAudio 0.18.6 (without its optional 94 MB text library), with Parakeet TDT v2 English and the 120M streaming end-of-speech model;
+  - WhisperKit 1.1.1 with Whisper base.en, small.en and large-v3 turbo (compressed, 646 MB).
+- **Also approved:** FluidAudio's 94 MB text library, which Swift's package manager insists on downloading even when it's switched off; it is not linked.
+- **Result (12 Dec 2026):**
+  - All 8 engines measured on 3 sets (F-011, T-008).
+  - On the user's voice, five engines got 32 of 32 commands right. Apple SpeechTranscriber was the fastest of those and the lightest (63 ms, 28 MB, no third-party code).
+  - **Still to decide by the user:** which engine TellMac uses.
 
 ## D-006 · Build a starter command list before speech
 - **Date:** 12 Dec 2026 · **Decided by:** the user ("build the starter list first, then speech")

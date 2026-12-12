@@ -11,8 +11,9 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-003 | Part 1 done-check: menus of Safari, Finder, Notes, VS Code | Scripted, manual set-up | 12 Dec 2026, 3 runs plus 1 before a fix | ✅ Pass; F-005 |
 | T-004 | Probes of raw shortcut values and section headings | Exploration | 12 Dec 2026 | Found 3 decoding bugs, all fixed; F-006 |
 | T-005 | Starter commands work on this Mac (D-006 done-check) | Scripted + on-screen | 12 Dec 2026 | ⚠️ 124 of 157 verified. 8 failed at first and were fixed. 6 ran without a read-back. 17 not run: confirm-level, or nothing to act on |
-| T-006 | Unit tests: phrases, safety rules, keys, shortcut decoding, window layouts, desktop choice, the command list | Automated (Swift Testing) | 12 Dec 2026 | ✅ 33 tests pass |
+| T-006 | Unit tests: phrases, safety rules, keys, shortcut decoding, window layouts, desktop choice, the command list, the matcher | Automated (Swift Testing) | 12 Dec 2026 | ✅ 38 tests pass |
 | T-007 | `tellmac` dry runs, error paths and exit codes | Scripted | 12 Dec 2026 | ✅ 157 of 157 dry runs; 9 of 9 error cases |
+| T-008 | Speech engines on TellMac's commands: accuracy, time, memory | Benchmark | 12 Dec 2026 | ✅ Done: 8 engines × 3 sets; F-011 |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -119,7 +120,9 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
     - exactly the approved confirm and hands-only commands;
     - hands-only commands only open something or explain;
     - no spoken slot inside a program path or AppleScript source.
-- **Result, 12 Dec 2026:** ✅ 33 tests, all pass. Since the first run, desktop choice (next, previous, desktop N skipping full-screen apps) and half-screen layouts were added.
+- **Result, 12 Dec 2026:** ✅ 38 tests, all pass. Added since the first run:
+  - desktop choice (next, previous, desktop N skipping full-screen apps) and half-screen layouts;
+  - the matcher (Part 3): 24 sentences to their commands, slot values, 5 sentences that must match nothing, text normalising, and every command's example sentence coming back to its own command, so no two commands are said the same way.
 
 ## T-007 · `tellmac` dry runs, error paths and exit codes
 - **Repeat:** `tests/starter-commands/run-safe.sh` (parts 1–3).
@@ -140,6 +143,33 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | `try-confirm` with no terminal | not confirmed, exit 3 | ✅ |
 | number word (`n=seventy`) | read as 70 | ✅ |
 | confirm with Return, and cancel with Esc or after 10 s, in a real terminal | — | ⏳ needs you: `! .build/debug/tellmac try-confirm` |
+
+## T-008 · Speech engines on TellMac's commands (Part 3, D-005)
+- **Checks:** for each engine:
+  - how many spoken commands come out as the right command (via the matcher);
+  - word errors;
+  - time from handing over a recording to text;
+  - peak memory.
+- **Engines:**
+  - Apple SpeechTranscriber, DictationTranscriber, and DictationTranscriber with custom vocabulary;
+  - Parakeet v2 and Parakeet streaming (FluidAudio 0.18.6);
+  - Whisper base.en, small.en and large-v3 turbo (WhisperKit 1.1.1).
+- **Sets:**
+  - 157 command sentences in macOS's Indian English voice;
+  - the same 157 in its US English voice;
+  - 32 in the user's own voice (not committed).
+- **Repeat:** `bench/speech/run-all.sh` (see [bench/speech/README.md](bench/speech/README.md)).
+- **Data:** [tests/speech/results/2026-12-12.md](tests/speech/results/2026-12-12.md) and the [summary table](tests/speech/results/2026-12-12-summary.tsv).
+- **Result, 12 Dec 2026:**
+  - On the user's voice, five engines got 32 of 32 right, Apple SpeechTranscriber fastest among them (63 ms, 28 MB).
+  - On synthetic voices, Apple with vocabulary and Parakeet v2 were best (about 93% US, 75–80% Indian).
+  - Details and caveats in F-011.
+- **Problems found and fixed during the run:**
+  - Apple's model must be reserved by each program.
+  - DictationTranscriber's only result isn't marked final.
+  - The first 32 recordings were silent: no microphone access. The recorder now checks access and each take's level.
+  - The streaming model needed silence padding.
+  - The package fetch hung on a keychain prompt.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

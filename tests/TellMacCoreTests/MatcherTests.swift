@@ -1,0 +1,72 @@
+// The phrase matcher: recognized text to command and slot values (Part 3).
+
+import Testing
+@testable import TellMacCore
+
+@Suite struct MatcherTests {
+    static let catalog = try! Catalog.bundled()
+    static let matcher = Matcher(catalog: catalog)
+    static let values = Samples.slotValues(catalog: catalog, apps: ["Google Chrome", "TextEdit", "Visual Studio Code"])
+
+    func match(_ text: String) -> Match? { Self.matcher.match(text, values: Self.values) }
+
+    @Test(arguments: [
+        ("Open Safari.", "open-app"),
+        ("open downloads", "open-downloads"),
+        ("Close the window", "close-window"),
+        ("quit chrome", "quit-app"),
+        ("Go to desktop 2", "go-to-desktop"),
+        ("desktop two", "go-to-desktop"),
+        ("move right", "next-desktop"),
+        ("Set the volume to 40%.", "set-volume"),
+        ("search youtube for lo-fi beats", "search-site"),
+        ("Wi-Fi off", "wifi-off"),
+        ("WiFi off", "wifi-off"),
+        ("What's my IP address?", "network-info"),
+        ("open bluetooth settings", "open-settings-pane"),
+        ("Take a screenshot.", "screenshot"),
+        ("turn on dark mode", "dark-mode-on"),
+        ("make it bigger", "window-bigger"),
+        ("move the window to the left half", "left-half"),
+        ("left half", "left-half"),
+        ("put notes and safari side by side", "side-by-side"),
+        ("google cats", "web-search"),
+        ("show desktop", "show-desktop"),
+        ("show safari", "switch-to-app"),
+        ("mute the mic", "mic-mute"),
+        ("empty the bin", "empty-trash"),
+    ])
+    func matches(text: String, id: String) {
+        #expect(match(text)?.command.id == id, "\(text)")
+    }
+
+    @Test func slotValues() {
+        #expect(match("set the volume to 40%")?.slots == ["n": "40"])
+        #expect(match("put notes and safari side by side")?.slots == ["app1": "notes", "app2": "safari"])
+        #expect(match("search youtube for lo-fi beats")?.slots == ["engine": "youtube", "text": "lo fi beats"])
+        #expect(match("open bluetooth settings")?.slots == ["pane": "bluetooth"])
+    }
+
+    @Test(arguments: ["hello there", "open nosuchapp", "set the volume to 400", "go to desktop 20", ""])
+    func noMatch(_ text: String) {
+        #expect(match(text) == nil, "\(text)")
+    }
+
+    @Test func normalizing() {
+        #expect(Matcher.normalize("Wi-Fi off.") == ["wi", "fi", "off"])
+        #expect(Matcher.normalize("Open example.com, please!") == ["open", "example.com", "please"])
+        #expect(Matcher.normalize("What’s my IP?") == ["what's", "my", "ip"])
+    }
+
+    /// Every command's own example sentence must come back to that command. A failure means two
+    /// commands are said the same way.
+    @Test func everySampleMatchesItsCommand() {
+        var wrong: [String] = []
+        for s in Samples.all(Self.catalog) {
+            let got = match(s.text)?.command.id
+            if got != s.commandID { wrong.append("\"\(s.text)\" → \(got ?? "nothing"), expected \(s.commandID)") }
+        }
+        let report = "\(wrong.count) of \(Self.catalog.commands.count):\n" + wrong.joined(separator: "\n")
+        #expect(wrong.isEmpty, Comment(rawValue: report))
+    }
+}
