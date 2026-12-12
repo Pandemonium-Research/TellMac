@@ -1,0 +1,299 @@
+# Training sentence patterns (D-012): command id <TAB> sentence. {slot} is filled from training/build_data.py's value lists.
+# Written for training only; the test sentences in tests/planner/ are not copied here (build_data.py also filters near-copies).
+open-app	open {app}
+open-app	launch {app}
+open-app	start up {app}
+open-app	can you open {app}
+open-app	fire up {app} for me
+open-app	i need {app}
+open-app	get {app} running
+open-app	could you launch {app} please
+open-app	let's open {app}
+open-app	run {app}
+open-app	boot up {app}
+open-app	open the {app} app
+switch-to-app	switch to {app}
+switch-to-app	go to {app}
+switch-to-app	take me to {app}
+switch-to-app	show me {app}
+switch-to-app	jump over to {app}
+switch-to-app	focus on {app}
+switch-to-app	put {app} in front
+switch-to-app	can i see {app} again
+switch-to-app	back to {app}
+switch-to-app	flip over to {app}
+quit-app	quit {app}
+quit-app	close {app}
+quit-app	shut down {app}
+quit-app	exit {app}
+quit-app	i'm done with {app}, close it
+quit-app	can you quit {app}
+quit-app	kill {app} normally
+quit-app	close the {app} app
+quit-app	get out of {app}
+quit-app	stop {app}
+quit-front-app	quit this app
+quit-front-app	close this app
+quit-front-app	quit the current app
+quit-front-app	exit the app i'm in
+quit-front-app	shut this app down
+quit-front-app	i'm finished with this program, quit it
+quit-front-app	close whatever app this is
+quit-front-app	quit out of here
+hide-app	hide {app}
+hide-app	hide the {app} window
+hide-app	get {app} out of sight
+hide-app	tuck {app} away
+hide-app	make {app} disappear for now
+hide-app	can you hide {app}
+hide-app	put {app} out of view
+hide-front-app	hide this app
+hide-front-app	hide the current app
+hide-front-app	get this out of my way
+hide-front-app	hide what i'm looking at
+hide-front-app	make this app go away for a bit
+hide-front-app	hide this program
+hide-other-apps	hide the other apps
+hide-other-apps	hide all other apps
+hide-other-apps	hide everything else
+hide-other-apps	clear away the other windows and keep this one
+hide-other-apps	just show this app
+hide-other-apps	hide every app but this one
+hide-other-apps	declutter, hide the rest
+hide-other-apps	only keep this app visible
+unhide-all-apps	unhide all apps
+unhide-all-apps	show the hidden apps
+unhide-all-apps	bring back everything i hid
+unhide-all-apps	unhide everything
+unhide-all-apps	show all my hidden windows again
+unhide-all-apps	make the hidden apps visible
+next-app	next app
+next-app	switch to the next app
+next-app	go to the next application
+next-app	cycle to the next app
+next-app	move on to the next program
+previous-app	previous app
+previous-app	go to the previous app
+previous-app	back to the last app
+previous-app	switch to the app before this
+previous-app	the app i was using before
+app-windows	show this app's windows
+app-windows	show all windows of this app
+app-windows	let me see this app's windows
+app-windows	app expose
+app-windows	spread out this app's windows
+app-windows	which windows does this app have open
+restart-app	restart {app}
+restart-app	relaunch {app}
+restart-app	reboot {app}
+restart-app	close and reopen {app}
+restart-app	{app} is acting up, restart it
+restart-app	can you restart {app} for me
+restart-front-app	restart this app
+restart-front-app	relaunch this app
+restart-front-app	reopen the current app
+restart-front-app	this app is stuck, restart it
+restart-front-app	quit and reopen this
+force-quit-app	force quit {app}
+force-quit-app	force close {app}
+force-quit-app	{app} is frozen, kill it
+force-quit-app	kill {app}
+force-quit-app	{app} isn't responding, force quit it
+force-quit-app	terminate {app} right now
+quit-all-apps	quit all apps
+quit-all-apps	close every app
+quit-all-apps	quit everything
+quit-all-apps	shut all my apps
+quit-all-apps	close all programs
+quit-all-apps	exit every application
+quit-other-apps	quit all other apps
+quit-other-apps	close everything but this
+quit-other-apps	quit the rest of the apps
+quit-other-apps	keep this app and close the others
+quit-other-apps	close all apps except the one i'm using
+force-quit-window	open force quit
+force-quit-window	show the force quit window
+force-quit-window	bring up force quit
+force-quit-window	i need the force quit menu
+force-quit-window	something's frozen, open force quit
+close-window	close the window
+close-window	close this window
+close-window	shut this window
+close-window	get this window closed
+close-window	can you close the current window
+close-window	close it
+close-window	dismiss this window
+minimize-window	minimize this window
+minimize-window	minimise the window
+minimize-window	send this window to the dock
+minimize-window	shrink this window down to the dock
+minimize-window	minimize it
+minimize-window	tuck this window into the dock
+minimize-all	minimize all windows
+minimize-all	minimise all of these windows
+minimize-all	send all windows to the dock
+minimize-all	minimize every window of this app
+minimize-all	put all the windows away
+new-window	new window
+new-window	open a new window
+new-window	give me another window
+new-window	open another one of these
+new-window	make a fresh window
+new-window	i need a second window
+next-window	next window
+next-window	switch to the next window
+next-window	go to the other window
+next-window	cycle windows
+next-window	show me the next window
+previous-window	previous window
+previous-window	go to the previous window
+previous-window	back to the last window
+previous-window	the window before this one
+full-screen	full screen
+full-screen	make this full screen
+full-screen	enter full screen mode
+full-screen	exit full screen
+full-screen	toggle full screen
+full-screen	take this full screen
+full-screen	leave full screen
+fill-screen	maximize the window
+fill-screen	maximise this
+fill-screen	fill the screen
+fill-screen	make the window as big as possible
+fill-screen	stretch this window across the screen
+fill-screen	make it take up the whole screen
+fill-screen	blow this window up to full size
+center-window	center the window
+center-window	centre this window
+center-window	put the window in the middle
+center-window	move this to the center of the screen
+center-window	middle of the screen please
+left-half	left half
+left-half	move the window to the left half
+left-half	put this on the left side
+left-half	snap left
+left-half	tile this to the left
+left-half	shove this window over to the left
+right-half	right half
+right-half	put the window on the right half
+right-half	move this to the right side of the screen
+right-half	tile it to the right
+right-half	window on the right
+top-half	top half
+top-half	put the window on the top half
+top-half	move this to the upper half of the screen
+top-half	tile it to the top
+bottom-half	bottom half
+bottom-half	put the window on the bottom half
+bottom-half	move this to the lower half
+bottom-half	tile it to the bottom
+top-left	top left
+top-left	put the window in the top left corner
+top-left	move this to the top left quarter
+top-left	upper left corner please
+top-right	top right
+top-right	put the window in the top right corner
+top-right	move this to the top right quarter
+top-right	upper right corner
+bottom-left	bottom left
+bottom-left	put the window in the bottom left corner
+bottom-left	move this to the lower left quarter
+bottom-left	lower left corner
+bottom-right	bottom right
+bottom-right	put the window in the bottom right corner
+bottom-right	move it to the lower right quarter
+bottom-right	lower right corner please
+left-third	left third
+left-third	move the window to the left third
+left-third	put this in the left third of the screen
+left-third	one third on the left
+center-third	middle third
+center-third	center third of the screen
+center-third	put the window in the middle third
+right-third	right third
+right-third	move the window to the right third
+right-third	put this in the right third
+left-two-thirds	left two thirds
+left-two-thirds	make the window take the left two thirds
+left-two-thirds	two thirds on the left
+right-two-thirds	right two thirds
+right-two-thirds	put the window on the right two thirds
+right-two-thirds	two thirds of the screen on the right
+window-bigger	make the window bigger
+window-bigger	make it bigger
+window-bigger	enlarge this window
+window-bigger	grow the window a bit
+window-bigger	this window is too small
+window-bigger	increase the window size
+window-smaller	make the window smaller
+window-smaller	make it smaller
+window-smaller	shrink this window
+window-smaller	this window is too big
+window-smaller	reduce the window size a little
+restore-window	restore the window
+restore-window	put the window back the way it was
+restore-window	go back to the previous window size
+restore-window	undo the tiling
+restore-window	return the window to its old size
+next-display	move the window to the next display
+next-display	send this to my other monitor
+next-display	put this window on the second screen
+next-display	move it to the external display
+next-display	throw this onto the other monitor
+side-by-side	put {app1} and {app2} side by side
+side-by-side	{app1} on the left and {app2} on the right
+side-by-side	split the screen between {app1} and {app2}
+side-by-side	show {app1} and {app2} next to each other
+side-by-side	tile {app1} and {app2} side by side
+mission-control	mission control
+mission-control	open mission control
+mission-control	show mission control
+mission-control	show me everything that's open
+mission-control	show all my windows and desktops
+mission-control	bring up mission control
+mission-control	zoom out to see all windows
+close-mission-control	close mission control
+close-mission-control	exit mission control
+close-mission-control	leave mission control
+close-mission-control	get out of mission control
+close-mission-control	hide mission control
+next-desktop	next desktop
+next-desktop	move right
+next-desktop	go to the next space
+next-desktop	switch one desktop to the right
+next-desktop	swipe right to the next desktop
+next-desktop	desktop to the right
+next-desktop	move over one space
+previous-desktop	previous desktop
+previous-desktop	move left
+previous-desktop	go one desktop to the left
+previous-desktop	switch to the space on the left
+previous-desktop	back one desktop
+previous-desktop	desktop to the left
+go-to-desktop	go to desktop {n}
+go-to-desktop	desktop {n}
+go-to-desktop	switch to desktop {n}
+go-to-desktop	take me to space {n}
+go-to-desktop	jump to desktop number {n}
+go-to-desktop	show desktop {n}
+show-desktop	show the desktop
+show-desktop	show desktop
+show-desktop	hide all windows and show the desktop
+show-desktop	clear the screen so i can see the desktop
+show-desktop	get the windows out of the way
+show-desktop	let me see my desktop icons
+apps-view	show all apps
+apps-view	show me my apps
+apps-view	open launchpad
+apps-view	launchpad
+apps-view	open the apps view
+apps-view	show me the list of applications
+apps-view	show every app i have installed
+stage-manager-on	turn on stage manager
+stage-manager-on	stage manager on
+stage-manager-on	enable stage manager
+stage-manager-on	switch stage manager on
+stage-manager-off	turn off stage manager
+stage-manager-off	stage manager off
+stage-manager-off	disable stage manager
+stage-manager-off	get rid of stage manager

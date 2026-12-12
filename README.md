@@ -6,12 +6,20 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
 
 **Status:** Mac only, written in Swift.
 - **Part 1 is done:** `tellmac-menus`, a command-line tool that lists an app's menu items (results in [FINDINGS.md](FINDINGS.md), F-005 and F-006).
-- **Part 2 is built:** `tellmac`, which runs the 157 starter commands by name, with the safety levels built in (D-007). 124 are verified on this Mac (TESTS.md T-005). The 8 confirm-level ones (restart, empty the Bin and others) have only been dry-run.
+- **Part 2 is built:** `tellmac`, which runs the 160 starter commands by name, with the safety levels built in (D-007). 125 are verified on this Mac (TESTS.md T-005). The 8 confirm-level ones (restart, empty the Bin and others) have only been dry-run.
 - **Part 3 (speech to text) is under way:**
   - Done: a matcher that turns recognized text into a command, and a comparison of 8 speech engines on TellMac's commands ([bench/speech](bench/speech/), FINDINGS.md F-011).
   - On the user's own voice, Apple's built-in recognizer got every command right in 63 ms.
   - Engine chosen: Apple SpeechTranscriber (DECISIONS.md D-008).
-  - Live listening: `tellmac listen` (hold ⌥Space). Made more dependable after two spoken tests (D-010); the third test is next, then the LLM fallback.
+  - Live listening: `tellmac listen` (hold ⌥Space), made dependable over three spoken tests (D-010):
+    - the first word is kept;
+    - recognition runs while the key is held (about 50–130 ms after letting go);
+    - small mishearings are tolerated;
+    - desktops switch with real ⌃←/⌃→.
+  - **In progress: understanding free-form sentences** (D-011, D-012):
+    - Apple's on-device model got 22 of 32 held-out sentences, with some confidently wrong actions (F-013).
+    - Google's FunctionGemma 270M, trained on TellMac's commands on this Mac in about 10 minutes, got 25 of 32 in about 140 ms each (F-015).
+    - Next: bring it into `tellmac` itself.
 - The rest of the design is not decided.
 
 - [`DECISIONS.md`](DECISIONS.md): what has been decided, by whom and why.
@@ -25,6 +33,8 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
 - [`tests/menu-catalog/`](tests/menu-catalog/): the Part 1 check, the probe scripts and their results.
 - [`tests/TellMacCoreTests/`](tests/TellMacCoreTests/) and [`tests/starter-commands/`](tests/starter-commands/): the Part 2 unit tests and command checks.
 - [`bench/speech/`](bench/speech/) and [`tests/speech/`](tests/speech/): the Part 3 speech engine comparison and its results.
+- [`tests/planner/`](tests/planner/): the sentences for testing free-form understanding (a frozen held-out set and a development set) and results.
+- [`training/`](training/): training data patterns and scripts for the small FunctionGemma model (D-012), with how the data is made.
 
 ## Part 1: list an app's menu items
 
@@ -50,6 +60,9 @@ swift build
 .build/debug/tellmac match "open safari"       # which command a sentence means (Part 3's matcher)
 .build/debug/tellmac samples                   # one example sentence per command
 .build/debug/tellmac listen                    # hold ⌥Space, say a command, let go (--dry-run to only describe)
+.build/debug/tellmac plan "open safari and go to youtube"   # free-form sentence → commands (Apple's model); --run to run
+.build/debug/tellmac plan-test tests/planner/heldout.tsv     # score the model on the frozen held-out sentences
+.build/debug/tellmac learned                    # sentences learned from the model; forget "<sentence>" removes one
 tests/run-unit-tests.sh                        # unit tests (works with only the Command Line Tools)
 ```
 

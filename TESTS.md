@@ -10,12 +10,12 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-002 | `tellmac-menus` arguments, errors and exit codes | Manual | 12 Dec 2026 | ⚠️ 9 of 10 cases checked |
 | T-003 | Part 1 done-check: menus of Safari, Finder, Notes, VS Code | Scripted, manual set-up | 12 Dec 2026, 3 runs plus 1 before a fix | ✅ Pass; F-005 |
 | T-004 | Probes of raw shortcut values and section headings | Exploration | 12 Dec 2026 | Found 3 decoding bugs, all fixed; F-006 |
-| T-005 | Starter commands work on this Mac (D-006 done-check) | Scripted + on-screen | 12 Dec 2026 | ⚠️ 124 of 157 verified. 8 failed at first and were fixed. 6 ran without a read-back. 17 not run: confirm-level, or nothing to act on |
+| T-005 | Starter commands work on this Mac (D-006 done-check) | Scripted + on-screen | 12 Dec 2026 | ⚠️ 125 of 160 verified. 8 failed at first and were fixed. 6 ran without a read-back. 17 not run: confirm-level, or nothing to act on |
 | T-006 | Unit tests: phrases, safety rules, keys, shortcut decoding, window layouts, desktop choice, the command list, the matcher | Automated (Swift Testing) | 12 Dec 2026 | ✅ 38 tests pass |
 | T-007 | `tellmac` dry runs, error paths and exit codes | Scripted | 12 Dec 2026 | ✅ 157 of 157 dry runs; 9 of 9 error cases |
 | T-008 | Speech engines on TellMac's commands: accuracy, time, memory | Benchmark | 12 Dec 2026 | ✅ Done: 8 engines × 3 sets; F-011 |
 | T-009 | Live listening (`tellmac listen`, D-009, D-010) | Scripted + manual | 12 Dec 2026 | ⚠️ Spoken tries: 3 of 6, then 10 of 16. Fixed (D-010); the 6 misses now match in tests; retest pending |
-| T-010 | Free-form sentences → commands with Apple's on-device model (D-011) | Scripted | 12 Dec 2026 | ⚠️ 22 of 32 on a frozen held-out set; about 1 in 6 would run something not asked for |
+| T-010 | Free-form sentences → commands (D-011, D-012) | Scripted | 12 Dec 2026 | ⚠️ Held-out 32: Apple 22 (7 wrong actions, 1.3 s); FunctionGemma trained here 25 (5 wrong, 140 ms) |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -85,12 +85,12 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - [results/2026-12-12.txt](tests/starter-commands/results/2026-12-12.txt): the scripted checks.
   - [results/2026-12-12-onscreen.md](tests/starter-commands/results/2026-12-12-onscreen.md): the on-screen checks, run with the user's OK ("go ahead but careful").
   - Personal details are left out of both.
-- **Result, 12 Dec 2026:** 124 of 157 commands verified, in two rounds of on-screen checks plus the scripted ones.
+- **Result, 12 Dec 2026:** 125 of 160 commands verified, in two rounds of on-screen checks plus the scripted ones. Since then 3 commands were added (close Mission Control, two ways to open a file by name); close Mission Control is verified, and the file commands are covered by unit tests only.
 
 | Status | Commands | Notes |
 |---|---|---|
-| verified | 124 | run through `tellmac` and read back |
-| of those, failed at first and fixed | 8 (included in the 124) | next/previous/go-to desktop, show-desktop, app-windows, force-quit-window, notification-center, side-by-side. Dark mode also failed when run twice in a row, until fixed (F-010) |
+| verified | 125 | run through `tellmac` and read back |
+| of those, failed at first and fixed | 8 (included in the 125) | next/previous/go-to desktop, show-desktop, app-windows, force-quit-window, notification-center, side-by-side. Dark mode also failed when run twice in a row, until fixed (F-010) |
 | unconfirmed | 6 | stage-manager-on/off (Apple's one-time introduction), hidden-files, reload, next-track, previous-track (nothing playing) |
 | needs permission | 2 | menu-bar hiding (System Events) |
 | later | 8 | not built yet |
@@ -244,6 +244,13 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - Held-out: 22 of 32 (69%); model median 1.3 s.
   - Wrong actions: "shut everything up" → shut down, and "throw this file away" → empty the Bin, both stopped by confirmation. "Quit the music app" → quit the app in front, and "send a message to john" → open Documents, would have run.
   - Development set: 21–23 of 29, and optimistic (tuned on). Details in F-013.
+- **FunctionGemma 270M trained on TellMac's commands (D-012), 12 Dec 2026:**
+  - **Repeat:** `~/Library/Caches/TellMac/venv/bin/python training/eval.py`. It mirrors TellMac's pipeline and validator.
+  - **Held-out:** 25 of 32 right, 5 wrong actions (none dangerous), 2 with no plan; model alone 23 of 32. About 140 ms per sentence.
+  - **Development:** 24 of 29.
+  - **Model confidence:** all wrong held-out model plans were ≤ 0.88, and 14 of 20 right ones were at 1.0.
+  - **Data:** [tests/planner/results/2026-12-12-functiongemma.txt](tests/planner/results/2026-12-12-functiongemma.txt). Details and caveat (possible phrasing leakage) in F-015.
+- **Still to run:** new sentences written after training (ideally by the user), and a live test once the model is in `tellmac listen`.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

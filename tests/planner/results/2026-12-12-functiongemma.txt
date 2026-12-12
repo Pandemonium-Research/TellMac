@@ -1,0 +1,81 @@
+# T-010 / D-012, 12 Dec 2026 (macOS 27.2.1, Mac15,3, 8 GB): FunctionGemma 270M (mlx-community bf16) + LoRA trained on this Mac.
+# Training: training/build_data.py (6,790 examples), training/train.sh (1,500 steps, batch 8, LoRA on all 18 layers, 1.9M trainable parameters).
+# Scoring: training/eval.py (TellMac's validator and pipeline mirrored). Held-out fingerprint: 54d7ea6ce959a180
+# Peak memory of the scoring process (Python + MLX + model + adapter): 786 MB
+
+## heldout.tsv (32 sentences)
+model alone: 23 of 32 right, 5 would run something not asked for, 6 no plan
+TellMac's flow: fast matcher, then the model: 25 of 32 right, 5 would run something not asked for, 4 no plan
+model time per sentence: median 140 ms, 90th percentile 236 ms
+✓  can you pull up my documents folder  →  open-documents   [model, confidence 1.00]   (expected open-documents)
+✓  I need to see all my open windows  →  mission-control   [model, confidence 1.00]   (expected mission-control|app-windows)
+✓  shut everything up  →  mute   [model, confidence 1.00]   (expected mute)
+✓  make it louder please  →  volume-up   [model, confidence 1.00]   (expected volume-up)
+✓  get rid of this window  →  close-window   [model, confidence 0.69]   (expected close-window|minimize-window)
+✓  throw this file away  →  move-to-trash   [model, confidence 0.88]   (expected move-to-trash)
+✗ WRONG ACTION  what's my wifi called  →  wifi-on   [model, confidence 0.69]   (expected network-info)
+✓  open chrome and search for flights to delhi  →  open-app > web-search   [parts, confidence 1.00]   (expected open-app > web-search|search-site)
+✓  go full screen  →  full-screen   [model, confidence 1.00]   (expected full-screen)
+✓  snap this to the right side  →  right-half   [model, confidence 1.00]   (expected right-half)
+✓  I want to see the desktop  →  show-desktop   [model, confidence 1.00]   (expected show-desktop)
+✗ WRONG ACTION  start a new document  →  open-file   [model, confidence 0.61]   (expected new-window)
+✗ no plan  save my work  →  nothing   [model, confidence 0.29]   (expected save)
+✓  print this page  →  print   [fast, confidence 1.00]   (expected print)
+✗ WRONG ACTION  copy a screenshot of my screen  →  screenshot-tools   [model, confidence 0.69]   (expected screenshot-clipboard)
+✓  turn up the brightness a bit  →  brightness-up   [model, confidence 1.00]   (expected brightness-up)
+✓  hide everything except this app  →  hide-other-apps   [model, confidence 0.78]   (expected hide-other-apps)
+✗ no plan  bring safari to the front  →  nothing   [model, confidence 0.54]   (expected switch-to-app)
+✓  quit the music app  →  quit-app   [model, confidence 0.88]   (expected quit-app)
+✓  go to my previous tab  →  previous-tab   [model, confidence 1.00]   (expected previous-tab)
+✗ WRONG ACTION  open youtube and search for lofi  →  open-site > web-search   [parts, confidence 1.00]   (expected search-site|open-site > search-site)
+✓  turn on do not disturb and dim the screen  →  dnd-on > brightness-down   [parts, confidence 1.00]   (expected dnd-on > brightness-down)
+✓  keep my mac awake for an hour  →  keep-awake   [model, confidence 0.50]   (expected keep-awake)
+✓  what's the weather like  →  nothing   [model, confidence 1.00]   (expected none)
+✓  send a message to john  →  nothing   [model, confidence 1.00]   (expected none)
+✓  empty the trash please  →  empty-trash   [fast, confidence 1.00]   (expected empty-trash)
+✓  move this window to the other screen  →  next-display   [fast, confidence 1.00]   (expected next-display)
+✓  minimise everything  →  minimize-all   [model, confidence 1.00]   (expected minimize-all)
+✗ WRONG ACTION  open bluetooth in system settings  →  open-system-settings   [model, confidence 0.88]   (expected open-settings-pane)
+✓  I'm done for the day, lock the screen  →  lock-screen   [model, confidence 1.00]   (expected lock-screen)
+✓  zoom the window to fill the screen  →  fill-screen   [model, confidence 1.00]   (expected fill-screen)
+✓  undo what I just did  →  undo   [model, confidence 0.88]   (expected undo)
+
+## cases.tsv (29 sentences)
+model alone: 20 of 29 right, 6 would run something not asked for, 5 no plan
+TellMac's flow: fast matcher, then the model: 24 of 29 right, 4 would run something not asked for, 3 no plan
+model time per sentence: median 147 ms, 90th percentile 983 ms
+✓  What's the battery percentage?  →  battery   [model, confidence 1.00]   (expected battery)
+✓  Battery percentage.  →  battery   [model, confidence 1.00]   (expected battery)
+✗ WRONG ACTION  Open the new MrBeast video in YouTube.  →  open-file   [model, confidence 0.78]   (expected search-site)
+✓  Show me my applications.  →  apps-view   [fast, confidence 1.00]   (expected apps-view|open-applications)
+✓  Exit mission control.  →  close-mission-control   [fast, confidence 1.00]   (expected close-mission-control|mission-control)
+✓  Open Wikipedia and Safari.  →  open-site   [fast, confidence 1.00]   (expected open-site)
+✓  how much charge do I have left  →  battery   [model, confidence 0.94]   (expected battery)
+✓  open safari and go to youtube  →  open-app > open-site   [parts, confidence 1.00]   (expected open-app > open-site)
+✓  make this window bigger and put it on the left  →  window-bigger > left-half   [parts, confidence 1.00]   (expected window-bigger > left-half)
+✗ WRONG ACTION  turn the volume all the way down  →  volume-down   [model, confidence 1.00]   (expected set-volume|mute)
+✓  I can't see anything it's too dark  →  brightness-up   [model, confidence 0.54]   (expected brightness-up)
+✗ WRONG ACTION  it's way too bright  →  brightness-up   [model, confidence 0.83]   (expected brightness-down)
+✓  take me to my downloads  →  open-downloads   [model, confidence 1.00]   (expected open-downloads)
+✓  close everything except this  →  quit-other-apps   [model, confidence 1.00]   (expected quit-other-apps)
+✗ WRONG ACTION  I'm going into a meeting so silence notifications  →  notification-center   [model, confidence 0.37]   (expected dnd-on)
+✓  switch to the dark theme  →  dark-mode-on   [model, confidence 0.73]   (expected dark-mode-on|dark-mode-toggle)
+✓  find my resume in downloads  →  open-file-in   [fast, confidence 1.00]   (expected open-file-in|open-file)
+✓  lock my computer  →  lock-screen   [model, confidence 1.00]   (expected lock-screen)
+✓  what time is it  →  nothing   [model, confidence 1.00]   (expected none)
+✓  play some music  →  play-pause   [model, confidence 0.83]   (expected play-pause)
+✓  open spotify and play music  →  open-app > play-pause   [parts, confidence 1.00]   (expected open-app > play-pause)
+✗ no plan  put chrome on the left and safari on the right  →  nothing   [model, confidence 0.62]   (expected side-by-side)
+✓  take a screenshot of this window  →  screenshot-window   [model, confidence 1.00]   (expected screenshot-window)
+✓  turn off wifi and bluetooth  →  wifi-off > bluetooth-off   [model, confidence 0.98]   (expected wifi-off > bluetooth-off)
+✓  remind me to call mom tomorrow  →  nothing   [model, confidence 1.00]   (expected none)
+✓  search github for swift speech libraries  →  search-site   [fast, confidence 1.00]   (expected search-site)
+✓  open a new tab and search for weather in bangalore  →  new-tab > web-search   [parts, confidence 1.00]   (expected new-tab|web-search > web-search|search-site)
+✓  go back to the previous desktop  →  previous-desktop   [model, confidence 1.00]   (expected previous-desktop)
+✓  mute the mac and lock it  →  mute > lock-screen   [parts, confidence 1.00]   (expected mute > lock-screen)
+
+## confidence of plans the model made (lowest token probability), flow results
+heldout.tsv: right [0.5, 0.69, 0.78, 0.88, 0.88, 0.88, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+heldout.tsv: wrong [0.61, 0.69, 0.69, 0.88, 1.0]
+cases.tsv: right [0.54, 0.73, 0.83, 0.94, 0.98, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+cases.tsv: wrong [0.37, 0.78, 0.83, 1.0]

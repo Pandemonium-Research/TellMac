@@ -18,8 +18,18 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Part 3: speech to text** (D-005), in progress.
   - Done: the engine comparison (T-008, F-011) and the matcher.
   - Engine chosen: Apple SpeechTranscriber (D-008).
-  - In progress: live listening (D-009, D-010): `tellmac listen`, hold ⌥Space. Made dependable after two spoken tests; the third test is next.
-  - Then: the LLM fallback (D-010 B).
+  - Live listening (D-009, D-010): `tellmac listen`, hold ⌥Space. Made dependable over three spoken tests (T-009).
+  - **In progress: free-form sentences (D-011, D-012).**
+    - Done: the understanding pipeline (learned → fast matcher → split at "and"/"then" → model), `tellmac plan`, and a frozen held-out test. Apple's model scored 22 of 32 with some wrong actions (F-013, T-010).
+    - Done: FunctionGemma 270M trained on this Mac (D-012). It beat Apple's model on the held-out sentences: 25 against 22 of 32, fewer and safer wrong actions, about 9× faster (F-015).
+    - Now (the user decides):
+      - run it from Swift (mlx-swift) or through a local helper;
+      - ask before low-confidence plans;
+      - new test sentences written after training.
+    - Then:
+      - show a model's plan before it runs, with a way to cancel; and "forget that" for learned sentences;
+      - use the chosen model inside `tellmac listen`;
+      - the user's live test.
   - Next after that: an always-listening mode with a wake word (D-009).
   - Open questions from the comparison:
     - whether a long-lived Apple analyzer makes the custom vocabulary fast;

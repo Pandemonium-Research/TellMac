@@ -352,3 +352,57 @@ Test T-010. Results: [tests/planner/results/2026-12-12-apple.txt](tests/planner/
 
 **Smaller alternative found:** Google's FunctionGemma, 270M parameters, is built for turning sentences into function calls on devices and meant to be fine-tuned on one's own functions. Google reports 58% → 85% on its mobile-actions test after fine-tuning ([Google](https://blog.google/technology/developers/functiongemma/), [model card](https://ai.google.dev/gemma/docs/functiongemma/model_card?hl=en)); these are Google's own figures. It runs on Macs through MLX or llama.cpp.
 
+## F-014 · How training data for sentence-to-command models is made (published, 12 Dec 2026)
+Research for D-012; published claims, not checked by us.
+- **Generate the command first, then the sentence.** Pick the function and its values, then write requests that mean exactly that call. This keeps request and answer consistent ([ToolACE](https://arxiv.org/abs/2409.00920); [Linguistic and Argument Diversity…](https://arxiv.org/abs/2601.17829)).
+- **Force and measure variety.**
+  - The diversity study generates in rounds, scores candidates for variety (unique n-grams, embedding diversity), and steers away from rejected ones.
+  - It reports about 4 points better accuracy out-of-distribution than ToolACE or APIGen data of equal size. It was tested with an 8B model, not a small one.
+- **Check every example.** ToolACE's rule layer checks that the function exists, the required values are present, and their formats are right. Its model layer checks that the values come from the request.
+- **"No call" examples are essential.** In ToolACE's ablation, removing them made the model's ability to recognise irrelevant requests fall from about 86% to about 7%.
+- **Distractors:** show the right function among similar ones (retrieved by embedding), removing any that could also answer the request.
+- **Small raw models struggle with structured calls;** fine-tuning fixed that in ToolACE's 0.5B and 1.8B tests. LoRA is the common method.
+- **FunctionGemma** ([Google](https://blog.google/technology/developers/functiongemma/)):
+  - Format: a `developer` turn starting "You are a model that can do function calling with the following functions"; declarations between `<start_function_declaration>` … `<end_function_declaration>`; calls as `<start_function_call>call:name{arg:<escape>value<escape>}<end_function_call>`.
+  - Google's own fine-tuning demo uses 40 examples, 8 epochs, learning rate 5e-5, with Hugging Face TRL.
+  - The official Hugging Face copy is gated (account and licence acceptance). The `mlx-community` MLX copies, converted with mlx-lm 0.28.4, are not gated. Both are under the Gemma licence.
+- **Reusable datasets (both CC BY 4.0):**
+  - **[MASSIVE](https://github.com/alexa/massive) (Amazon):** about 16,500 English voice-assistant requests by real people (en-US: 11,514 train, 2,033 dev, 2,974 test), in 60 intents across 18 scenarios. The download is 40 MB for all 52 languages.
+  - **[google/mobile-actions](https://huggingface.co/datasets/google/mobile-actions):** 9,650 examples in FunctionGemma's format, covering phone actions (flashlight, Wi-Fi settings, email, calendar, contacts, maps). 26 MB.
+- **Google Colab CLI** ([announcement](https://developers.googleblog.com/introducing-the-google-colab-cli/), June 2026): runs local scripts on Colab GPUs from the terminal (`colab new --gpu T4`, `colab exec -f …`, `colab download`). It's meant for use by agents too. The post doesn't describe sign-in, limits or costs.
+
+## F-015 · FunctionGemma 270M trained on TellMac's commands (measured, 12 Dec 2026)
+Test T-010, decision D-012. Results: [tests/planner/results/2026-12-12-functiongemma.txt](tests/planner/results/2026-12-12-functiongemma.txt). How it was trained: [training/](training/).
+
+**Training on this Mac (M3, 8 GB):**
+- 6,790 examples, 1,500 steps, LoRA on all 18 layers (1.9M of 268M parameters trained).
+- About 260 tokens a second, so the run took roughly 10 minutes.
+- Validation loss went from 10.8 to 0.02–0.06. The adapter is 7.3 MB. Colab wasn't needed.
+
+**On the 32 frozen held-out sentences, through TellMac's pipeline** (fast matcher, splitting at and/then, then the model):
+
+| | Apple's model (3B, general) | FunctionGemma 270M, trained |
+|---|---|---|
+| Right | 22 | 25 |
+| Would run something not asked for | 7, two of them dangerous ("shut everything up" → shut down, "throw this file away" → empty the Bin) | 5, none dangerous ("what's my wifi called" → Wi-Fi on; "start a new document" → open a file) |
+| No plan | 3 | 2 |
+| Time per sentence | about 1.3 s | about 140 ms |
+| Memory | about 0.75–1 GB in macOS's shared service (estimate) | about 820 MB for the whole Python scoring process; the model alone is about 540 MB in bf16 and 285 MB in 8-bit (not tested) |
+
+- **On the 29 development sentences:** 24 right, 4 wrong actions.
+
+**Confidence works as a warning:**
+- **Measure:** the model's lowest probability for any token it wrote.
+- **Held-out:** every wrong plan the model made was at 0.88 or below. 14 of its 20 right plans were at 1.0.
+- **Development set:** one wrong plan was at 1.0 ("turn the volume all the way down" → volume down, a harmless near-miss).
+- **So:** running only plans at about 0.95 or above, and asking otherwise, would have stopped every wrong model plan on the held-out set, at the cost of asking about 6 right ones.
+
+**Remaining mistakes:**
+- Close neighbours: Wi-Fi name vs Wi-Fi on; screenshot to clipboard vs screenshot tools; the Bluetooth pane vs Settings.
+- Requests it never saw a pattern for: "save my work", "bring safari to the front".
+- **"Open youtube and search for lofi"** is split by TellMac's own matcher into "open YouTube" then a Google search. That's a pipeline issue, not the model's.
+
+**Caveat:**
+- I wrote the training patterns in the same session in which the held-out sentences existed. Near-copies were filtered (Jaccard ≥ 0.75), but some phrasing may have leaked.
+- **An unbiased number needs new sentences written after training,** ideally by the user, or the live test.
+

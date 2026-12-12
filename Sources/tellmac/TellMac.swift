@@ -60,6 +60,17 @@ struct TellMac {
         case "plan-test":
             if #available(macOS 26.0, *) { PlanCommand.test(catalog, args.first ?? "tests/planner/cases.tsv") }
             fail("needs macOS 26 or later.")
+        case "functions", "candidates", "validate", "match-file":
+            if #available(macOS 26.0, *) {
+                switch verb {
+                case "functions": DevTools.functions(catalog)
+                case "match-file": DevTools.matchFile(catalog, args.first ?? "")
+                case "candidates": DevTools.candidates(catalog, args.first ?? "")
+                default:
+                    let apps = args.dropFirst().first.map { DevTools.lines($0) } ?? []
+                    DevTools.validate(catalog, args.first ?? "", apps: apps)
+                }
+            }
         case "plan-tokens":
             if #available(macOS 26.4, *) { PlanCommand.tokens(catalog) }
             fail("needs macOS 26 or later.")

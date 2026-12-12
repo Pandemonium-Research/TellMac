@@ -1,0 +1,222 @@
+# Training sentence patterns (D-012): command id <TAB> sentence. See 1-apps-windows-desktops.tsv.
+spotlight	open spotlight
+spotlight	spotlight
+spotlight	bring up spotlight
+spotlight	show the spotlight search bar
+spotlight	open the search bar
+spotlight-search	search spotlight for {text}
+spotlight-search	spotlight {text}
+spotlight-search	use spotlight to find {text}
+spotlight-search	look up {text} in spotlight
+spotlight-search	find {text} with spotlight
+control-center	open control center
+control-center	control centre
+control-center	show control center
+control-center	pull down control center
+control-center	open the control centre panel
+control-center	close control center
+notification-center	open notification center
+notification-center	show my notifications
+notification-center	notification centre
+notification-center	what notifications do i have
+notification-center	pull up the notifications
+notification-center	close notification center
+siri	open siri
+siri	hey, start siri
+siri	launch siri
+siri	bring up siri
+siri	i want to talk to siri
+dock-autohide	hide the dock
+dock-autohide	show the dock
+dock-autohide	toggle the dock
+dock-autohide	make the dock auto hide
+dock-autohide	the dock is in my way
+dock-autohide	bring the dock back
+hide-menu-bar	hide the menu bar
+hide-menu-bar	auto hide the menu bar
+hide-menu-bar	get rid of the menu bar at the top
+show-menu-bar	show the menu bar
+show-menu-bar	stop hiding the menu bar
+show-menu-bar	bring back the menu bar
+emoji	emoji
+emoji	open the emoji picker
+emoji	emoji and symbols
+emoji	i want to insert an emoji
+emoji	show me emojis
+dictation	start dictation
+dictation	dictate
+dictation	turn on dictation
+dictation	i want to dictate some text
+dictation	let me speak and type
+screen-saver	start the screen saver
+screen-saver	screen saver
+screen-saver	turn on the screensaver
+screen-saver	run the screen saver now
+volume-up	volume up
+volume-up	turn the volume up
+volume-up	louder
+volume-up	turn it up
+volume-up	i can't hear this, make it louder
+volume-up	increase the volume
+volume-up	pump up the volume
+volume-up	raise the sound a bit
+volume-up	a little louder please
+volume-up	crank it up
+volume-down	volume down
+volume-down	turn the volume down
+volume-down	quieter
+volume-down	turn it down
+volume-down	lower the volume
+volume-down	that's too loud
+volume-down	decrease the sound
+volume-down	a bit quieter please
+volume-down	bring the volume down a notch
+set-volume	set the volume to {n}
+set-volume	volume {n}
+set-volume	put the volume at {n} percent
+set-volume	change the volume to {n}
+set-volume	make the volume {n} percent
+set-volume	volume to {n} please
+mute	mute
+mute	mute the sound
+mute	mute the mac
+mute	silence the sound
+mute	turn the sound off
+mute	no sound please
+mute	mute the speakers
+mute	kill the audio
+mute	quiet please, mute it
+unmute	unmute
+unmute	unmute the sound
+unmute	turn the sound back on
+unmute	bring the audio back
+unmute	unmute the mac
+unmute	i want sound again
+play-pause	play
+play-pause	pause
+play-pause	pause the music
+play-pause	resume playing
+play-pause	play music
+play-pause	stop the music for a second
+play-pause	keep playing
+play-pause	hit play
+play-pause	pause this song
+next-track	next track
+next-track	skip this song
+next-track	next song
+next-track	skip
+next-track	play the next one
+next-track	i don't like this song, skip it
+previous-track	previous track
+previous-track	previous song
+previous-track	go back a song
+previous-track	play the last song again
+previous-track	back one track
+sound-output	switch the sound to {device}
+sound-output	play audio through {device}
+sound-output	change the output to {device}
+sound-output	use {device} for sound
+sound-output	send the audio to {device}
+mic-mute	mute the mic
+mic-mute	mute my microphone
+mic-mute	turn off the microphone
+mic-mute	stop the mic from hearing me
+mic-mute	mic off
+mic-unmute	unmute the mic
+mic-unmute	unmute my microphone
+mic-unmute	turn the microphone back on
+mic-unmute	mic on
+brightness-up	brighter
+brightness-up	brightness up
+brightness-up	turn the brightness up
+brightness-up	make the screen brighter
+brightness-up	the screen is too dim
+brightness-up	it's hard to see the screen, brighten it
+brightness-up	increase the screen brightness
+brightness-up	more brightness
+brightness-down	dimmer
+brightness-down	brightness down
+brightness-down	turn the brightness down
+brightness-down	dim the screen
+brightness-down	the screen is too bright
+brightness-down	lower the screen brightness
+brightness-down	my eyes hurt, make the display dimmer
+brightness-down	less brightness
+dark-mode-on	dark mode
+dark-mode-on	turn on dark mode
+dark-mode-on	switch to dark mode
+dark-mode-on	enable dark appearance
+dark-mode-on	make everything dark
+dark-mode-on	go dark
+dark-mode-off	light mode
+dark-mode-off	turn off dark mode
+dark-mode-off	switch to light mode
+dark-mode-off	dark mode off
+dark-mode-off	use the light appearance
+dark-mode-toggle	toggle dark mode
+dark-mode-toggle	switch the appearance
+dark-mode-toggle	flip between dark and light mode
+night-shift-on	night shift
+night-shift-on	turn on night shift
+night-shift-on	warmer screen colours
+night-shift-on	make the display warmer for the night
+night-shift-on	enable night shift
+night-shift-off	night shift off
+night-shift-off	turn off night shift
+night-shift-off	normal screen colours
+night-shift-off	disable night shift
+displays-off	turn off the screen
+displays-off	sleep the display
+displays-off	turn the display off
+displays-off	screen off
+displays-off	black out the monitor
+wifi-on	wifi on
+wifi-on	turn on wifi
+wifi-on	turn on the wi-fi
+wifi-on	connect to wifi
+wifi-on	enable wireless
+wifi-on	i need the internet, switch wifi on
+wifi-off	wifi off
+wifi-off	turn off wifi
+wifi-off	turn off the wi-fi
+wifi-off	disconnect from wifi
+wifi-off	disable wireless
+wifi-off	kill the wifi
+bluetooth-on	bluetooth on
+bluetooth-on	turn on bluetooth
+bluetooth-on	enable bluetooth
+bluetooth-on	switch bluetooth on so i can use my headphones
+bluetooth-on	start bluetooth
+bluetooth-off	bluetooth off
+bluetooth-off	turn off bluetooth
+bluetooth-off	disable bluetooth
+bluetooth-off	switch bluetooth off
+bluetooth-off	kill bluetooth
+vpn-connect	connect to the vpn
+vpn-connect	connect vpn
+vpn-connect	turn on the vpn
+vpn-connect	connect to {name}
+vpn-connect	start the {name} vpn
+vpn-disconnect	disconnect the vpn
+vpn-disconnect	turn off the vpn
+vpn-disconnect	disconnect from {name}
+vpn-disconnect	stop the vpn
+airdrop	open airdrop
+airdrop	airdrop
+airdrop	show airdrop
+airdrop	i want to airdrop something
+airdrop	bring up the airdrop window
+dnd-on	do not disturb
+dnd-on	turn on do not disturb
+dnd-on	no notifications for a while
+dnd-on	stop notifications
+dnd-on	i need to focus, silence alerts
+dnd-on	enable do not disturb
+dnd-on	block all notifications
+dnd-on	mute notifications
+dnd-off	do not disturb off
+dnd-off	turn off do not disturb
+dnd-off	notifications back on
+dnd-off	disable do not disturb
+dnd-off	i'm free now, allow notifications
+dnd-off	let notifications through again

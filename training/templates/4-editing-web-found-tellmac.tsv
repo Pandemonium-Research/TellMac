@@ -1,0 +1,143 @@
+# Training sentence patterns (D-012): command id <TAB> sentence. See 1-apps-windows-desktops.tsv.
+copy	copy
+copy	copy that
+copy	copy this
+copy	copy the selection
+copy	put this on the clipboard
+cut	cut
+cut	cut that
+cut	cut this
+cut	cut the selected text
+paste	paste
+paste	paste it
+paste	paste that here
+paste	paste what i copied
+paste	drop the clipboard in here
+paste-plain	paste as plain text
+paste-plain	paste without formatting
+paste-plain	paste and match style
+paste-plain	paste just the text
+undo	undo
+undo	undo that
+undo	take that back
+undo	reverse the last change
+undo	oops, undo
+redo	redo
+redo	redo that
+redo	bring back what i undid
+redo	redo the last thing
+select-all	select all
+select-all	select everything
+select-all	highlight all the text
+select-all	select the whole thing
+find	find {text}
+find	search this page for {text}
+find	find {text} on this page
+find	look for {text} here
+find	where does it say {text}
+save	save
+save	save this
+save	save the document
+save	save the file
+save	save my changes
+save	don't lose this, save it
+print	print
+print	print this
+print	print the document
+print	send this to the printer
+print	i want to print this
+clear-clipboard	clear the clipboard
+clear-clipboard	empty the clipboard
+clear-clipboard	wipe what i copied
+clear-clipboard	forget the clipboard contents
+open-site	open {site}
+open-site	go to {site}
+open-site	take me to {site}
+open-site	open the {site} website
+open-site	pull up {site}
+open-site	visit {site}
+open-site	load {site}
+open-site	browse to {site}
+web-search	search for {text}
+web-search	google {text}
+web-search	search the web for {text}
+web-search	look up {text}
+web-search	search {text}
+web-search	can you find {text} online
+web-search	what is {text}, search it
+web-search	do a web search for {text}
+search-site	search {engine} for {text}
+search-site	look up {text} on {engine}
+search-site	find {text} on {engine}
+search-site	search for {text} on {engine}
+search-site	{engine} search {text}
+search-site	show me {text} on {engine}
+search-site	play {text} on {engine}
+search-site	watch {text} on {engine}
+new-tab	new tab
+new-tab	open a new tab
+new-tab	give me a fresh tab
+new-tab	another tab please
+close-tab	close the tab
+close-tab	close this tab
+close-tab	get rid of this tab
+close-tab	shut this tab
+reopen-tab	reopen the closed tab
+reopen-tab	reopen the last tab
+reopen-tab	bring back the tab i closed
+reopen-tab	undo close tab
+reopen-tab	i closed a tab by mistake
+next-tab	next tab
+next-tab	go to the next tab
+next-tab	switch to the tab on the right
+next-tab	tab right
+previous-tab	previous tab
+previous-tab	go to the previous tab
+previous-tab	the tab on the left
+previous-tab	tab left
+go-to-tab	go to tab {n}
+go-to-tab	tab {n}
+go-to-tab	switch to tab {n}
+go-to-tab	show me tab number {n}
+last-tab	last tab
+last-tab	go to the last tab
+last-tab	jump to the rightmost tab
+reload	reload
+reload	refresh the page
+reload	reload this page
+reload	refresh
+reload	the page is stuck, reload it
+go-back	go back
+go-back	back
+go-back	go back a page
+go-back	previous page
+go-back	take me back
+go-forward	go forward
+go-forward	forward
+go-forward	next page
+go-forward	go forward a page
+open-settings-pane	open {pane} settings
+open-settings-pane	open the {pane} settings
+open-settings-pane	show me the {pane} settings
+open-settings-pane	go to {pane} in settings
+open-settings-pane	open {pane} preferences
+open-settings-pane	i want to change my {pane} settings
+open-system-settings	open settings
+open-system-settings	open system settings
+open-system-settings	system preferences
+open-system-settings	open the settings app
+open-system-settings	show me the mac's settings
+run-shortcut	run the shortcut {shortcut}
+run-shortcut	run {shortcut}
+run-shortcut	start my {shortcut} shortcut
+run-shortcut	do the {shortcut} shortcut
+help	help
+help	what can i say
+help	show me the commands
+help	what can you do
+help	list the commands
+repeat	repeat that
+repeat	do that again
+repeat	again
+repeat	same thing again
+repeat	one more time

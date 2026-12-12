@@ -1,0 +1,60 @@
+# Training a small model on TellMac's commands (D-012)
+
+Fine-tunes Google's FunctionGemma (270M parameters, built for turning sentences into function calls) so it turns a spoken request into TellMac commands. It's used when TellMac's fast phrase matcher doesn't recognise the sentence. Everything runs on this Mac with Apple's MLX; nothing leaves the machine.
+
+## What's here
+
+| File | What it does |
+|---|---|
+| `templates/*.tsv` | About 1,100 hand-written sentence patterns, 22–45 per command once filled, for all 152 usable commands. `{slot}`s are filled from value lists in `build_data.py`. |
+| `build_data.py` | Builds the training data (standard library only). |
+| `train.sh` | Trains a LoRA adapter with `mlx_lm.lora`. |
+| `eval.py` | Scores the trained model on the frozen test sentences in `tests/planner/`, the same way `tellmac plan-test` scores Apple's model. |
+
+## How the data is made
+
+Following published practice (ToolACE, arXiv 2409.00920; "Linguistic and Argument Diversity…", arXiv 2601.17829; FINDINGS F-014):
+- **The command first, then varied sentences:**
+  - each pattern is filled with varied values (apps, sites, search words, numbers as digits or words);
+  - polite words, speech filler and recognizer-style casing are added;
+  - two-step requests are joined with "and"/"then".
+- **"No command" examples** come from real people's requests that TellMac can't serve: weather, alarms, email and so on from Amazon's [MASSIVE](https://github.com/alexa/massive), and phone actions from Google's [mobile-actions](https://huggingface.co/datasets/google/mobile-actions), both CC BY 4.0. Any that TellMac's own matcher recognises ("go back", "pause") are dropped.
+- **Real wording for volume and mute** comes from MASSIVE as well.
+- **Checks:** every example goes through TellMac's validator (`tellmac validate`), and anything close to a test sentence is removed.
+- **No function list in the prompt:** the model learns the commands themselves. Prompts stay tiny and nothing can be "missing from the list" (in T-010 the list of related commands lacked the right one for 15% of held-out steps).
+
+The last build had 6,790 examples:
+- 3,798 TellMac sentences;
+- 887 two-step requests;
+- 327 real volume and mute requests;
+- 1,778 "no command" requests.
+
+90% are used for training and 10% for checking progress.
+
+## Repeat
+
+```sh
+swift build                                             # the tellmac tools build_data.py and eval.py call
+python3 training/build_data.py                          # → ~/Library/Caches/TellMac/training/data
+training/train.sh                                       # → ~/Library/Caches/TellMac/training/adapters
+~/Library/Caches/TellMac/venv/bin/python training/eval.py
+```
+
+**Setup** (done once, approved 12 Dec 2026; about 1.8 GB in `~/Library/Caches/TellMac`):
+- `python3 -m venv ~/Library/Caches/TellMac/venv && ~/Library/Caches/TellMac/venv/bin/pip install "mlx-lm[train]"` (723 MB);
+- `hf download mlx-community/functiongemma-270m-it-bf16 --local-dir ~/Library/Caches/TellMac/models/functiongemma-270m-it-bf16` (543 MB, Gemma licence);
+- MASSIVE 1.1, English part only (`1.1/data/en-US.jsonl`, 3.7 MB), and mobile-actions (`dataset.jsonl`, 25 MB), in `~/Library/Caches/TellMac/datasets`.
+
+## Result (12 Dec 2026)
+
+On the 32 frozen held-out sentences, through TellMac's pipeline: 25 right, 5 wrong actions, 2 with no plan, about 140 ms each. Apple's on-device model got 22, with 7 wrong actions, at about 1.3 s each.
+
+Training took about 10 minutes on this Mac, and the adapter is 7.3 MB. Details: FINDINGS.md F-015, [results](../tests/planner/results/2026-12-12-functiongemma.txt).
+
+## Licences
+
+- **FunctionGemma:** Gemma terms of use.
+- **MASSIVE:** CC BY 4.0, © Amazon.com, Inc. or its affiliates.
+- **mobile-actions:** CC BY 4.0, © Google.
+
+The datasets and models are not in this repo.

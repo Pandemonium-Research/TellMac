@@ -90,6 +90,27 @@ public final class Planner: @unchecked Sendable {
     /// The commands most related to the sentence: the 20 closest in meaning (Apple's on-device sentence
     /// embedding), plus any sharing a word stem with it, up to 28. A short list keeps the model fast
     /// and less distracted.
+    /// The ids of the commands most related to a sentence (used for training data and at run time).
+    public func candidateIDs(_ text: String) -> [String] { candidates(text).map { usable[$0].id } }
+
+    /// Commands that can run (not "later").
+    public var usableCommands: [Command] { usable }
+
+    /// Checks a proposed call the way a model's plan is checked: a real command, its own slots, values
+    /// TellMac accepts. Returns the accepted values, or why it was refused.
+    public func validate(_ id: String, _ slots: [String: String]) -> Result<[String: String], RunError> {
+        guard let command = catalog.command(id), command.status != .later else { return .failure(.notFound("no command \(id)")) }
+        var out: [String: String] = [:]
+        for (name, raw) in slots {
+            guard command.slots.contains(name) else { return .failure(.badSlot("\(id) has no {\(name)}")) }
+            guard let v = values.value(name, Matcher.normalize(raw).joined(separator: " "), range: command.ranges?[name]) else {
+                return .failure(.badSlot("\"\(raw)\" isn't a \(name) TellMac knows"))
+            }
+            out[name] = v
+        }
+        return .success(out)
+    }
+
     func candidates(_ text: String) -> [Int] {
         let q = embedding?.vector(for: text) ?? []
         let similarity = vectors.map { Planner.cosine(q, $0) }

@@ -148,6 +148,33 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - The user asked not to tune to known cases, and asked about a Parakeet-sized model instead. Still to decide: which model, and whether a model's plan must be confirmed before it runs.
   - `tellmac plan` works; live listening doesn't use the model yet.
 
+## D-012 · Try a small trained model: FunctionGemma 270M, trained on this Mac
+- **Date:** 12 Dec 2026 · **Decided by:** the user.
+- **Why:**
+  - Apple's general 3B model got 22 of 32 held-out sentences right, and about 1 in 6 would have run something not asked for (F-013).
+  - The user asked for a Parakeet-sized model rather than a large one, and not to tune to known cases.
+- **What:**
+  - Fine-tune Google's FunctionGemma (270M, built for turning sentences into function calls) on TellMac's commands with Apple's MLX (`mlx-lm`, LoRA) on this Mac.
+  - Compare it with Apple's model on the frozen 32 held-out sentences.
+  - The Google Colab CLI is the fallback if training here is too slow.
+- **Training data, following published practice** (ToolACE, arXiv 2409.00920; "Linguistic and Argument Diversity in Synthetic Data for Function-Calling Agents", arXiv 2601.17829):
+  - the command and its values first, then varied natural sentences for it;
+  - near-duplicates removed, and every example checked by TellMac's own validator;
+  - explicit "no command" examples;
+  - the right command shown among similar ones;
+  - multi-step examples.
+  - Real human wording and "no command" examples come from Amazon's MASSIVE (CC BY 4.0) and Google's mobile-actions (CC BY 4.0).
+  - The test sentences, and anything close to them, stay out of training.
+- **Approved downloads** (about 1–1.3 GB, all in `~/Library/Caches/TellMac`):
+  - `mlx-lm` with its training extras, in a separate Python environment;
+  - `mlx-community/functiongemma-270m-it-bf16` (570 MB, Gemma licence);
+  - MASSIVE 1.1 (40 MB; English kept);
+  - google/mobile-actions (26 MB).
+- **Result (12 Dec 2026):**
+  - Trained on this Mac in about 10 minutes. On the frozen 32 sentences it got 25 right against Apple's 22, made 5 wrong actions against Apple's 7 (none dangerous), and took about 140 ms against 1.3 s (F-015).
+  - Its confidence flags its wrong plans.
+  - **Still for the user to decide:** use it in TellMac, how to run it from Swift, and whether low-confidence plans need a key press.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

@@ -239,11 +239,19 @@ Where `commands.json` differs from the approved tables above, and why:
 - **Open the last download** shows files that can run code (apps, installers, scripts, disk images) in Finder instead of opening them.
 - **Network info** gives the IP address. The Wi-Fi name is hidden from command-line tools on this macOS, so that part waits until TellMac is an app (F-009).
 - **Changed after the on-screen tests (F-010),** because macOS ignores some simulated shortcuts:
-  - **next, previous and go-to desktop** press the desktop in Mission Control's desktop bar instead of ⌃→, ⌃← and ⌃N. No shortcut needs switching on, and "desktop N" counts only desktops, not full-screen apps (1–16);
+  - **Next, previous and go-to desktop** use ⌃→ and ⌃←, pressed the way a real keyboard does (with the hidden function-key and numeric-pad flags; F-010, corrected). "Desktop N" presses them as many times as needed, so the ⌃1–⌃9 shortcuts needn't be switched on.
+    - An earlier version pressed the desktop in Mission Control's bar; that left a black, undrawn desktop (T-009).
+    - The user also asked for ⌃↑ / ⌃↓ for Mission Control: "Mission Control" now presses ⌃↑, and "close Mission Control" presses ⌃↓, only when it's open.
   - **show desktop and app windows** open Mission Control with argument 1 or 2, instead of 🌐H and ⌃↓;
   - **the Force Quit window** uses the Apple menu item instead of ⌥⌘⎋;
   - **Notification Center** uses 🌐N instead of pressing the clock;
   - **side by side** places each app's window on its half directly, instead of macOS's "Left & Right", which can pair two windows of the same app.
+- **Added after the spoken tests (D-010):**
+  - **close Mission Control** ("close/exit/leave Mission Control");
+  - **open a file by name** ("open the file <name>", "open <name> in Downloads", "find my <name> in Documents"). It searches Desktop, Documents, Downloads and iCloud Drive two levels deep, asks for more of the name if two files fit equally, and shows files that can run code in Finder instead of opening them.
+  - Broader phrasing for the Apps view ("show me my applications").
+  - The list now has 160 commands.
+- **Free-form sentences (D-011, D-012):** when no phrase matches, TellMac splits the sentence at "and"/"then", or asks a language model to pick commands (`tellmac plan`). That's in progress; see BACKLOG.
 - **Found automatically** has its own group with three commands: open a Settings pane by name, open System Settings, and run one of your Shortcuts.
 - **Not built yet** (status "later"): move a window to another desktop, clear notifications, Focus modes by name, move to a display by name, and stop/start listening and cancel, which come with speech.
 - **Safety, enforced in code** (Sources/TellMacCore/Safety.swift, Runner.swift):

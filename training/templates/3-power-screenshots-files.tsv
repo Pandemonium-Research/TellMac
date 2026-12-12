@@ -1,0 +1,168 @@
+# Training sentence patterns (D-012): command id <TAB> sentence. See 1-apps-windows-desktops.tsv.
+lock-screen	lock the screen
+lock-screen	lock my mac
+lock-screen	lock it
+lock-screen	lock the computer
+lock-screen	i'm stepping away, lock up
+lock-screen	lock the laptop
+lock-screen	secure the screen
+lock-screen	lock this thing
+sleep	sleep
+sleep	go to sleep
+sleep	put the mac to sleep
+sleep	sleep the computer
+sleep	time for bed, sleep the mac
+sleep	send the laptop to sleep
+keep-awake	keep the mac awake
+keep-awake	don't let the mac sleep
+keep-awake	keep awake for {n} minutes
+keep-awake	stay awake for {n} minutes
+keep-awake	caffeinate
+keep-awake	prevent sleep
+keep-awake	keep the screen on for {n} minutes
+keep-awake	don't go to sleep for the next {n} minutes
+stop-keep-awake	stop keeping the mac awake
+stop-keep-awake	let the mac sleep
+stop-keep-awake	you can sleep now
+stop-keep-awake	allow sleep again
+stop-keep-awake	stop caffeinate
+battery	battery
+battery	battery level
+battery	how much battery is left
+battery	how much charge is left
+battery	is my battery low
+battery	check the battery
+battery	what percent is the battery at
+battery	how long will the battery last
+battery	am i charging
+restart-mac	restart the mac
+restart-mac	restart my computer
+restart-mac	reboot
+restart-mac	reboot the mac
+restart-mac	restart the laptop
+restart-mac	turn it off and on again
+shut-down	shut down
+shut-down	shut down the mac
+shut-down	turn off the computer
+shut-down	power off
+shut-down	shut the laptop down
+shut-down	switch off the mac
+log-out	log out
+log-out	sign out
+log-out	log me out
+log-out	sign out of my account
+log-out	log off
+low-power-mode	low power mode
+low-power-mode	turn on low power mode
+low-power-mode	save battery
+low-power-mode	battery saver
+low-power-mode	turn off low power mode
+low-power-mode	use less power
+screenshot	take a screenshot
+screenshot	screenshot
+screenshot	screenshot the screen
+screenshot	capture the screen
+screenshot	grab a screenshot of everything
+screenshot	snap the whole screen
+screenshot	screen capture
+screenshot	save a picture of my screen
+screenshot-clipboard	screenshot to clipboard
+screenshot-clipboard	copy a screenshot
+screenshot-clipboard	take a screenshot and copy it
+screenshot-clipboard	screenshot straight to the clipboard
+screenshot-clipboard	capture the screen to paste somewhere
+screenshot-selection	screenshot a selection
+screenshot-selection	screenshot part of the screen
+screenshot-selection	capture an area
+screenshot-selection	let me select an area to screenshot
+screenshot-selection	screenshot a region
+screenshot-window	screenshot this window
+screenshot-window	screenshot a window
+screenshot-window	capture just the window
+screenshot-window	take a screenshot of one window
+screenshot-tools	screenshot options
+screenshot-tools	record the screen
+screenshot-tools	start a screen recording
+screenshot-tools	open the screenshot toolbar
+screenshot-tools	screen recording
+copy-last-screenshot	copy the last screenshot
+copy-last-screenshot	copy my latest screenshot
+copy-last-screenshot	put the last screenshot on the clipboard
+copy-last-screenshot	grab the screenshot i just took
+open-downloads	open downloads
+open-downloads	open my downloads folder
+open-downloads	show me my downloads
+open-downloads	where are my downloads
+open-downloads	go to the downloads folder
+open-downloads	let me see what i downloaded
+open-documents	open documents
+open-documents	open my documents folder
+open-documents	show my documents
+open-documents	go to documents
+open-documents	take me to the documents folder
+open-desktop-folder	open the desktop folder
+open-desktop-folder	show the files on my desktop in finder
+open-desktop-folder	open my desktop folder
+open-home	open my home folder
+open-home	open home
+open-home	show my user folder
+open-home	go to my home directory
+open-applications	open the applications folder
+open-applications	open applications
+open-applications	show the applications folder in finder
+open-icloud-drive	open icloud drive
+open-icloud-drive	show my icloud drive
+open-icloud-drive	go to icloud drive
+open-icloud-drive	open my files in icloud
+new-finder-window	new finder window
+new-finder-window	open a finder window
+new-finder-window	open finder
+new-finder-window	i need a new finder window
+new-finder-window	show me finder
+open-last-download	open the last download
+open-last-download	open the file i just downloaded
+open-last-download	open my latest download
+open-last-download	open whatever i downloaded last
+open-last-download	show the most recent download
+open-file	open the file {file}
+open-file	open the document {file}
+open-file	find the file {file}
+open-file	open my {file} document
+open-file	pull up the file called {file}
+open-file	find the document {file} and open it
+open-file-in	open {file} in {folder}
+open-file-in	open the {file} file in my {folder}
+open-file-in	find {file} in {folder}
+open-file-in	open {file} from {folder}
+open-file-in	pull up {file} from my {folder} folder
+open-file-in	find my {file} in the {folder} folder
+open-trash	open the trash
+open-trash	open the bin
+open-trash	show me the trash
+open-trash	what's in the bin
+open-trash	look in the trash
+empty-trash	empty the trash
+empty-trash	empty the bin
+empty-trash	clear out the trash
+empty-trash	take out the trash
+empty-trash	delete everything in the bin
+move-to-trash	move this to the trash
+move-to-trash	delete the selected files
+move-to-trash	trash these files
+move-to-trash	put the selected items in the bin
+move-to-trash	delete this file
+move-to-trash	bin it
+delete-immediately	delete permanently
+delete-immediately	delete this forever
+delete-immediately	delete immediately without the trash
+delete-immediately	permanently remove the selected files
+hidden-files	show hidden files
+hidden-files	hide hidden files
+hidden-files	toggle hidden files
+hidden-files	show the dot files
+hidden-files	reveal invisible files in finder
+eject-all	eject all disks
+eject-all	eject everything
+eject-all	eject the drives
+eject-all	eject my usb stick
+eject-all	safely remove all disks
