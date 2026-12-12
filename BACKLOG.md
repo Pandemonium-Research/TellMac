@@ -79,6 +79,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
     - a fallback to the last clause after commas;
     - a "look again" for Electron and Spotify trees: built (T-020), still to check live with Spotify in front. If Spotify still shows nothing, fall back to its keyboard shortcuts;
     - "what do you see on the screen" (only "what can I click" for now).
+- **First-run setup (D-019, proposed 13 Dec 2026):** six steps, pictured in docs/images/setup/, waiting for the user's OK. It's built as part of TellMac.app. Open questions for the user: dark only or following the system, and the free self-signed .dmg or a Developer ID ($99 a year).
 - **README as a product page (done, 12 Dec 2026):** the README is now the product page, and everything technical is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
   - Its copy is the marketing session's draft; the user hasn't chosen the positioning yet.
   - Next: a real Download link once TellMac.app and the .dmg exist, and a demo GIF recorded without personal data on screen.

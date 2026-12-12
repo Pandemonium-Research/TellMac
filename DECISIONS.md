@@ -306,6 +306,23 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - **"Escape" on its own** presses Escape.
   - **Look again (F-025):** when a window shows almost nothing to Accessibility (4 items or fewer), TellMac switches on what makes apps built on Chrome's engine fill it in (AXManualAccessibility, AXEnhancedUserInterface), waits 0.8 s and looks again. This also applies to finding text fields. Window moves switch AXEnhancedUserInterface off while they run, as Rectangle does, because with it on these apps fight the move.
 
+## D-019 · First-run setup (proposed 13 Dec 2026, waiting for the user)
+- **The user:** "apps like raycast hv … setup pages … can we do that". The research is FINDINGS F-026.
+- **Six steps,** in the pill's dark style; pictures in [docs/images/setup/](docs/images/setup/) (`tellmac setup-preview`):
+  1. **Welcome:** the pill showing live words, the tagline, "Setup takes about 2 minutes".
+  2. **Permissions:** Microphone and App control (Accessibility), plus the menu-bar icon (optional).
+     - Each row has a reason saying when it's used, and Allow becomes "✓ Allowed".
+     - Allow shows the system prompt first, or opens the exact System Settings page.
+     - Checked every half-second and whenever TellMac comes to the front, with a real test call; TellMac comes back to the front once it's granted.
+     - Continue waits for both and says why.
+     - It handles macOS 27.3's new System & App Protection Override page.
+  3. **Models:** Apple's speech model, then TellMac's command model with a progress bar. You can continue while the command model downloads: built-in phrases work until it's done.
+  4. **Microphone test:** a live wave and live words, and the input device.
+  5. **Shortcut and wake word:** ⌥Space (press it to test; change it), a switch for "Hey Mac" with its privacy note, and the conversation-mode tip.
+  6. **Try it:** three commands ticked off as you say them, open at login (on), and "TellMac lives in the menu bar".
+- **Screen Recording** is asked only when a screenshot command is first used.
+- **Built so far:** only the screens as pictures (`Sources/TellMacCore/SetupViews.swift`, drawn with shapes so pictures and app match). They become the real window in TellMac.app.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

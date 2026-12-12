@@ -64,6 +64,7 @@ tellmac plan-test tests/planner/heldout.tsv # score Apple's model on the frozen 
 tellmac targets Notes "open the top note on the left"   # what a click command would press, without pressing it (--click to press)
 tellmac try-confirm --panel                 # try the pill's confirm question; runs nothing
 tellmac panel-demo                          # every kind of pill, live on screen for 45 s; runs nothing
+tellmac setup-preview <folder>              # pictures of the proposed first-run setup, drawn off screen
 tellmac panel-preview <folder>              # pictures of every kind of pill, drawn off screen
 
 # Tests

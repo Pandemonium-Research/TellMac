@@ -578,3 +578,42 @@ Test T-020.
 - **Built anyway, to be checked live:** a "look again" when a window shows almost nothing, and AXEnhancedUserInterface switched off during window moves.
 - **WhatsApp's chat list isn't reported as a list or table,** so "the first chat" found no list. Its chats are clickable items in a column, which the new column test covers.
 
+## F-026 · How polished Mac apps set up permissions (researched 13 Dec 2026)
+From help centres, changelogs, screenshots and open-source code. Raycast's and Comet's screens are thinly documented. Basis for the setup proposal (DECISIONS D-019).
+- **Wispr Flow** ([setup guide](https://docs.wisprflow.ai/articles/3152211871-setup-guide), [re-verify after updating](https://docs.wisprflow.ai/articles/5510622673-re-verify-wispr-flow-permissions-after-updating)):
+  - sign-in, then questions, then permissions, a microphone test, the shortcut (fn), languages and a practice dictation;
+  - one permissions page with an **Allow** button per row (the system prompt first, System Settings if it was refused);
+  - Flow comes back to the front when a permission registers;
+  - Continue only once everything is granted; a friendly message after a 10 s timeout;
+  - it resumes where you left off; it checks that it runs from /Applications;
+  - signed and notarised.
+- **Superwhisper** ([quickstart](https://superwhisper.com/docs/get-started/quickstart)):
+  - "Estimated time: less than 2 minutes" on the welcome screen;
+  - permission rows give a reason with their scope ("Only used when dictation is active") and turn into "✓ Allowed";
+  - a microphone test with a waveform, a shortcut (Right ⌘), then a practice message;
+  - optional permissions only when that feature is first used ("Not now");
+  - signed (Developer ID).
+- **SpeakType** (open source, [onboarding code](https://github.com/karansinghgit/speaktype/blob/HEAD/desktop/src/screens/onboarding/OnboardingScreen.tsx)):
+  - welcome with an animated preview of its pill, then permissions, a starter model with a progress bar, the hotkey and "start dictating";
+  - permissions are re-checked every 0.5–1 s and when the app comes to the front;
+  - a disabled Continue says why ("Download a model to continue");
+  - signed and notarised.
+- **Raycast:**
+  - a welcome walkthrough, ⌥Space by default, and "Replace Spotlight" frees ⌘Space for you;
+  - most permissions are asked when a feature is first used, with a Grant Permission card;
+  - it already walks users through the macOS 27.3 permission ([2.14](https://www.raycast.com/changelog/macos/2-14.md)).
+- **Warp** ([onboarding code](https://github.com/warpdotdev/warp/tree/HEAD/crates/onboarding/src)):
+  - slides with Back/Next and progress dots;
+  - an early "how do you want to work?" choice shapes the rest;
+  - no permissions in setup; the microphone only when voice is first used.
+- **Comet:** sign-in or a profile, and importing from another browser. No macOS privacy permissions are documented.
+- **macOS changes that matter:**
+  - **Menu bar (macOS 26):** a menu-bar app's icon stays hidden until allowed in System Settings → Menu Bar ([Raycast manual](https://manual.raycast.com/settings)).
+  - **macOS 27.3** (release candidate ~8 Dec 2026):
+    - app control moves to a new "System & App Protection Override" page, and Accessibility narrows to assistive technology;
+    - Apple tells developers to adjust their setup ([Apple](https://developer.apple.com/news?id=oqng0zjk), [support 149699](https://support.apple.com/en-us/149699));
+    - not yet confirmed: which page covers TellMac's key presses and reading of other apps, and whether the System Settings links still work.
+  - **macOS 27 betas:** `AXIsProcessTrusted()` could say yes while Accessibility calls failed ([forum 836770](https://developer.apple.com/forums/thread/836770)), so a real test call is safer than the flag alone.
+  - **No notification** for an Accessibility grant: apps poll ([forum 735204](https://developer.apple.com/forums/thread/735204)).
+- **All the polished ones are signed with Developer ID and notarised.** That's what gives the simple "downloaded from the internet… Open" popup.
+
