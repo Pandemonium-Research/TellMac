@@ -270,6 +270,10 @@ Where `commands.json` differs from the approved tables above, and why:
   - two listening commands for typing mode ("start typing" / "stop typing");
   - tab phrasings "move/go/switch to the left/right tab";
   - "again" at the end of a command is ignored.
+- **Status of the listening commands corrected (12 Dec 2026):** they had been marked "later" (not built), although `tellmac listen` handles them.
+  - Start/stop listening and conversation mode on/off are now "verified" (T-012, T-014, the user's logs).
+  - Typing mode on/off is "untested" (T-015).
+  - Cancel stays "later": listen answers "Nothing to cancel", and stopping a running command isn't built.
 - **Clicking (D-018, 12 Dec 2026):** a new group, 13b, with five commands: click by name, click by position, show numbers, hide numbers, and click a number.
 - **Free-form sentences (D-011, D-012):** when no phrase matches, TellMac splits the sentence at "and"/"then", or asks a language model to pick commands (`tellmac plan`). That's in progress; see BACKLOG.
 - **Found automatically** has its own group with three commands: open a Settings pane by name, open System Settings, and run one of your Shortcuts.

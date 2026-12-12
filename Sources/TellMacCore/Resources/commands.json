@@ -462,21 +462,21 @@
     {"id": "help", "group": "tellmac", "title": "Help", "say": ["what can i say", "show [all] commands", "help"],
      "run": {"kind": "builtin", "op": "help"}, "safety": "run", "status": "verified", "sources": ["VC", "Ta"]},
     {"id": "stop-listening", "group": "tellmac", "title": "Stop listening", "say": ["stop listening", "go to sleep tellmac"],
-     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "later", "sources": ["VC"], "note": "Handled by tellmac listen: ends conversation mode if it's on, else always-on; without either, quits."},
+     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "verified", "sources": ["VC"], "note": "Handled by tellmac listen: ends conversation mode if it's on, else always-on; without either, quits."},
     {"id": "start-listening", "group": "tellmac", "title": "Start listening", "say": ["start listening", "wake up"],
-     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "later", "sources": ["VC"], "note": "Handled by tellmac listen: turns always-on (wake words) on."},
+     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "verified", "sources": ["VC"], "note": "Handled by tellmac listen: turns always-on (wake words) on."},
     {"id": "start-typing", "group": "tellmac", "title": "Typing mode on", "say": ["start typing", "type what i say", "(start|turn on) typing mode"],
-     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "later", "sources": [], "note": "Handled by tellmac listen (D-016): everything said is typed into the field until \"stop typing\"."},
+     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "untested", "sources": [], "note": "Handled by tellmac listen (D-016): everything said is typed into the field until \"stop typing\"."},
     {"id": "stop-typing", "group": "tellmac", "title": "Typing mode off", "say": ["stop typing", "(i'm|i am) done typing", "(stop|end|turn off) typing mode"],
-     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "later", "sources": [], "note": "Handled by tellmac listen (D-016)."},
+     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "untested", "sources": [], "note": "Handled by tellmac listen (D-016)."},
     {"id": "keep-listening", "group": "tellmac", "title": "Conversation mode on", "say": ["keep listening", "listen to everything", "stay listening", "(start|turn on) conversation mode", "don't stop listening"],
-     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "later", "sources": [], "note": "Handled by tellmac listen (D-015): everything heard is a command, no wake word, until turned off or a minute passes with no command."},
+     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "verified", "sources": [], "note": "Handled by tellmac listen (D-015): everything heard is a command, no wake word, until turned off or a minute passes with no command."},
     {"id": "end-conversation", "group": "tellmac", "title": "Conversation mode off", "say": ["that's all", "that's it", "(thanks|thank you) [that's all|that's it]", "we're done", "(stop|end|turn off) conversation mode"],
-     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "later", "sources": [], "note": "Handled by tellmac listen (D-015)."},
+     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "verified", "sources": [], "note": "Handled by tellmac listen (D-015)."},
     {"id": "repeat", "group": "tellmac", "title": "Repeat", "say": ["repeat that", "do that again", "again"],
      "run": {"kind": "builtin", "op": "repeat"}, "safety": "run", "status": "verified", "sources": ["VC"],
      "note": "Runs the last command again; a confirm-level command asks again."},
     {"id": "cancel", "group": "tellmac", "title": "Cancel", "say": ["cancel", "never mind"],
-     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "later", "sources": [], "note": "Comes with speech (Part 3)."}
+     "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "later", "sources": [], "note": "tellmac listen answers \"Nothing to cancel\"; stopping a command that's already running isn't built."}
   ]
 }
