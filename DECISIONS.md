@@ -266,6 +266,10 @@ One entry per decision: what was decided, by whom, why, and what else was consid
       - `words` (the default): your words, without the wake word and fillers ("um", "uh");
       - `intent`: the command your words match so far ("→ Open Safari, then open youtube"), else your words.
     - The start of a wake word ("Hey") isn't shown, and a shorter version of the same words is ignored for half a second, so the caption doesn't flicker.
+  - **How long things stay (the user, 12 Dec 2026: the conversation-mode on/off cards "stay for a long time"):**
+    - mode changes say a few words, so they stay compact: "Sure, I'm listening", "Okay, stopped listening", "Sure, I'll type what you say", "Okay, stopped typing";
+    - compact results go after 2 s;
+    - an opened-up card stays 2.5 s plus reading time (0.045 s per character), at most 6 s, plus 1 s for errors (it was 6–8 s).
 
 ## D-018 · Clicking things inside a window
 - **Date:** 12 Dec 2026 · **Decided by:** the user (all three ways; the recommended click method and safety).

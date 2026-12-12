@@ -297,22 +297,26 @@ public final class NotchPanel: NSObject {
             let text = did.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
             // Short results stay compact; answers and longer messages open up (D-017).
             if text.count <= 30, !did.contains("%"), !did.contains("\n") {
-                return Look(symbol: symbol ?? "checkmark.circle.fill", tint: .systemGreen, compact: true, wingText: text, autoHide: 2.5)
+                return Look(symbol: symbol ?? "checkmark.circle.fill", tint: .systemGreen, compact: true, wingText: text, autoHide: 2)
             }
             return Look(symbol: symbol ?? "checkmark.circle.fill", tint: .systemGreen, compact: false,
-                        title: heard.isEmpty ? "TellMac" : "“\(heard)”", detail: did, autoHide: did.count > 60 ? 8 : 6)
+                        title: heard.isEmpty ? "TellMac" : "“\(heard)”", detail: did, autoHide: Self.readingTime(did))
         case .nothing(let heard, let why):
             // When words were heard but nothing was done, show exactly what was heard, so a mishearing is visible.
             if !heard.trimmingCharacters(in: .whitespaces).isEmpty {
-                return Look(symbol: "questionmark.circle.fill", tint: .systemGray, compact: false, title: "“\(heard)”", detail: why, autoHide: 4)
+                return Look(symbol: "questionmark.circle.fill", tint: .systemGray, compact: false, title: "“\(heard)”", detail: why,
+                            autoHide: Self.readingTime(heard + why))
             }
             return Look(symbol: "questionmark.circle.fill", tint: .systemGray, compact: true,
                         wingText: Self.shortReason(heard: heard, why: why), autoHide: 2.5)
         case .error(let text):
             return Look(symbol: "exclamationmark.triangle.fill", tint: .systemRed, compact: false,
-                        title: "Something went wrong", detail: text, autoHide: 6)
+                        title: "Something went wrong", detail: text, autoHide: Self.readingTime(text) + 1)
         }
     }
+
+    /// How long an opened-up pill stays: 2.5 s plus time to read it, at most 6 s (the user found 6–8 s too long).
+    static func readingTime(_ text: String) -> Double { min(6, 2.5 + Double(text.count) * 0.045) }
 
     static func shortReason(heard: String, why: String) -> String {
         if why.count <= 28 { return why }

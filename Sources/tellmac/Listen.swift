@@ -453,7 +453,8 @@ final class ListenSession {
             NotchPanel.shared.onStop = { ListenSession.current?.endConversation(why: "Conversation mode off") }
             NotchPanel.shared.setConversation("Say “that's all” or click Stop")
             // A short acknowledgement first; the panel then returns to the lasting pill.
-            NotchPanel.shared.show(.done(heard: heard, did: "Sure, I'm listening. Just talk; say “that's all” when you're done."))
+            // Short, so it stays compact and brief; the purple pill follows (the user, 12 Dec 2026: these stayed too long).
+            NotchPanel.shared.show(.done(heard: heard, did: "Sure, I'm listening", icon: "bubble.left.and.bubble.right.fill"))
         }
         conversationTimer?.invalidate()
         conversationTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
@@ -479,8 +480,8 @@ final class ListenSession {
         print("● \(why)." + (wakeOn ? " \"Hey Mac\" still works." : ""))
         if usePanel {
             NotchPanel.shared.setConversation(nil)
-            let reply = why.contains("minute") ? "Okay, I've stopped listening after a quiet minute." : "Okay, I've stopped listening."
-            NotchPanel.shared.show(.done(heard: "", did: reply + (wakeOn ? " “Hey Mac” still works." : "")))
+            let reply = why.contains("minute") ? "Stopped after a quiet minute" : "Okay, stopped listening"
+            NotchPanel.shared.show(.done(heard: "", did: reply, icon: "bubble.left.and.bubble.right.fill"))
         }
     }
 
@@ -553,7 +554,7 @@ final class ListenSession {
         if usePanel {
             NotchPanel.shared.onStop = { ListenSession.current?.stopTyping() }
             NotchPanel.shared.setConversation("Say “stop typing” when you're done", title: "Typing what you say")
-            NotchPanel.shared.show(.done(heard: heard, did: "Sure, I'll type what you say. Put the cursor where it should go."))
+            NotchPanel.shared.show(.done(heard: heard, did: "Sure, I'll type what you say", icon: "keyboard"))
         }
     }
 
@@ -567,7 +568,7 @@ final class ListenSession {
         print("● Typing mode off.")
         if usePanel {
             NotchPanel.shared.setConversation(nil)
-            NotchPanel.shared.show(.done(heard: "", did: "Okay, I've stopped typing."))
+            NotchPanel.shared.show(.done(heard: "", did: "Okay, stopped typing", icon: "keyboard"))
         }
     }
 

@@ -463,6 +463,9 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
     - Fixed after the first run: a lone "Hey" showed before "Mac".
   - **Unit tests:** 52 pass, with 3 new ones for tidying and both styles.
   - **`tellmac settings`:** shows the caption setting; an unknown value is refused, and nothing is written.
+- **The user's screenshots, 12 Dec 2026:** the "keep listening" and "stopped listening" cards stayed too long (6–8 s, expanded).
+  - Now: short compact messages for mode changes, and reading-time limits for cards (D-017).
+  - Unit tests: 56 pass. Not yet seen live.
 
 ### The user's live test log, 12 Dec 2026 (conversation mode: Notes, WhatsApp, Safari, Spotify)
 Recorded without the names or note titles it contained.
