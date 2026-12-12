@@ -187,6 +187,9 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - mlx-swift's README says SwiftPM can't compile its Metal shaders, and that Xcode (`xcodebuild`) can. Xcode 26.0.1 is installed but not selected, and its licence isn't accepted yet.
   - First try: `swift build` with the Command Line Tools, plus the compiled shaders (`mlx.metallib`) from the same MLX version (0.32.5, which mlx-swift 0.33.1 wraps), taken from the approved Python install.
   - Fallback: the user accepts the Xcode licence, and the build uses Xcode.
+- **Packages approved by the user (12 Dec 2026):** mlx-swift, Apple's mlx-swift-lm (its LLM library), and Hugging Face's swift-transformers (reads the model's tokenizer). Building needs Xcode 27.2's Metal compiler (installed; F-018).
+- **Model chosen:** the trained model merged into one folder and stored in 8-bit (304 MB): 25 of 32 held-out and 136 of 182 public requests right, at about 70 ms. Full precision (543 MB) got 25 and 139, at about 95 ms.
+- **Result (12 Dec 2026):** built into `tellmac` (Sources/TellMacModel), with the same answers as Python and 58 ms per sentence in a release build. In `tellmac listen` it plans sentences the fast matcher doesn't know: 95%-sure plans run, others wait on the panel; learning happens only after real runs (T-013, F-018).
 - **Fair test (user, 12 Dec 2026):** "can we get some commands from online?" Test requests are to come from independent public sources, frozen and labelled before any model runs on them. MASSIVE can't be used, because it was in the training data.
 
 ## D-014 · Notch panel first, then always-on listening with wake words

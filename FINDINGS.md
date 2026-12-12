@@ -451,3 +451,35 @@ From T-012.
 - **The speech level:** loud means more than 3.2 times the room's slowly-tracked background level, and at least 0.004 (about −48 dBFS).
 - **Privacy:** speech without a wake word is never printed, logged or stored. Only the last 3 s of audio stay in memory, overwritten continuously.
 
+## F-018 · The trained model inside TellMac, with mlx-swift (measured, 12 Dec 2026)
+Decision D-013; test T-013.
+
+**Building:**
+- mlx-swift compiles Metal shaders. Swift's package manager tries to on every Mac, and the Command Line Tools have no Metal compiler ("unable to spawn process 'metal'"). mlx-swift's only no-Metal switch is for Linux.
+- **Xcode 26.0.1 couldn't help on macOS 27.2:** its plugins failed to load against newer shared developer frameworks ("Symbol not found … DVTDownloads").
+- **What made it work,** after updating Xcode to 27.2 (Swift 6.4.2, the macOS 27.2 SDK, a 10.35 GB App Store update):
+  1. `sudo xcodebuild -license accept`;
+  2. `sudo xcodebuild -runFirstLaunch` (installs the matching shared frameworks);
+  3. `xcodebuild -downloadComponent MetalToolchain` (838.9 MB). The first try failed to fetch Apple's catalog; a retry worked.
+- **TellMac now builds with** `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift build`. A full release build of MLX takes about 2.5 minutes.
+- **Packages:** mlx-swift-lm 3.32.3 (with mlx-swift 0.32.3) and swift-transformers 1.4.0. swift-transformers brings swift-huggingface, swift-jinja, swift-crypto, swift-collections and others.
+
+**Running the model:**
+- Merge the LoRA add-on into the model (`mlx_lm.fuse`), make an 8-bit copy (`mlx_lm.convert -q --q-bits 8`, 304 MB), and load the folder with `LLMModelFactory.shared.loadContainer(from:using:)`. Gemma 3 text models (`gemma3_text`) are supported.
+- **Tokenizer:** swift-transformers' `AutoTokenizer.from(modelFolder:)`, wrapped in a 30-line bridge to MLXLMCommon's tokenizer protocol (instead of the library's Swift macros). Its chat template handles FunctionGemma's `developer` role.
+- **Confidence:** a `LogitProcessor`, passed through `GenerationComponents(logitProcessorFactory:)`, records the highest token probability at each step. Decoding is greedy, so that is the chosen token's probability. Stop tokens: `<end_of_turn>`, `<start_function_response>`, `<eos>`.
+
+**Results:**
+- **Same answers as Python:**
+  - held-out 25 of 32, 5 wrong actions;
+  - public 136 of 182, 44 wrong actions;
+  - the 95% rule lets through the same 1 and 4 wrong plans.
+- **Speed:** a release build takes 58 ms median per sentence (90th percentile about 90 ms), against Python's 70 ms. A debug build is 180–250 ms, because MLX's C++ is compiled without optimization.
+- **Memory:** peak resident memory over a scoring run was 370–610 MB. Loading took 0.5–2.4 s (3.8 s the first time after building).
+- **In `tellmac listen --wake`** (a dry run, macOS's voice through the speakers), the done-state appeared this long after the speech ended:
+  - "what's the battery percentage" → battery, 99% sure: 0.70 s;
+  - "turn up the volume" → volume up, 99%: 0.92 s;
+  - "start a new document" → open a file, only 59% sure, so it asked on the panel and was cancelled;
+  - "what's the weather" → nothing: 0.81 s.
+- **Bug found and fixed:** the room-background estimate could only go down. In a room louder than its starting guess, speech seemed never to end, and one command waited 6.1 s. It now uses the quietest fifth of the last 3 s.
+

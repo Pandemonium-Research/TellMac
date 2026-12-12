@@ -55,8 +55,10 @@ public final class Listener: @unchecked Sendable {
     /// Seconds of audio kept before a recording starts: 0.5 for the talk key, more while always-on, so a
     /// command spoken straight after the wake word isn't cut off.
     var keepSeconds: Double = 0.5
-    /// Speech level tracking, for noticing when someone stops talking.
+    /// Speech level tracking, for noticing when someone stops talking: the room's background level is the
+    /// quietest fifth of the last 3 s, so it follows the room up as well as down (T-013).
     var noiseFloor: Float = 0.003
+    var recentLevels: [Float] = []
     var lastLoudAt: Double = 0
 
     /// One press of the talk key: a recognizer fed while the key is held.
@@ -143,8 +145,14 @@ public final class Listener: @unchecked Sendable {
             let level = Listener.rms(copy)
             self.lock.lock()
             defer { self.lock.unlock() }
-            // Loud means clearly above the room's background (adapts slowly to steady noise).
-            if level < self.noiseFloor * 2 { self.noiseFloor = 0.995 * self.noiseFloor + 0.005 * max(level, 0.0005) }
+            // Loud means clearly above the room's background.
+            self.recentLevels.append(level)
+            let window = Int(rate * 3 / Double(max(copy.frameLength, 1)))
+            if self.recentLevels.count > window { self.recentLevels.removeFirst(self.recentLevels.count - window) }
+            if self.recentLevels.count >= 10 {
+                let sorted = self.recentLevels.sorted()
+                self.noiseFloor = max(sorted[sorted.count / 5], 0.0005)
+            }
             if level > max(self.noiseFloor * 3.2, 0.004) { self.lastLoudAt = ProcessInfo.processInfo.systemUptime }
             let keep = Int(rate * self.keepSeconds)
             if let u = self.utterance {

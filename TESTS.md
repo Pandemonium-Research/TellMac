@@ -18,6 +18,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-010 | Free-form sentences → commands (D-011, D-012) | Scripted | 12 Dec 2026 | ⚠️ Held-out 32: Apple 22, FunctionGemma 25. Public 182: Apple 134 (46 wrong actions), FunctionGemma 137 (43 wrong, 4 past the 95% rule) |
 | T-011 | Notch panel: states, confirming by click and ⌥Return / ⌥Esc, focus (D-014) | Scripted + screenshots | 12 Dec 2026 | ✅ All states shown; 6 of 6 confirm paths right; focus never taken |
 | T-012 | Always-on listening with wake words (D-014) | Scripted (speech through the speakers) | 12 Dec 2026 | ✅ Wake word 12 of 12; 0 false triggers in 144 s; command matched 8 of 12 (the other 4 are matcher phrasings) |
+| T-013 | The trained model inside TellMac (Swift, mlx-swift; D-013) | Scripted + speech through the speakers | 12 Dec 2026 | ✅ Same scores as Python (25/32, 136/182); 58 ms; 4 of 4 end-to-end sentences right |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -292,6 +293,34 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - **What happened:** the user held ⌥Space *and* said the wake word ("Hey Mac, open downloads."). The key path recognized it correctly but didn't remove the wake word, so "Mac open downloads" matched nothing. Always-on stays out of the way while the key is held, so it didn't act either.
   - **Fix:** the matcher now removes a leading wake word whichever way the sentence arrived. 4 new unit tests; 44 pass.
 - **Still to run:** the user's own voice again (no key needed with `--wake`), in a normal room; a longer false-trigger test (a podcast or video playing); battery drain over an hour.
+
+## T-013 · The trained model inside TellMac (D-013)
+- **Checks:**
+  - the Swift version gives the same plans as the Python scorer (training/eval.py) on the held-out and public sets;
+  - speed and memory;
+  - in `tellmac listen`, a sentence the fast matcher doesn't know goes to the model;
+  - plans at least 95% sure run; less sure ones wait on the panel;
+  - "no command fits" does nothing;
+  - nothing is learned during a dry run.
+- **Repeat:**
+  - `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift build -c release`;
+  - `.build/release/tellmac model-test tests/planner/heldout.tsv` (and `public.tsv`);
+  - `.build/release/tellmac model "<sentence>"`.
+- **Result, 12 Dec 2026:**
+  - **Same as Python, 8-bit model:**
+    - held-out 25 of 32, 5 wrong actions, 2 with no plan;
+    - public 136 of 182, 44 wrong actions;
+    - the 95% rule lets through 1 and 4 wrong plans, and asks about 6 and 8 right ones.
+  - **Speed:** model median 58 ms (release build). Memory peaked at 370–610 MB.
+  - **End to end** (`tellmac listen --wake --dry-run`, speech through the speakers, Finder in front):
+    - "Hey Mac, what's the battery percentage?" → battery, 99% sure, ran, done 0.70 s after the speech;
+    - "turn up the volume" → volume up, 99%, 0.92 s;
+    - "start a new document" → asked on the panel (59% sure), and ⌥Esc cancelled it;
+    - "what's the weather?" → nothing, 0.81 s.
+  - **Dry-run learning:** the first run learned 2 sentences during the dry run. That was a bug; it's fixed, and the 2 entries were removed. After the fix, 0 were learned.
+  - **First-sentence delay:** 6.1 s in the first run (room-level bug, F-018); 0.70 s after the fix.
+  - **Also after the change:** 44 unit tests pass (`tests/run-unit-tests.sh` now uses Xcode's tools); `tellmac check` is clean; 160 of 160 dry runs pass.
+- **Still to run:** the user's own voice with the model; a confirm-level command proposed by the model.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

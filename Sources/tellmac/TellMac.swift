@@ -17,9 +17,11 @@ struct TellMac {
           tellmac try-confirm [--panel]                        try the confirmation prompt (terminal or panel); runs nothing
           tellmac samples                                      one example sentence per command (for speech tests)
           tellmac match "<text>"                               which command a sentence means, and its slots
-          tellmac listen [--wake] [--dry-run] [--no-panel] [--file <audio>]  hold ⌥Space and speak; --wake: also "Hey Mac, …" (macOS 26+)
+          tellmac listen [--wake] [--dry-run] [--no-panel] [--no-model] [--file <audio>]  hold ⌥Space and speak; --wake: also "Hey Mac, …"
           tellmac plan "<sentence>" [--run]                    free-form sentence → commands, via Apple's on-device model
           tellmac learned | forget "<sentence>"                sentences learned from the model
+          tellmac model "<sentence>"                           the trained command model (D-013): plan and confidence
+          tellmac model-test <file.tsv>                        score it on a test set (tests/planner/)
 
         run:
           slot=value   fills a {slot}, e.g. tellmac run set-volume n=40
@@ -81,6 +83,10 @@ struct TellMac {
                     DevTools.validate(catalog, args.first ?? "", apps: apps)
                 }
             }
+        case "model":
+            ModelCommand.main(catalog, args)
+        case "model-test":
+            ModelCommand.test(catalog, args.first ?? "tests/planner/heldout.tsv")
         case "plan-tokens":
             if #available(macOS 26.4, *) { PlanCommand.tokens(catalog) }
             fail("needs macOS 26 or later.")

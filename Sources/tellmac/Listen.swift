@@ -5,6 +5,7 @@
 import AppKit
 import Carbon.HIToolbox
 import TellMacCore
+import TellMacModel
 
 @available(macOS 26.0, *)
 @MainActor
@@ -27,12 +28,14 @@ final class ListenSession {
     let logURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/TellMac/listen-log.tsv")
 
     let usePanel: Bool
+    let dryRun: Bool
     /// What the command said last, for the panel.
     var lastSaid = ""
 
     init(catalog: Catalog, dryRun: Bool, usePanel: Bool) {
         self.catalog = catalog
         self.usePanel = usePanel
+        self.dryRun = dryRun
         matcher = Matcher(catalog: catalog)
         values = SlotValues.onThisMac(catalog: catalog)
         runner = Runner(catalog: catalog, dryRun: dryRun, say: { text in
@@ -265,7 +268,8 @@ final class ListenSession {
     /// Matches what was heard and runs it: the recognizer's best guess first, then its alternatives.
     @discardableResult
     func handle(_ heard: Heard, releasedAt: Double) -> Bool {
-        defer { finish() }
+        var finishNow = true  // false when the command model takes over (it finishes by itself)
+        defer { if finishNow { finish() } }
         let transcribed = Self.now()
         guard !heard.best.isEmpty else {
             print("  Heard nothing.")
@@ -278,6 +282,23 @@ final class ListenSession {
             if let m = matcher.match(candidate, values: values) { found = (m, candidate); break }
         }
         guard let (match, used) = found else {
+            // Not a phrase TellMac knows: a sentence learned earlier, or the trained command model (D-013).
+            let text = Self.afterWakeWord(heard.best).map { $0.joined(separator: " ") }.flatMap { $0.isEmpty ? nil : $0 } ?? heard.best
+            if let steps = Learned.lookup(text) {
+                print("  Heard \"\(heard.best)\" → learned: \(PlanCommand.describe(steps))")
+                record(heard.best, steps.map(\.commandID).joined(separator: ">"), releasedAt, transcribed)
+                runPlan(steps, heard: heard.best)
+                return true
+            }
+            if let model = commandModel {
+                finishNow = false
+                panel(.working(heard.best))
+                Task { @MainActor in
+                    await self.planWithModel(model, text: text, heard: heard.best, releasedAt: releasedAt, transcribed: transcribed)
+                    self.finish()
+                }
+                return true
+            }
             print("  Heard \"\(heard.best)\": no command matches, so nothing was done.")
             panel(.nothing(heard: heard.best, why: "No command matches, so nothing was done"))
             record(heard.best, nil, releasedAt, transcribed)
@@ -334,6 +355,78 @@ final class ListenSession {
         return true
     }
 
+    // MARK: The trained command model (D-013)
+
+    var commandModel: CommandModel?
+
+    func loadCommandModel() {
+        let values = self.values, catalog = self.catalog
+        Task { @MainActor in
+            let start = Self.now()
+            do {
+                let model = try await CommandModel.load(catalog: catalog, values: values)
+                _ = try? await model.ask("open safari")  // warm-up
+                self.commandModel = model
+                print(String(format: "Command model ready (%.1f s): sentences TellMac doesn't know go to it.", (Self.now() - start) / 1000))
+            } catch {
+                print("  The command model isn't available (\(error)); only known phrases work.")
+            }
+        }
+    }
+
+    /// Asks the model; runs its plan when it is at least 95% sure, otherwise shows it and waits for a click
+    /// or ⌥Return (D-013). A plan that runs without error is learned for next time.
+    func planWithModel(_ model: CommandModel, text: String, heard: String, releasedAt: Double, transcribed: Double) async {
+        let u: (steps: [PlanStep], confidence: Double, how: String, modelMs: Double)
+        do {
+            u = try await ModelCommand.understand(text, matcher: matcher, values: values, model: model)
+        } catch {
+            print("  Command model: \(error)")
+            panel(.error("Command model: \(error)"))
+            return
+        }
+        let plan = PlanCommand.describe(u.steps)
+        record(heard, u.steps.isEmpty ? nil : u.steps.map(\.commandID).joined(separator: ">"), releasedAt, transcribed)
+        guard !u.steps.isEmpty else {
+            print(String(format: "  Heard \"%@\": no command fits, so nothing was done (model %.0f ms).", heard, u.modelMs))
+            panel(.nothing(heard: heard, why: "No TellMac command does that"))
+            return
+        }
+        let percent = Int((u.confidence * 100).rounded(.down))
+        print(String(format: "  Heard \"%@\" → %@ (model, %d%% sure, %.0f ms)", heard, plan, percent, u.modelMs))
+        var confirmed = false
+        if u.confidence < 0.95 {
+            let titles = u.steps.compactMap { catalog.command($0.commandID)?.title }.joined(separator: ", then ")
+            let answer = usePanel
+                ? Confirmation.askOnPanel(commandID: "model-plan", question: "\(titles)?", what: "TellMac is \(percent)% sure this is what you meant")
+                : Confirmation.askOnTerminal(commandID: "model-plan", prompt: "  TellMac is \(percent)% sure you meant: \(titles).")
+            guard answer != nil else {
+                print("  Not confirmed, so nothing was done.")
+                panel(.nothing(heard: heard, why: "Not confirmed, so nothing was done"))
+                return
+            }
+            confirmed = true
+        }
+        // Learned for next time only after a real run (not a dry run).
+        if runPlan(u.steps, heard: heard), u.confidence >= 0.95 || confirmed, !dryRun {
+            Learned.save(text, u.steps)
+        }
+    }
+
+    /// Runs a plan's steps with their safety levels; returns whether all of them ran.
+    @discardableResult
+    func runPlan(_ steps: [PlanStep], heard: String) -> Bool {
+        lastSaid = ""
+        let ok = PlanCommand.run(steps, catalog: catalog, runner: runner, say: { print("  " + $0) })
+        if ok {
+            let titles = steps.compactMap { catalog.command($0.commandID)?.title }.joined(separator: ", then ")
+            panel(.done(heard: heard, did: lastSaid.isEmpty ? titles : lastSaid.components(separatedBy: "\n")[0]))
+        } else {
+            panel(.nothing(heard: heard, why: "Stopped before finishing"))
+        }
+        return ok
+    }
+
     func record(_ heard: String, _ id: String?, _ releasedAt: Double, _ transcribed: Double) {
         let toStart = Self.now() - releasedAt
         entries.append(Entry(heard: heard, commandID: id, toStartMs: toStart, transcribeMs: transcribed - releasedAt))
@@ -368,6 +461,7 @@ enum Listen {
         var dryRun = false
         var usePanel = true
         var wake = false
+        var useModel = true
         var file: String?
         var i = 0
         while i < args.count {
@@ -375,6 +469,7 @@ enum Listen {
             case "--dry-run": dryRun = true
             case "--no-panel": usePanel = false
             case "--wake": wake = true
+            case "--no-model": useModel = false
             case "--file" where i + 1 < args.count: file = args[i + 1]; i += 1
             default: TellMac.fail("Unknown option for listen: \(args[i])")
             }
@@ -413,6 +508,7 @@ enum Listen {
                 try session.listener.startMicrophone()
                 try session.registerHotKey()
                 if wake { try session.startWake() }
+                if useModel { session.loadCommandModel() }
                 print("""
                     Ready\(dryRun ? " (dry run: commands are described, not run)" : ""). Hold ⌥Space, say a command, let go.
                     Commands act on the app in front. \(wake ? "Or say \"Hey Mac, …\" or \"TellMac, …\". \"Hey Mac, stop listening\" turns that off." : "Say \"start listening\" for always-on with \"Hey Mac\" / \"TellMac\".") Ctrl-C quits.

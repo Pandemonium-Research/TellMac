@@ -64,7 +64,9 @@ def main():
     sets = [a for a in args if a.endswith(".tsv")] or ["heldout.tsv", "cases.tsv"]
     others = [a for a in args if not a.endswith(".tsv")]
     adapter = others[0] if others else os.path.join(CACHE, "training", "adapters")
-    model, tok = load(MODEL, adapter_path=adapter)
+    # A merged model folder (no separate adapter) can be scored with TELLMAC_MODEL=<folder>.
+    merged = os.environ.get("TELLMAC_MODEL")
+    model, tok = load(merged) if merged else load(MODEL, adapter_path=adapter)
     def ask(sentence):
         """The model's calls, after TellMac's validator, with the lowest probability of any token it wrote."""
         prompt = tok.apply_chat_template([{"role": "developer", "content": SYSTEM}, {"role": "user", "content": sentence}],

@@ -9,6 +9,13 @@ let package = Package(
         .executable(name: "tellmac", targets: ["tellmac"]),
         .library(name: "TellMacCore", targets: ["TellMacCore"]),
     ],
+    dependencies: [
+        // The trained command model runs on the GPU with Apple's MLX (D-012, D-013). Building needs Xcode 27.2's
+        // Metal compiler: build with DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer (README).
+        .package(url: "https://github.com/ml-explore/mlx-swift-lm", .upToNextMinor(from: "3.32.3")),
+        // Reads the model's tokenizer (approved by the user with mlx-swift, 12 Dec 2026).
+        .package(url: "https://github.com/huggingface/swift-transformers", from: "1.3.0"),
+    ],
     targets: [
         // Part 1 (DECISIONS.md D-004): list every menu item of a running app.
         .executableTarget(name: "tellmac-menus", dependencies: ["TellMacCore"], path: "Sources/tellmac-menus"),
@@ -19,7 +26,18 @@ let package = Package(
             path: "Sources/TellMacCore",
             resources: [.process("Resources")]
         ),
-        .executableTarget(name: "tellmac", dependencies: ["TellMacCore"], path: "Sources/tellmac"),
+        // Part 3 (D-012, D-013): the trained FunctionGemma model, kept apart so TellMacCore stays light.
+        .target(
+            name: "TellMacModel",
+            dependencies: [
+                "TellMacCore",
+                .product(name: "MLXLLM", package: "mlx-swift-lm"),
+                .product(name: "MLXLMCommon", package: "mlx-swift-lm"),
+                .product(name: "Tokenizers", package: "swift-transformers"),
+            ],
+            path: "Sources/TellMacModel"
+        ),
+        .executableTarget(name: "tellmac", dependencies: ["TellMacCore", "TellMacModel"], path: "Sources/tellmac"),
         .testTarget(name: "TellMacCoreTests", dependencies: ["TellMacCore"], path: "tests/TellMacCoreTests"),
     ]
 )

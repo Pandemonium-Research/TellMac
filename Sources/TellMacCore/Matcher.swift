@@ -60,7 +60,7 @@ public struct SlotValues: Sendable {
     }
 
     /// The value to pass on for a slot, or nil when the words can't be that slot.
-    func value(_ slot: String, _ words: String, range: [Int]?) -> String? {
+    public func value(_ slot: String, _ words: String, range: [Int]?) -> String? {
         switch slot {
         case "app", "app1", "app2", "browser":
             return Self.find(words, in: apps, prefix: false)
@@ -138,6 +138,25 @@ public final class Matcher: Sendable {
     }
 
     static func normalizedText(_ text: String) -> String { normalize(text).joined(separator: " ") }
+
+    /// A sentence split at "and" / "then" into parts, as normalized text: "open safari and go to youtube"
+    /// → ["open safari", "go to youtube"].
+    public static func parts(of text: String) -> [String] {
+        let joins: [[String]] = [["and", "then"], ["and"], ["then"]]
+        let words = normalize(text)
+        var out: [[String]] = [[]]
+        var i = 0
+        while i < words.count {
+            if let j = joins.first(where: { i + $0.count <= words.count && Array(words[i..<(i + $0.count)]) == $0 }) {
+                if !out[out.count - 1].isEmpty { out.append([]) }
+                i += j.count
+                continue
+            }
+            out[out.count - 1].append(words[i])
+            i += 1
+        }
+        return out.filter { !$0.isEmpty }.map { $0.joined(separator: " ") }
+    }
 
     /// Polite words that may come before or after a command (T-009).
     static let leadingFillers = wakeForms + [["please"], ["can", "you"], ["could", "you"], ["would", "you"], ["will", "you"],

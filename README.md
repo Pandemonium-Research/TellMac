@@ -19,7 +19,7 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
   - **In progress: understanding free-form sentences** (D-011, D-012):
     - Apple's on-device model got 22 of 32 held-out sentences, with some confidently wrong actions (F-013).
     - Google's FunctionGemma 270M, trained on TellMac's commands on this Mac in about 10 minutes, got 25 of 32 in about 140 ms each (F-015).
-    - Next: bring it into `tellmac` itself (mlx-swift, D-013). This waits on an Xcode update, for its Metal compiler.
+    - It now runs inside `tellmac` (mlx-swift, D-013), 8-bit, about 60 ms per sentence. Sentences the fast matcher doesn't know go to it. Plans at least 95% sure run; others wait on the panel for a click or ⌥Return (T-013).
   - **Notch panel (D-014):** `tellmac listen` shows a small panel at the top centre with listening, what it heard and what it did. Confirm-level commands are confirmed there by a click or ⌥Return.
   - **Always-on (D-014):** `tellmac listen --wake`, or say "start listening". Say "Hey Mac, …" or "TellMac, …" without touching the keyboard; "Hey Mac, stop listening" turns it off. In tests, 12 of 12 wake words were heard and nothing triggered in 144 s of everyday speech (T-012).
 - The rest of the design is not decided.
@@ -37,6 +37,16 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
 - [`bench/speech/`](bench/speech/) and [`tests/speech/`](tests/speech/): the Part 3 speech engine comparison and its results.
 - [`tests/planner/`](tests/planner/): the sentences for testing free-form understanding (a frozen held-out set and a development set) and results.
 - [`training/`](training/): training data patterns and scripts for the small FunctionGemma model (D-012), with how the data is made.
+
+## Building
+
+TellMac needs **Xcode 27.2** with its Metal Toolchain (for the command model, D-013; setup in FINDINGS.md F-018). Either pass Xcode to each build, as below, or select it once with `sudo xcode-select -s /Applications/Xcode.app`.
+
+```sh
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+```
+
+The command model's files live in `~/Library/Caches/TellMac/models` and are made with the steps in [training/README.md](training/README.md).
 
 ## Part 1: list an app's menu items
 
@@ -67,6 +77,9 @@ swift build
 .build/debug/tellmac plan "open safari and go to youtube"   # free-form sentence → commands (Apple's model); --run to run
 .build/debug/tellmac plan-test tests/planner/heldout.tsv     # score the model on the frozen held-out sentences
 .build/debug/tellmac learned                    # sentences learned from the model; forget "<sentence>" removes one
+.build/release/tellmac model "what's the battery percentage"   # the trained command model: plan and how sure it is
+.build/release/tellmac model-test tests/planner/public.tsv     # score it on a test set (build with -c release first)
+.build/release/tellmac listen --wake           # fastest: the release build runs the model in about 60 ms (--no-model to leave it out)
 tests/run-unit-tests.sh                        # unit tests (works with only the Command Line Tools)
 ```
 

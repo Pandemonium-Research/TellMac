@@ -32,7 +32,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
       - the user's live test.
   - Done (D-014): the notch panel in `tellmac listen` (T-011).
   - Done (D-014): always-on listening with "Hey Mac" / "TellMac" (T-012). Still to check: the user's own voice, a longer false-trigger test with a podcast playing, and battery drain over an hour.
-  - In progress: the trained model inside TellMac (D-013). Xcode 27.2 is updated and its licence and first-launch components are installed; its Metal compiler is downloading. Then mlx-swift.
+  - Done (D-013): the trained model inside TellMac, through mlx-swift (T-013). Next: the user's own voice with it; one build command (an Xcode-selected toolchain or a script); then the TellMac.app and .dmg (D-014).
   - Open questions from the comparison:
     - whether a long-lived Apple analyzer makes the custom vocabulary fast;
     - a more forgiving matcher ("Wi-Fi of" → "wi-fi off");

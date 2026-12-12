@@ -51,6 +51,20 @@ On the 32 frozen held-out sentences, through TellMac's pipeline: 25 right, 5 wro
 
 Training took about 10 minutes on this Mac, and the adapter is 7.3 MB. Details: FINDINGS.md F-015, [results](../tests/planner/results/2026-12-12-functiongemma.txt).
 
+## Using it in TellMac
+
+Merge the trained add-on into the model and make the 8-bit copy TellMac loads (D-013):
+
+```sh
+C=~/Library/Caches/TellMac; V=$C/venv/bin
+$V/mlx_lm.fuse --model $C/models/functiongemma-270m-it-bf16 --adapter-path $C/training/adapters --save-path $C/models/tellmac-functiongemma-bf16
+$V/mlx_lm.convert --hf-path $C/models/tellmac-functiongemma-bf16 --mlx-path $C/models/tellmac-functiongemma-8bit -q --q-bits 8
+```
+
+`TELLMAC_MODEL=<folder> …/python training/eval.py heldout.tsv public.tsv` scores a merged folder. On 12 Dec 2026:
+- 8-bit: held-out 25 of 32, public 136 of 182, 70 ms;
+- full precision: 25 and 139, 95 ms.
+
 ## Licences
 
 - **FunctionGemma:** Gemma terms of use.
