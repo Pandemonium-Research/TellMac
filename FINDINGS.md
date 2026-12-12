@@ -521,6 +521,11 @@ Decision D-016; test T-015.
 - **Typing with no text field focused is refused,** so letters can't trigger an app's single-key shortcuts.
 - **TextEdit's find bar** only appears to Accessibility while it is open. TextEdit renames an unsaved document after its first line ("Untitled Text Edit Document").
 - **A search field's old text is replaced** (⌘A first). Other fields are added to, so a draft in a chat box isn't lost.
+- **Electron apps (the Claude app) and the keyboard focus:**
+  - macOS's system-wide "focused element" (and "focused app") can come back empty while the app is in front. Asked directly, the app does report its focused element.
+  - `Typing.focused()` now asks the front app when the system-wide answer is empty.
+- **Electron apps build their Accessibility tree only after being asked** (`AXManualAccessibility`). So the first look can find almost nothing: 3 items in Claude's window, then 48 a moment later.
+- **The Claude app** took more than 12 s from launch to show its prompt box (T-015).
 
 ## F-021 · Clicking inside windows through Accessibility (measured, 12 Dec 2026)
 Decision D-018; test T-016.

@@ -77,8 +77,11 @@ public enum Typing {
     }
 
     /// The element with the keyboard focus, system-wide.
+    /// Electron apps (Claude, Slack…) may not report it system-wide; then the front app's own answer (F-020).
     static func focused() -> AXUIElement? {
-        AX.element(AXUIElementCreateSystemWide(), kAXFocusedUIElementAttribute)
+        if let e = AX.element(AXUIElementCreateSystemWide(), kAXFocusedUIElementAttribute) { return e }
+        guard let app = AX.frontApp() else { return nil }
+        return AX.element(AX.application(app), kAXFocusedUIElementAttribute)
     }
 
     /// What a field says about itself: its title, description, placeholder, help and identifier.

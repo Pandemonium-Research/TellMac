@@ -389,6 +389,14 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
     - it only looks in the assistant's own app, or in the browser that opens the assistant's page;
     - just before typing, it checks again that this app is in front and has the keyboard focus.
   - **Live run, 12 Dec 2026:** ⚠️ Claude opened, but its window showed only an "out of date, update Claude" screen with no prompt box. TellMac stopped with "couldn't find Claude's prompt box", and nothing was typed or sent. Claude was quit again afterwards.
+  - **Retry the same evening, with the user's go-ahead:** ✅ after two fixes.
+    - **The "out of date" screen** was Claude still loading, plus an update notice in the corner. Once loaded, the app had its prompt box ("Write your prompt to Claude"), with plain Claude chosen rather than Code. No update was needed.
+    - **Try 2:** stopped by the new check, with nothing typed.
+    - **Try 3:** stopped by the new check, with nothing typed. Claude was in front, but macOS's system-wide "focused element" was empty, though Claude itself reported its prompt box as focused.
+      - Fix: when the system-wide answer is empty, ask the front app.
+    - **Try 4:** ✅ "Asked Claude in Claude", 1.7 s. Claude's window then showed the question and "Lima".
+    - **Also changed:** when the assistant's app isn't running yet, TellMac now waits up to 30 s for the prompt box, instead of 12 s.
+    - The Claude app was left open, showing the answer.
 - **Typing mode:** not yet run live.
 - **The user's typing test, 12 Dec 2026** (conversation mode, YouTube open in Safari):
   - **Failures:**

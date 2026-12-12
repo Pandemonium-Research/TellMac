@@ -583,6 +583,8 @@ extension Builtins {
         ]
         guard let target = targets[assistant] else { throw RunError.badSlot("no assistant called \(assistant)") }
         var appName: String
+        // An app that has to start first can take 20 s or more to show its prompt box (T-015).
+        let wasRunning = target.bundle.map { !NSRunningApplication.runningApplications(withBundleIdentifier: $0).isEmpty } ?? true
         // The only app TellMac will type the question into: the assistant's own, or the browser that opens its page.
         let expected: String?
         if let bundle = target.bundle, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundle) {
@@ -597,7 +599,7 @@ extension Builtins {
         }
         guard let expected else { throw RunError.failed("couldn't tell which app opens \(assistant)") }
         // Wait for the prompt box (an app or page can take a few seconds to be ready).
-        let deadline = Date().addingTimeInterval(12)
+        let deadline = Date().addingTimeInterval(wasRunning ? 12 : 30)
         var field: AXUIElement?
         var front: NSRunningApplication?
         while Date() < deadline {
@@ -612,10 +614,14 @@ extension Builtins {
         AXUIElementSetAttributeValue(field, kAXFocusedAttribute as CFString, kCFBooleanTrue)
         RunLoop.current.run(until: Date().addingTimeInterval(0.3))
         // Checked again just before typing: the same app in front, and the keyboard focus inside it.
+        let nowFront = AX.frontApp()
+        guard nowFront?.processIdentifier == front.processIdentifier else {
+            throw RunError.failed("\(nowFront?.localizedName ?? "another app") came in front of \(appName) before typing, so nothing was typed")
+        }
         var focusPid: pid_t = 0
-        guard AX.frontApp()?.processIdentifier == front.processIdentifier, let focused = Typing.focused(),
-              AXUIElementGetPid(focused, &focusPid) == .success, focusPid == front.processIdentifier else {
-            throw RunError.failed("\(appName) wasn't in front when it was time to type, so nothing was typed")
+        guard let focused = Typing.focused(), AXUIElementGetPid(focused, &focusPid) == .success, focusPid == front.processIdentifier else {
+            let owner = focusPid == 0 ? "nothing" : NSRunningApplication(processIdentifier: focusPid)?.localizedName ?? "pid \(focusPid)"
+            throw RunError.failed("the keyboard focus wasn't in \(appName) (it was in \(owner)), so nothing was typed")
         }
         Keys.type(question)
         RunLoop.current.run(until: Date().addingTimeInterval(0.3))
