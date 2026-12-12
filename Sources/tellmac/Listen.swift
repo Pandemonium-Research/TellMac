@@ -469,6 +469,7 @@ final class ListenSession {
     func endConversation(why: String) {
         guard conversationOn else { return }
         conversationOn = false
+        if usePanel { NumberOverlay.shared.hide() }
         conversationTimer?.invalidate()
         conversationTimer = nil
         if !wakeOn {

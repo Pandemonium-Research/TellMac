@@ -49,6 +49,8 @@ enum Builtins {
         case .run:
             break
         }
+        // Numbers on screen go stale once anything is clicked.
+        NumberOverlay.shared.hide()
         Clicking.click(t)
         runner.say("Clicked \(what).")
     }
@@ -302,7 +304,7 @@ enum Builtins {
             try Self.clickSafely(t, command: command, app: app, runner: runner)
         case "click-position":
             guard let app = AX.frontApp() else { throw RunError.failed("no app is in front") }
-            let spoken = try slot("ordinal")
+            guard let spoken = slots["ordinal"] ?? slots["index"] else { throw RunError.badSlot("say which one") }
             let n = spoken == "last" ? -1 : spoken == "second last" ? -2 : Int(spoken) ?? 1
             guard let t = Clicking.find(ordinal: n, thing: slots["thing"], area: slots["area"], in: app) else {
                 throw RunError.notFound("couldn't find a list\(slots["area"].map { " on the \($0)" } ?? "") with that many items in \(Apps.name(app))")
@@ -310,12 +312,12 @@ enum Builtins {
             try Self.clickSafely(t, command: command, app: app, runner: runner)
         case "show-numbers":
             guard let app = AX.frontApp() else { throw RunError.failed("no app is in front") }
-            let list = Array(Clicking.targets(in: app).prefix(300))
+            let list = Clicking.numberable(in: app)
             guard !list.isEmpty else { throw RunError.notFound("found nothing to click in \(Apps.name(app))'s window") }
             Clicking.numbered = list
             Clicking.numberedApp = app.processIdentifier
             if NumberOverlay.enabled {
-                NumberOverlay.shared.show(list)
+                NumberOverlay.shared.show(list, for: app.processIdentifier)
                 say("Showing \(list.count) numbers. Say “click” and a number, or “hide numbers”.")
             } else {
                 for (i, t) in list.enumerated() { say("\(i + 1)  \(Clicking.name(t))  (\(t.role.replacingOccurrences(of: "AX", with: "")))") }
@@ -331,7 +333,7 @@ enum Builtins {
             if list.isEmpty || Clicking.numberedApp != app.processIdentifier {
                 // Badges are only on screen while TellMac listens; without them a number would be a guess.
                 if NumberOverlay.enabled { throw RunError.failed("no numbers are showing for \(Apps.name(app)); say “show numbers” first") }
-                list = Array(Clicking.targets(in: app).prefix(300))
+                list = Clicking.numberable(in: app)
             }
             guard list.indices.contains(n - 1) else { throw RunError.notFound("there's no number \(n); the numbers go up to \(list.count)") }
             NumberOverlay.shared.hide()

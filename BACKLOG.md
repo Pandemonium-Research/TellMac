@@ -70,7 +70,16 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - the user watches `tellmac panel-demo` and a real session;
   - check that live words don't slow the time from the end of speech to the text;
   - a Settings window in TellMac.app, starting with the caption style.
-- **From the user's live test, 12 Dec 2026 (TESTS T-017):** the heading rows in Notes lists; "top left"; the phrasings "show me number badges", "and send" and "select …"; fuzzy name matching (spoken units, misheard words); "search for …" on the site in front; "type in the search bar" (focus the field); a last-clause fallback after commas; a "look again" for Electron and Spotify trees; "what do you see on the screen".
+- **From the user's live tests, 12 Dec 2026 (TESTS T-017, T-018):**
+  - Done (T-018): heading rows in Notes; "top left"; "show me number badges"; looser name matching; "note one".
+  - Still open:
+    - "and send" and "select …";
+    - "search for …" on the site in front;
+    - "type in the search bar" (put the cursor there);
+    - a fallback to the last clause after commas;
+    - a "look again" for Electron and Spotify trees;
+    - "what do you see on the screen" (only "what can I click" for now).
+- **README:** re-add the pill, live words, `tellmac settings`, typing, clicking, `panel-demo`, `panel-preview` and `targets` if the marketing session's rewrite dropped them.
 - **A nicer-looking pill** (the user, 12 Dec 2026: "after functionality is good"). Ideas for the user to choose from:
   - grow out of the notch with a smooth spring animation instead of fading in;
   - a live sound-level wave while listening;

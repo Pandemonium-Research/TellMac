@@ -115,14 +115,23 @@ public struct SlotValues: Sendable {
             guard !w.isEmpty, w.count <= 6, Numbers.parse(words) == nil else { return nil }
             let first = w[0] == "the" && w.count > 1 ? w[1] : w[0]
             if let n = Clicking.ordinals[first], !(["one", "two", "three"].contains(first)), n != 0 { return nil }
+            // "note one", "the email 3 on the left": a position, not a name.
+            let rest = w[0] == "the" ? Array(w.dropFirst()) : w
+            if rest.count >= 2, Clicking.thingWords.contains(rest[0]), Numbers.parse(rest[1] == "number" && rest.count > 2 ? rest[2] : rest[1]) != nil { return nil }
             return words
+        case "index":
+            guard let n = Numbers.parse(words), (1...50).contains(n) else { return nil }
+            return String(n)
         case "ordinal":
             guard let n = Clicking.ordinals[words] else { return nil }
             return n == -1 ? "last" : n == -2 ? "second last" : String(n)
         case "thing":
             let w = Set(words.split(separator: " ").map(String.init))
             guard (1...2).contains(w.count), w.isDisjoint(with: ["tab", "tabs", "desktop", "space", "window", "windows", "display",
-                                                                 "screen", "app", "download", "screenshot"]) else { return nil }
+                                                                 "screen", "app", "download", "screenshot", "number"]),
+                  // "the last one" is fine; numbers, positions and sides belong to their own slots.
+                  !w.contains(where: { ($0 != "one" && Numbers.parse($0) != nil) || Clicking.ordinals[$0] != nil || Clicking.areas.contains($0) })
+            else { return nil }
             return words
         case "area":
             return Clicking.areas.contains(words) ? words : nil

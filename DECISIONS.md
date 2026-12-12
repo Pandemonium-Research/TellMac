@@ -278,6 +278,21 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - **Which list "the first …" means:** the list named like the thing said ("note" → a list described as Notes); else the list on the side said; else the largest list. On a web page: its links in reading order, without the page's top 64 points (the header) and, unless "on the left" is said, its left column.
   - **Badges** stay a minute, or until a click by number or "hide numbers". While they show, a number alone ("seven") clicks.
   - **`tellmac run click-number`** without badges numbers the items the same way, for testing.
+- **Changed after the user's tests (12 Dec 2026, T-018):**
+  - **Badges:**
+    - they belong to the app they were made for, and go away as soon as another app comes in front or that app quits;
+    - they also go away after any click, when conversation mode ends, on "hide numbers", or after a minute;
+    - each badge draws its own number, so "12" is never cut to "1";
+    - they're numbered in reading order: top to bottom, then left to right.
+  - **Headings in lists are skipped when counting.** A row holding one line of text that is clearly shorter than most rows, in a list where most rows hold more, is a heading ("Previous 7 Days", "October" in Notes).
+  - **Positions said as a number:** "note one", "email 3 on the left". Also "move to the first note" and "the top left note" (position, side, thing).
+  - **Names found more loosely:**
+    - symbols said as words ("H=40" ↔ "H equal to 40");
+    - units written short ("centimetre" ↔ "cm");
+    - kinds of thing left out ("… note", "… playlist");
+    - words spelt or sounding nearly the same ("Duranda" ↔ "Dhurandhar");
+    - at least two thirds of the spoken words must fit a label.
+  - **More ways to ask for the badges:** "show me number badges", "what can I click".
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.

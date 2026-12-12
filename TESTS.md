@@ -23,6 +23,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-015 | Typing into fields (D-016) | Scripted (TextEdit) + unit tests | 12 Dec 2026 | ⚠️ Typing and typing into the find field work; typing mode and "ask …" not yet run live |
 | T-016 | Clicking inside windows (D-018) | Scripted (test page in background Safari, Activity Monitor read-only) + unit tests | 12 Dec 2026 | ⚠️ By name, by position and clicking work; the number badges, the panel question for risky buttons and Chrome pages not yet run live |
 | T-017 | The pill design pass (D-017) | Pictures drawn off screen + unit tests; the user's live test log for T-015/T-016 | 12 Dec 2026 | ⚠️ All nine states drawn and checked, with and without a notch; the animation and the wave not yet seen live |
+| T-018 | Badges and clicking in Notes, from the user's tests (D-018) | The user's live log and screenshots + unit tests + read-only checks | 12 Dec 2026 | ⚠️ Fixed and unit-tested; not yet re-run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -475,12 +476,41 @@ Recorded without the names or note titles it contained.
   1. **"Wait, not texted it, yes, open Notes app"** went to the model at 58% and was asked about. The fallback tries only the last *sentence*, not the last clause after a comma.
   2. **"Go to the top left note" / "click on the first note"** clicked the "Previous 7 Days" heading row in Notes, so every note number was one off. "Top left" was read as the thing "left note".
   3. **"Select previous seven days"**, **"show me number badges"** and **"and send"** aren't phrasings TellMac knows.
-  4. **Names didn't match a note's title:** "click on <a note's title with a size in it>", where "70 centimetre" was said and the title has "cm", and one word was misheard, and a Spotify playlist name. Spotify may also need the "look again" for its tree (F-020).
+  4. **Names didn't match a note's title:** "click on <a note's title with a size in it>", where "40 centimetre" was said and the title has "cm", and one word was misheard, and a Spotify playlist name. Spotify may also need the "look again" for its tree (F-020).
   5. **"Search for MrBeast's latest video" with YouTube in front** searched Google. Only "open YouTube and …" in one sentence searches YouTube.
   6. **"Type in the search bar, MrBeast"** and **"type in the search bar"** typed into the cursor's field ("in the search bar …") instead of using the search bar.
   7. **"What do you see on the screen?" / "what options do you see in Spotify?"** have no command. "Show numbers" is the nearest.
   8. **"Close it"** → close window (model, 69%): no result line followed in the log.
 - **Also:** my live "ask Claude" retries ran during this test and brought Claude forward. The user noted it was "conflicting with mine". On-screen tests now check first that the user isn't testing.
+
+## T-018 · Badges and clicking in Notes, from the user's tests (D-018)
+- **The user's screenshots after "show numbers" in Notes:**
+  - the badges stayed after Notes was quit and VS Code came in front;
+  - their numbers were unreadable ("12" showed as "1", others as stray marks);
+  - the numbers were in no clear order.
+  - From the log, the badges were up at 23:27:40 and gone by 23:29:11 (the minute's timer), but they should have gone when Notes quit.
+- **The user's log (conversation mode, Notes):**
+  - "Move to the first note" → no command;
+  - "Click on <a note's title with "=" and a size in it>" → no name found (the note is titled with "H=40 cm");
+  - "Click on note one" and "click on note one on the left" → read as names, so not found;
+  - "Show numbers" → 30 numbers;
+  - **Live words added no delay:** median 73 ms from letting go to the command starting.
+- **Fixed:**
+  - badges hide on an app switch, the app quitting, any click and the end of conversation mode; each badge draws its own number; numbering is in reading order;
+  - heading rows are skipped;
+  - "note one" is a position; "move to …" and "the top left note" are understood;
+  - names are compared with symbols, units and near-spellings allowed;
+  - "show me number badges" and "what can I click" are understood.
+- **Read-only checks on Notes (opened in the background, nothing clicked, no note text printed, quit afterwards):**
+  - "move to the first note", "click on note one" and "go to the top left note" all reached the same row, the first note;
+  - "click on the second note" reached the next note, past the heading between them.
+- **Name matching** couldn't be checked against Notes: a window opened in the background reports a zero size (F-024). It's checked with made-up labels instead.
+- **Unit tests:** 56 pass. New:
+  - the log's sentences;
+  - "click the last one" (it briefly broke when "one" counted as a number) and "go to the top left note";
+  - writing names the same way ("H=40 cm" ↔ "H equal to 40 centimetre");
+  - near-spellings, and a name not on screen finding nothing.
+- **New tool:** `tellmac targets <app> --why "<name>"` shows, for each item, only which of the spoken words its label has (other words as ·).
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

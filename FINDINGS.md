@@ -557,3 +557,13 @@ Test T-017.
 - **The wake word arrives a word at a time** ("Hey" before "Mac"). A caption that could be the start of a wake word is hidden.
 - **Not measured yet:** whether live words add to the time from the end of speech to the text (it was 50–100 ms).
 
+## F-024 · Lists with headings, and finding names on screen (12 Dec 2026)
+Test T-018.
+- **Notes' list of notes is one table** ("My Notes as List") with headings mixed in as ordinary rows:
+  - a heading row holds 1 line of text and is 40 points tall;
+  - a note row holds 4 lines (title, date, preview, folder) and is 68 points tall;
+  - both kinds can be selected, so being selectable doesn't tell them apart; their shape does.
+- **What a note row's label holds:** its title, date and the start of the note. A spoken name has to be compared word by word, with symbols and units written the way they're said ("H=40 cm" was said "H equal to 40").
+- **The badges' numbers were cut short:** a text label sized exactly to its text clips the second digit. The badge now draws its own number.
+- **A Notes window opened in the background** (`open -g`) can report a zero-size frame to Accessibility, so read-only checks against it aren't reliable. Use made-up labels in unit tests instead.
+

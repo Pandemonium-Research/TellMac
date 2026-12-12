@@ -208,8 +208,8 @@ Rules for commands found automatically, such as menu items:
 | Command | Say | How | Safety | Seen in |
 |---|---|---|---|---|
 | Click by name | click [on] [the] {label}\|press the {label} button\|open the {label} link | `ax` press; a real click if it can't be pressed | run; risky names ask first (D-007) | VC |
-| Click by position | open\|click\|select the {first\|second\|top\|last…} {thing} [on the left\|right\|in the sidebar] | `ax`: the nth row of a list, or the nth link on a web page | run; risky names ask first | mac |
-| Show / hide numbers | show [the] numbers\|hide [the] numbers | badges over everything clickable | run | VC |
+| Click by position | open\|click\|select\|move to the {first\|second\|top\|last…} [left\|right] {thing} [on the left\|right\|in the sidebar]; {thing} [number] {n} ("note one") | `ax`: the nth row of a list, or the nth link on a web page | run; risky names ask first | mac |
+| Show / hide numbers | show [me] [the] numbers\|number badges\|what can i click; hide [the] numbers | badges over everything clickable | run | VC |
 | Click a number | click {n}\|number {n} (or just the number while they show) | `ax` press | run; risky names ask first | VC |
 
 ## 14. TellMac itself

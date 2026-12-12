@@ -108,7 +108,69 @@ public enum Clicking {
 
     // MARK: By name
 
-    static let noise: Set<String> = ["the", "a", "an", "on", "button", "link", "tab", "checkbox", "box", "icon", "item", "option"]
+    public static let noise: Set<String> = ["the", "a", "an", "on", "button", "link", "tab", "checkbox", "box", "icon", "item", "option",
+                                     "note", "chat", "playlist", "song", "file", "folder", "email", "message", "video", "called", "named"]
+
+    /// Kinds of things said with a number ("note one", "email 3"): a position, not a name.
+    public static let thingWords: Set<String> = ["note", "notes", "email", "emails", "result", "results", "item", "items", "video",
+                                                 "videos", "message", "messages", "file", "files", "chat", "chats", "row", "entry",
+                                                 "song", "songs", "playlist", "link", "links", "folder", "photo", "conversation", "one"]
+
+    static let units: [String: String] = [
+        "centimetre": "cm", "centimetres": "cm", "centimeter": "cm", "centimeters": "cm",
+        "millimetre": "mm", "millimetres": "mm", "millimeter": "mm", "millimeters": "mm",
+        "metre": "m", "metres": "m", "meter": "m", "meters": "m", "kilometre": "km", "kilometres": "km",
+        "kilometer": "km", "kilometers": "km", "kilogram": "kg", "kilograms": "kg", "kilo": "kg", "kilos": "kg",
+        "gram": "g", "grams": "g", "percent": "%", "per cent": "%",
+    ]
+
+    /// Words for comparing a spoken name with a label: symbols said as words ("H=40" ↔ "H equal to 40"), units
+    /// written short ("centimetre" ↔ "cm"), numbers as digits, and numbers apart from letters ("40cm" → "40 cm").
+    public static func canonical(_ text: String) -> [String] {
+        var t = text.lowercased()
+        for (a, b) in [("=", " equals "), ("&", " and "), ("+", " plus "), ("%", " percent "), ("@", " at ")] {
+            t = t.replacingOccurrences(of: a, with: b)
+        }
+        t = t.replacingOccurrences(of: #"(\d)([a-z])"#, with: "$1 $2", options: .regularExpression)
+        t = t.replacingOccurrences(of: #"([a-z])(\d)"#, with: "$1 $2", options: .regularExpression)
+        var out: [String] = []
+        for w in Matcher.normalize(t) {
+            var v = units[w] ?? w
+            if v == "equal" || v == "equals" || v == "is" && out.last == "equals" { v = "equals" }
+            if v == "to", out.last == "equals" { continue }          // "equal to"
+            if v == "equals", out.last == "equals" { continue }
+            if let n = Numbers.parse(v), Int(v) == nil, !["a", "an"].contains(v) { v = String(n) }
+            out.append(v)
+        }
+        return out
+    }
+
+    /// How alike two words are: 1 when the same, by spelling (edits) otherwise.
+    static func similarity(_ a: String, _ b: String) -> Double {
+        let x = Array(a), y = Array(b)
+        guard !x.isEmpty, !y.isEmpty else { return 0 }
+        var row = Array(0...y.count)
+        for i in 1...x.count {
+            var prev = row[0]
+            row[0] = i
+            for j in 1...y.count {
+                let cur = row[j]
+                row[j] = min(row[j] + 1, row[j - 1] + 1, prev + (x[i - 1] == y[j - 1] ? 0 : 1))
+                prev = cur
+            }
+        }
+        return 1 - Double(row[y.count]) / Double(max(x.count, y.count))
+    }
+
+    /// Whether a spoken word fits a label's word: the same, or (for longer words) spelt or sounding nearly the same.
+    public static func fits(_ spoken: String, _ label: String) -> Bool {
+        if spoken == label { return true }
+        guard spoken.count >= 4, label.count >= 4 else { return false }
+        if label.hasPrefix(spoken) || spoken.hasPrefix(label) { return true }
+        if similarity(spoken, label) >= 0.7 { return true }
+        let a = Matcher.soundKey(spoken), b = Matcher.soundKey(label)
+        return a.count >= 3 && b.count >= 3 && (a == b || a.hasPrefix(b) || b.hasPrefix(a))
+    }
 
     /// The best target for a spoken name: the same words, then a label holding all of them (fewest extra
     /// words first), then a label inside what was said, then one word that sounds the same.
@@ -116,19 +178,25 @@ public enum Clicking {
         best(named: spoken, among: targets(in: app))
     }
 
+    /// The best target for a spoken name. Exact words first; then labels holding all the spoken words (fewest
+    /// extra words first); then labels holding most of them, with words spelt or sounding nearly the same
+    /// ("Duranda" ↔ "Dhurandhar"): at least two thirds of the spoken words must fit.
     public static func best(named spoken: String, among list: [Target]) -> Target? {
-        let want = Matcher.normalize(spoken).filter { !noise.contains($0) }
+        let want = canonical(spoken).filter { !noise.contains($0) }
         guard !want.isEmpty else { return nil }
         var best: (Target, Double)?
         for t in list where !t.label.isEmpty {
-            let words = Matcher.normalize(t.label)
+            let words = canonical(t.label)
             guard !words.isEmpty else { continue }
             var score = 0.0
             if words == want { score = 4 }
             else if Set(want).isSubset(of: Set(words)) { score = 2 + 1 / Double(words.count) }
-            else if Set(words).isSubset(of: Set(want)) { score = 1.5 }
-            else if want.count == 1, want[0].count >= 4, words.contains(where: { $0.hasPrefix(want[0]) }) { score = 1.2 }
-            else if want.count == 1, words.contains(where: { $0.count >= 4 && Matcher.soundKey($0) == Matcher.soundKey(want[0]) }) { score = 1 }
+            else if Set(words).isSubset(of: Set(want)), words.count * 2 >= want.count { score = 1.5 }
+            else {
+                let fitting = want.filter { w in words.contains { fits(w, $0) } }.count
+                let share = Double(fitting) / Double(want.count)
+                if share >= 0.66 { score = share + 0.1 / Double(words.count) }
+            }
             if score > (best?.1 ?? 0) { best = (t, score) }
         }
         return best?.0
@@ -169,6 +237,7 @@ public enum Clicking {
                 if items.isEmpty { items = elements(e, kAXRowsAttribute) }
                 if items.isEmpty { items = AX.children(e) }
                 items = items.filter { frame($0).map { $0.height > 4 && clip.contains(CGPoint(x: $0.midX, y: $0.midY)) } ?? false }
+                items = withoutHeadings(items)
                 let name = [e, parent].compactMap { $0 }.flatMap { x in
                     [kAXDescriptionAttribute, kAXTitleAttribute, kAXIdentifierAttribute].compactMap { AX.string(x, $0) }
                 }.joined(separator: " ")
@@ -177,6 +246,28 @@ public enum Clicking {
             queue += AX.children(e)
         }
         return (out, web)
+    }
+
+    /// Lists grouped under headings ("Previous 7 Days", "October" in Notes): a heading row holds one line of text
+    /// and is clearly shorter than most rows, which hold more. Those rows aren't counted (T-018).
+    static func withoutHeadings(_ rows: [AXUIElement]) -> [AXUIElement] {
+        guard rows.count >= 3 else { return rows }
+        func lines(_ e: AXUIElement) -> Int {
+            var n = 0
+            var queue = AX.children(e).map { ($0, 1) }
+            while !queue.isEmpty, n < 6 {
+                let (c, depth) = queue.removeFirst()
+                if AX.string(c, kAXRoleAttribute) == "AXStaticText" { n += 1 }
+                if depth < 4 { queue += AX.children(c).map { ($0, depth + 1) } }
+            }
+            return n
+        }
+        let info = rows.map { (row: $0, lines: lines($0), height: frame($0)?.height ?? 0) }
+        let heights = info.map(\.height).sorted()
+        let typical = heights[heights.count / 2]
+        let multiLine = info.filter { $0.lines >= 2 }.count
+        guard multiLine * 2 >= info.count else { return rows }  // most rows have more than one line
+        return info.filter { !($0.lines <= 1 && $0.height < typical * 0.8) }.map(\.row)
     }
 
     /// The item at a position: the nth item of the list named like the thing ("note" → the Notes list), else of
@@ -256,6 +347,15 @@ public enum Clicking {
     }
 
     // MARK: Numbers on screen
+
+    /// The targets to number, in reading order: rows of 12 points from the top, then left to right (at most 300).
+    public static func numberable(in app: NSRunningApplication) -> [Target] {
+        let sorted = targets(in: app).sorted { a, b in
+            let ra = Int(a.frame.minY / 12), rb = Int(b.frame.minY / 12)
+            return ra != rb ? ra < rb : a.frame.minX < b.frame.minX
+        }
+        return Array(sorted.prefix(300))
+    }
 
     /// The targets shown with numbers, and the app they belong to (Builtins "show-numbers").
     nonisolated(unsafe) public static var numbered: [Target] = []

@@ -35,6 +35,18 @@ enum DevTools {
         guard AX.isTrusted(prompt: false) else { print("TellMac needs the Accessibility permission."); exit(1) }
         let start = Date()
         let press = args.contains("--click")
+        // --why "<name>": for each item, which of the spoken name's words its label has (other words shown as ·),
+        // to see why a name didn't match without printing what's on screen.
+        if let i = args.firstIndex(of: "--why"), i + 1 < args.count {
+            let want = Clicking.canonical(args[i + 1]).filter { !Clicking.noise.contains($0) }
+            for t in Clicking.targets(in: app) {
+                let words = Clicking.canonical(t.label)
+                let shown = words.prefix(12).map { w in want.contains(w) ? w : (want.contains { Clicking.fits($0, w) } ? "~" + w : "·") }
+                print("\(t.role.replacingOccurrences(of: "AX", with: ""))\t\(words.count) words\t\(shown.joined(separator: " "))")
+            }
+            print("spoken words: \(want)")
+            exit(0)
+        }
         let args = args.filter { $0 != "--click" }
         if args.count > 1 {
             let text = args.dropFirst().joined(separator: " ")
@@ -43,10 +55,10 @@ enum DevTools {
             switch m.command.id {
             case "click-named": found = Clicking.find(named: m.slots["label"] ?? "", in: app)
             case "click-position":
-                let o = m.slots["ordinal"] ?? "1"
+                let o = m.slots["ordinal"] ?? m.slots["index"] ?? "1"
                 found = Clicking.find(ordinal: o == "last" ? -1 : o == "second last" ? -2 : Int(o) ?? 1, thing: m.slots["thing"], area: m.slots["area"], in: app)
             case "click-number":
-                let list = Clicking.targets(in: app)
+                let list = Clicking.numberable(in: app)
                 let n = Numbers.parse(m.slots["n"] ?? "") ?? 0
                 found = list.indices.contains(n - 1) ? list[n - 1] : nil
             default: print("\(m.command.id) isn't a clicking command"); exit(1)
@@ -62,8 +74,8 @@ enum DevTools {
                 print("  clicked")
             }
         } else {
-            let list = Clicking.targets(in: app)
-            for (i, t) in list.prefix(300).enumerated() { print("\(i + 1)\t\(t.role.replacingOccurrences(of: "AX", with: ""))\t\(Clicking.name(t))") }
+            let list = Clicking.numberable(in: app)
+            for (i, t) in list.enumerated() { print("\(i + 1)\t\(t.role.replacingOccurrences(of: "AX", with: ""))\t\(Clicking.name(t))") }
             print(String(format: "%d targets (%.0f ms)", list.count, Date().timeIntervalSince(start) * 1000))
         }
     }

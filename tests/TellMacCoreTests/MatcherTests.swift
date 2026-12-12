@@ -2,6 +2,7 @@
 
 import Testing
 @testable import TellMacCore
+import ApplicationServices
 
 @Suite struct MatcherTests {
     static let catalog = try! Catalog.bundled()
@@ -80,6 +81,14 @@ import Testing
         ("click 7", "click-number"),
         ("click seven", "click-number"),
         ("number twelve", "click-number"),
+        // From the user's Notes test (T-018):
+        ("Move to the first note.", "click-position"),
+        ("Click on note one.", "click-position"),
+        ("Click on note one on the left.", "click-position"),
+        ("open email 3", "click-position"),
+        ("Click on number 3.", "click-number"),
+        ("Go to the top left note.", "click-position"),
+        ("show me number badges", "show-numbers"),
         // Not clicking:
         ("press enter", "press-enter"),
         ("open a new tab", "new-tab"),
@@ -246,6 +255,39 @@ import Testing
                 == "→ Click the second note")
         // Words that match nothing yet stay as words.
         #expect(LiveCaption.caption("open the pod bay", style: .intent, matcher: MatcherTests.matcher, values: values) == "open the pod bay")
+    }
+}
+
+/// Matching a spoken name to an on-screen label (D-018, T-018). Labels here are made-up stand-ins.
+@Suite struct ClickNameTests {
+    @Test func symbolsAndUnits() {
+        #expect(Clicking.canonical("H=40 cm Monday") == ["h", "equals", "40", "cm", "monday"])
+        #expect(Clicking.canonical("H equal to 40 centimetre") == ["h", "equals", "40", "cm"])
+        #expect(Clicking.canonical("Box 40cm") == ["box", "40", "cm"])
+    }
+
+    @Test func nearlyTheSame() {
+        #expect(Clicking.fits("duranda", "dhurandhar"))
+        #expect(Clicking.fits("inspect", "inspector"))
+        #expect(!Clicking.fits("send", "save"))
+    }
+
+    @Test func spokenNamesFindLabels() {
+        let dummy = AXUIElementCreateApplication(0)
+        func row(_ label: String) -> Clicking.Target { Clicking.Target(element: dummy, label: label, role: "AXRow", frame: .zero) }
+        let rows = [row("Previous 7 Days"), row("H=40 cm Monday Sketch of a shelf Notes"), row("Shopping list Tuesday eggs milk Notes"),
+                    row("Dhurandhar Playlist"), row("Dear Sir, 10/10/26 I am writing Notes")]
+        #expect(Clicking.best(named: "h equal to 40 note", among: rows)?.label == rows[1].label)
+        #expect(Clicking.best(named: "H equals 40 centimetre", among: rows)?.label == rows[1].label)
+        #expect(Clicking.best(named: "shopping list", among: rows)?.label == rows[2].label)
+        #expect(Clicking.best(named: "Duranda playlist", among: rows)?.label == rows[3].label)
+        #expect(Clicking.best(named: "the weather report", among: rows) == nil)
+    }
+
+    @Test func noteRowsHaveTheirIndexAsPosition() {
+        let values = Samples.slotValues(catalog: MatcherTests.catalog)
+        #expect(MatcherTests.matcher.match("Click on note one on the left.", values: values)?.slots == ["thing": "note", "index": "1", "area": "left"])
+        #expect(MatcherTests.matcher.match("Go to the top left note.", values: values)?.slots == ["ordinal": "1", "area": "left", "thing": "note"])
     }
 }
 
