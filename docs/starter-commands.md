@@ -271,6 +271,7 @@ Where `commands.json` differs from the approved tables above, and why:
   - two listening commands for typing mode ("start typing" / "stop typing");
   - tab phrasings "move/go/switch to the left/right tab";
   - "again" at the end of a command is ignored.
+- **"Escape" on its own (13 Dec 2026, T-020):** presses Escape; "press escape" was already a command.
 - **Press a key (12 Dec 2026, T-019):** a new command for Esc, Tab, Space, the arrows, Page Up/Down, Home and End. Return stays "press enter".
 - **Status of the listening commands corrected (12 Dec 2026):** they had been marked "later" (not built), although `tellmac listen` handles them.
   - Start/stop listening and conversation mode on/off are now "verified" (T-012, T-014, the user's logs).

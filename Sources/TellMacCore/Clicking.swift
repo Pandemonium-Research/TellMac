@@ -83,6 +83,17 @@ public enum Clicking {
     /// Everything clickable in the app's front window whose centre is on view, in the order the window lists
     /// them (at most 5,000 elements looked at).
     public static func targets(in app: NSRunningApplication) -> [Target] {
+        let found = walk(app)
+        // Almost nothing (the window's own buttons): an app built on Chrome's engine may not have shown its
+        // contents yet. Ask it to, wait a moment and look again (the backlog's "look again", F-025).
+        if found.count <= 4, AX.wakeTree(app) {
+            Thread.sleep(forTimeInterval: 0.8)
+            return walk(app)
+        }
+        return found
+    }
+
+    static func walk(_ app: NSRunningApplication) -> [Target] {
         guard let window = window(of: app), let bounds = frame(window) else { return [] }
         var out: [Target] = []
         var queue = [window]
@@ -305,13 +316,52 @@ public enum Clicking {
         } else if !all.isEmpty {
             items = pick(all, area: area).items
         } else {
-            return nil
+            // No list the app calls a list (WhatsApp's chats): a column of similar items stacked one under another.
+            let clickable = targets(in: app)
+            let runs = visualRuns(clickable.map(\.frame))
+            guard !runs.isEmpty else { return nil }
+            let run: [Int]
+            switch area {
+            case "left", "left side", "sidebar", "side bar": run = runs.min { clickable[$0[0]].frame.minX < clickable[$1[0]].frame.minX }!
+            case "right", "right side": run = runs.max { clickable[$0[0]].frame.maxX < clickable[$1[0]].frame.maxX }!
+            default: run = runs.max { $0.count < $1.count }!
+            }
+            let index = n > 0 ? n - 1 : run.count + n
+            guard run.indices.contains(index) else { return nil }
+            return clickable[run[index]]
         }
         guard !items.isEmpty else { return nil }
         let index = n > 0 ? n - 1 : items.count + n
         guard items.indices.contains(index), let f = frame(items[index]) else { return nil }
         let e = items[index]
         return Target(element: e, label: label(e), role: AX.string(e, kAXRoleAttribute) ?? "", frame: f)
+    }
+
+    /// Columns of similar items, top to bottom: at least 3 items with about the same left edge, width and height,
+    /// each just below the one before. Indexes into `frames`, longest columns first.
+    public static func visualRuns(_ frames: [CGRect]) -> [[Int]] {
+        let order = frames.indices.sorted { frames[$0].minY < frames[$1].minY }
+        var used = Set<Int>()
+        var runs: [[Int]] = []
+        for start in order where !used.contains(start) {
+            var run = [start]
+            var last = frames[start]
+            for i in order where !used.contains(i) && i != start && frames[i].minY > last.minY {
+                let f = frames[i]
+                let sameColumn = abs(f.minX - last.minX) <= 12 && abs(f.width - last.width) <= max(12, last.width * 0.15)
+                let sameSize = abs(f.height - last.height) <= max(6, last.height * 0.3)
+                let next = f.minY - last.maxY <= max(14, last.height * 0.6) && f.minY >= last.maxY - 4
+                if sameColumn && sameSize && next {
+                    run.append(i)
+                    last = f
+                }
+            }
+            if run.count >= 3, frames[start].height >= 16 {
+                run.forEach { used.insert($0) }
+                runs.append(run)
+            }
+        }
+        return runs.sorted { $0.count > $1.count }
     }
 
     static func pick(_ lists: [ListFound], area: String?) -> ListFound {

@@ -25,6 +25,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-017 | The pill design pass (D-017) | Pictures drawn off screen + unit tests; the user's live test log for T-015/T-016 | 12 Dec 2026 | ⚠️ All nine states drawn and checked, with and without a notch; the animation and the wave not yet seen live |
 | T-018 | Badges and clicking in Notes, from the user's tests (D-018) | The user's live log and screenshots + unit tests + read-only checks | 12 Dec 2026 | ⚠️ Fixed and unit-tested; not yet re-run live |
 | T-019 | Clicking, the user's third test (D-018) | The user's live log + unit tests | 12 Dec 2026 | ⚠️ Fixed and unit-tested; not yet re-run live |
+| T-020 | Clicking, the user's fourth test (D-018) | The user's live log + unit tests + read-only checks (Spotify) | 13 Dec 2026 | ⚠️ Fixed and unit-tested; Spotify still to check live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -530,6 +531,23 @@ Recorded without the chat names and note titles in the log.
   5. **"21 please"** with the badges up → not taken as a number. "Please", "number", "click" and "on" are now ignored around a number.
   6. **Conversation mode turned off at once the first time,** with no command heard. That comes from Stop or ⌥⇧Space; the log now says which, so a recurrence can be told apart from a click.
 - **Unit tests:** 56 pass. New cases: the key phrasings, and strict name matching.
+
+## T-020 · Clicking, the user's fourth test (D-018)
+Recorded without the chat names in the log.
+- **Worked, after the T-019 fixes:**
+  - "show numbers", then "click on seven" → clicked the seventh item;
+  - "click back";
+  - "click on <a chat>";
+  - "open <a chat's name>" → found it in the window and clicked it;
+  - opening and quitting apps;
+  - median 69 ms from letting go to the command starting.
+- **Problems, and fixes:**
+  1. **"Click on the 1st chat" in WhatsApp** → "couldn't find a list". Fixed: a column of similar items counts as a list. Checked with made-up layouts.
+  2. **"Escape"** on its own, twice → not taken (a one-word utterance in conversation mode). Fixed: it's a command now.
+  3. **Spotify:** "click on <a playlist>" found nothing; "show numbers" gave 3; "type … in the search bar" found no field.
+     - Spotify, opened in the background for a read-only count, showed 16–17 items with either switch (F-025).
+     - Built: look again after switching on Chrome's accessibility. Not yet checked with Spotify in front.
+- **Unit tests:** 58 pass, including the column test and "Escape".
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

@@ -102,9 +102,11 @@ public enum WindowOps {
         var origin = r.origin, size = r.size
         guard let p = AXValueCreate(.cgPoint, &origin), let s = AXValueCreate(.cgSize, &size) else { return }
         // Position, size, then position again: a window may refuse a size that doesn't fit where it is.
-        let e1 = AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, p)
-        let e2 = AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, s)
-        let e3 = AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, p)
+        let (e1, e2, e3) = AX.withoutEnhancedUI(window) {
+            (AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, p),
+             AXUIElementSetAttributeValue(window, kAXSizeAttribute as CFString, s),
+             AXUIElementSetAttributeValue(window, kAXPositionAttribute as CFString, p))
+        }
         if e1 != .success && e2 != .success && e3 != .success {
             throw RunError.failed("the window can't be moved (AXError \(e2.rawValue))")
         }

@@ -96,6 +96,16 @@ public enum Typing {
     /// Editable fields in the app's front window, in reading order (at most 6,000 elements looked at).
     static func fields(in app: NSRunningApplication) -> [AXUIElement] {
         enableAccessibility(app)
+        let found = walkFields(app)
+        // None at all: an app built on Chrome's engine may not have shown its contents yet (F-025).
+        if found.isEmpty, AX.wakeTree(app) {
+            Thread.sleep(forTimeInterval: 0.8)
+            return walkFields(app)
+        }
+        return found
+    }
+
+    static func walkFields(_ app: NSRunningApplication) -> [AXUIElement] {
         let root = AX.application(app)
         guard let window = AX.frontWindow(root) else { return [] }
         var found: [AXUIElement] = []

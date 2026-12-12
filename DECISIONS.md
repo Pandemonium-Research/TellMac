@@ -301,6 +301,10 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - **"Open <name>" clicks something in the window in front.** When a sentence starting "open", "go to", "show", "select", "choose" or "switch to" matches no command, TellMac looks in the front window for a label holding every spoken word, and clicks it if there is one. Otherwise the sentence goes to the command model as before. Every word is required because "open …" could mean many things.
   - **Row labels hold all their text** (up to 10 pieces), so a note's title is in its label, not just its picture's description, date and first word.
   - **New command "press a key":** "press escape", "click escape", "hit tab", the arrows, Space, Page Up/Down, Home, End. Only harmless keys; Return stays "press enter".
+- **Changed after the user's fourth test (13 Dec 2026, T-020):**
+  - **A column of similar items is a list,** even when the app doesn't call it one (WhatsApp's chats). The test: at least 3 items with about the same left edge, width and height, each just below the one before. "The first chat" is its first item; "on the left" picks the leftmost column.
+  - **"Escape" on its own** presses Escape.
+  - **Look again (F-025):** when a window shows almost nothing to Accessibility (4 items or fewer), TellMac switches on what makes apps built on Chrome's engine fill it in (AXManualAccessibility, AXEnhancedUserInterface), waits 0.8 s and looks again. This also applies to finding text fields. Window moves switch AXEnhancedUserInterface off while they run, as Rectangle does, because with it on these apps fight the move.
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.

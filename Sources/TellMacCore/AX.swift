@@ -43,6 +43,30 @@ public enum AX {
             ?? focused
     }
 
+    /// Asks an app built on Chrome's engine (Chrome, Spotify, Electron apps) to show its window's contents to
+    /// Accessibility: AXManualAccessibility (Electron) and AXEnhancedUserInterface (Chromium, as VoiceOver does).
+    /// Returns whether anything was switched on, so the caller can wait a moment and look again (F-025).
+    @discardableResult
+    static func wakeTree(_ app: NSRunningApplication) -> Bool {
+        let root = application(app)
+        AXUIElementSetAttributeValue(root, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+        if (value(root, "AXEnhancedUserInterface") as? Bool) == true { return false }
+        AXUIElementSetAttributeValue(root, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue)
+        return true
+    }
+
+    /// Runs `body` with AXEnhancedUserInterface off, if it was on: with it on, Chrome-based apps animate and
+    /// fight window moves (as Rectangle found).
+    static func withoutEnhancedUI<T>(_ window: AXUIElement, _ body: () throws -> T) rethrows -> T {
+        var pid: pid_t = 0
+        AXUIElementGetPid(window, &pid)
+        let root = AXUIElementCreateApplication(pid)
+        let wasOn = (value(root, "AXEnhancedUserInterface") as? Bool) == true
+        if wasOn { AXUIElementSetAttributeValue(root, "AXEnhancedUserInterface" as CFString, kCFBooleanFalse) }
+        defer { if wasOn { AXUIElementSetAttributeValue(root, "AXEnhancedUserInterface" as CFString, kCFBooleanTrue) } }
+        return try body()
+    }
+
     @discardableResult
     static func press(_ element: AXUIElement) -> AXError {
         AXUIElementPerformAction(element, kAXPressAction as CFString)

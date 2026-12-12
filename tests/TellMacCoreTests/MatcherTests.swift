@@ -92,6 +92,7 @@ import ApplicationServices
         ("Click escape.", "press-key"),
         ("press the escape key", "press-key"),
         ("hit tab", "press-key"),
+        ("Escape.", "escape"),
         ("show me number badges", "show-numbers"),
         // Not clicking:
         ("press enter", "press-enter"),
@@ -295,6 +296,25 @@ import ApplicationServices
         let values = Samples.slotValues(catalog: MatcherTests.catalog)
         #expect(MatcherTests.matcher.match("Click on note one on the left.", values: values)?.slots == ["thing": "note", "index": "1", "area": "left"])
         #expect(MatcherTests.matcher.match("Go to the top left note.", values: values)?.slots == ["ordinal": "1", "area": "left", "thing": "note"])
+    }
+}
+
+/// A column of similar items is a list even when the app doesn't call it one (WhatsApp's chats, T-020).
+@Suite struct VisualListTests {
+    @Test func chatsInAColumn() {
+        // A toolbar row, then five chats of 72 points stacked, then a button off to the right.
+        let frames = [CGRect(x: 10, y: 40, width: 30, height: 24), CGRect(x: 50, y: 40, width: 30, height: 24),
+                      CGRect(x: 0, y: 100, width: 320, height: 72), CGRect(x: 0, y: 172, width: 320, height: 72),
+                      CGRect(x: 0, y: 244, width: 320, height: 72), CGRect(x: 0, y: 316, width: 320, height: 72),
+                      CGRect(x: 0, y: 388, width: 320, height: 72), CGRect(x: 600, y: 500, width: 80, height: 30)]
+        let runs = Clicking.visualRuns(frames)
+        #expect(runs.first == [2, 3, 4, 5, 6])
+    }
+
+    @Test func scatteredButtonsAreNoList() {
+        let frames = [CGRect(x: 10, y: 40, width: 30, height: 24), CGRect(x: 300, y: 200, width: 90, height: 30),
+                      CGRect(x: 50, y: 400, width: 200, height: 60)]
+        #expect(Clicking.visualRuns(frames).isEmpty)
     }
 }
 

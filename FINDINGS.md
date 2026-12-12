@@ -567,3 +567,14 @@ Test T-018.
 - **The badges' numbers were cut short:** a text label sized exactly to its text clips the second digit. The badge now draws its own number.
 - **A Notes window opened in the background** (`open -g`) can report a zero-size frame to Accessibility, so read-only checks against it aren't reliable. Use made-up labels in unit tests instead.
 
+## F-025 · Apps built on Chrome's engine and Accessibility (13 Dec 2026)
+Test T-020.
+- **Spotify's window showed only 16–17 items to Accessibility** (groups and 3 buttons). TellMac found 3 numbers in the user's test, and no search field.
+- **The two known switches, tried with Spotify opened in the background:**
+  - `AXManualAccessibility` (Electron's) was refused as unsupported (AXError −25205);
+  - `AXEnhancedUserInterface` (Chromium's, as VoiceOver sets it) answered "not implemented" (−25208), which Chromium apps often answer even when it takes effect.
+  - Neither changed the count within 1.5 s.
+  - A background window may not be filled in at all (compare F-024), so this is not yet a verdict for Spotify in front.
+- **Built anyway, to be checked live:** a "look again" when a window shows almost nothing, and AXEnhancedUserInterface switched off during window moves.
+- **WhatsApp's chat list isn't reported as a list or table,** so "the first chat" found no list. Its chats are clickable items in a column, which the new column test covers.
+
