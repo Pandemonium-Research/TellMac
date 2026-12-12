@@ -45,6 +45,7 @@ The same program in each language loads the Accessibility library and makes one 
   - Python 3.12.5 with PyObjC 10.3.2: Cocoa only, without `pyobjc-framework-ApplicationServices`.
 - **Hardware and OS:** Mac15,3, Apple M3, 8 GB, macOS 27.2.1.
 - **The app that needs permission:** Claude Code runs in VS Code's built-in terminal, so VS Code is the app that needs the Accessibility permission. `AXIsProcessTrusted()` returned `false` until the user switched it on later on 12 Dec.
+- **Permissions VS Code has now (12 Dec 2026):** Accessibility ✅, Screen Recording ✅ (granted during F-009), Automation for System Events ❌ (error -1743).
 
 ## F-004 · Speech-to-text options (published, conflicting, 12 Dec 2026)
 Word error rate (WER) is the share of words transcribed wrongly; lower is better.
@@ -165,3 +166,55 @@ What it showed:
 - **This Mac has the built-in tools for most commands:** `pmset`, `screencapture`, `networksetup` (Wi-Fi device `en0`), `shortcuts`, `caffeinate`, `osascript`, `open` and `scutil`. Missing: `blueutil` and `SwitchAudioSource`, so Bluetooth on/off needs another route. Audio-device switching can use CoreAudio directly.
 - **Shortcuts:** the user has 0 Shortcuts.
 - **Settings panes:** `/System/Library/ExtensionKit/Extensions/` holds 179 extensions; the panes are a subset, still to be filtered.
+
+## F-009 · Checking the "verify" methods on macOS 27 (measured, 12 Dec 2026)
+The 13 starter-list rows marked "verify" were tried on this Mac with small probe programs. Every change was read back and then undone. Personal content (Recent Items, network names, device names) was seen but isn't recorded.
+
+**Where things live on macOS 27:**
+- **Menu-bar items on the right belong to `com.apple.MenuBarAgent`,** not ControlCenter. ControlCenter's own `AXExtrasMenuBar` returns "no value" (-25212). Each item is an `AXMenuBarItem` with a stable identifier: `com.apple.menuextra.controlcenter`, `…clock`, `…wifi`, `…battery` and `…keyboard-brightness`.
+- **Control Center's switches have identifiers.** Once it's open, the controls are found by the stable part of their identifier:
+
+  | Control | Identifier |
+  |---|---|
+  | Wi-Fi | `controlcenter-wifi` |
+  | Bluetooth | `controlcenter-bluetooth` |
+  | AirDrop | `controlcenter-airdrop` |
+  | Focus | `controlcenter-focus-modes-compact-2` |
+  | Brightness slider | `controlcenter-display-brightness-slider` |
+  | Volume slider | `controlcenter-volume-slider` |
+  | Screen Mirroring | `controlcenter-screen-mirroring` |
+
+  Three controls have identifiers that end in an ID which may differ from Mac to Mac, so they are matched by the part before it: `…com.apple.windowmanager.stagemanager:<ID>`, `…com.apple.controls.display.dark-mode:<ID>` and the Capture Screen button.
+- **Menu items have language-independent identifiers.** These are the same in every language, unlike titles ("Centre", "Bin" on this English-UK Mac). Seen in Finder:
+  - Window menu: `_zoomFill:`, `_zoomCenter:`, `_zoomLeft:`, `_zoomRight:`, `_zoomTop:`, `_zoomBottom:`, the four `_zoomTopLeft:`-style quarters, `_zoomLeftAndRight:`, `_zoomUntile:` (Return to Previous Size) and `miniaturizeAll:`.
+  - Edit menu: `startDictation:`, `orderFrontCharacterPalette:`.
+  - Apple menu: `_lockScreenRequested:`, `_sleepRequested:`, `_restartRequested:`, `_restartNowRequested:`, `_shutDownRequested:`, `_shutDownNowRequested:`, `_logOutRequested:`, `_logOutNowRequested:` and `_forceQuitPanelRequested:`.
+  - Many other items only have identifiers like `_NS:413`, which are generated and not stable, so those are matched by title.
+- **Settings panes:** 52 of the 179 system extensions are Settings panes (extension point `com.apple.Settings.extension.ui`). Three have internal names: "PowerPreferences" is Battery, "HeadphoneSettingsExtension" is Headphones, and "FollowUps".
+
+**Results by row:**
+
+| Row | Method tried | Result |
+|---|---|---|
+| Control Center | press its menu-bar item | ✅ opens; pressing again closes |
+| Bluetooth | Control Center switch | ✅ off → on in 540 ms → off again (see the note below) |
+| Do Not Disturb | Control Center Focus switch | ✅ off → on in 224 ms → off. It switches the Focus shown there, normally Do Not Disturb |
+| Dark mode | Control Center switch | ✅ dark → light. Pressing it closes Control Center, so the state is read from the `AppleInterfaceStyle` setting instead; restored to dark |
+| Night Shift | private `CBBlueLightClient` (`setEnabled:`, `getBlueLightStatus:`) | ✅ off → on → off, read back each time |
+| Brightness | brightness key events | ✅ built-in display 0.442 → 0.500 → 0.4375 (steps of 1/16, so not exactly back to the start). External displays not tried |
+| Notification Center | press the clock | ⚠️ press succeeded, but no window appeared in `com.apple.notificationcenterui` through Accessibility. Needs a look at the screen |
+| Apps view (Launchpad) | `open -a Apps` (`/System/Applications/Apps.app`) | ⚠️ opens without error; the view wasn't seen |
+| Stage Manager | Control Center switch | ❌ press accepted but the value stayed 0 for 3 s. Writing `GloballyEnabled` with `defaults` showed no change either; restored to 0 |
+| Show desktop | Mission Control's program with argument 1, or F11 | ⏳ not tried: it takes over the screen |
+| Siri | `open -a Siri` (`Siri.app` exists) | ⏳ not tried: needs the user's OK |
+| Menu bar auto-hide | System Events | ⏳ blocked: error -1743, no Automation permission for System Events |
+| Clear notifications | — | ⏳ no method found yet |
+
+**Other results:**
+- **System Events is not allowed (-1743)** for the app TellMac runs from. This blocks menu-bar auto-hide. Dark mode, restart, shut down and log out now use other routes (Control Center, Apple-menu identifiers), so they don't need it.
+- **The Wi-Fi name is hidden from command-line tools.** `networksetup -getairportnetwork` says "not associated", and `system_profiler` and `ipconfig getsummary` both show `<redacted>`, while the Mac is connected. Getting the name needs the Location permission, which needs TellMac to be an app. The IP address can still be read.
+- **This Mac has 2 VPNs configured** (`scutil --nc list`). An earlier note said none.
+- **Screenshots** failed ("could not create image from display") until the user gave VS Code the Screen Recording permission. They now work.
+- **Swift Testing works with only the Command Line Tools,** but its macro plugin sits in `usr/lib/swift/host/plugins/testing`, which `swift test` doesn't search. Passing `-plugin-path` fixes it (`tests/run-unit-tests.sh`).
+
+**Note on Bluetooth:** the Bluetooth switch was pressed during this check: off → on → off. It was off before, so no device was disconnected. The plan was to ask first, and that didn't happen.

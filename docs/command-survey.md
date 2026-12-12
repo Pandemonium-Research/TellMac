@@ -7,7 +7,7 @@ Done to build TellMac's starter command list (DECISIONS.md D-006). For each tool
 | Tool | Where the list came from | Licence | What it covers |
 |---|---|---|---|
 | **macOS Voice Control** | Read on this Mac: `SpeechRecognitionCommandServices.framework/…/en.lproj/CommandStrings.strings`, converted with `plutil` | Apple system file (reference only) | 700 command strings: 383 system, 187 text editing, 57 accessibility, 42 VoiceOver, 13 dictation and so on. About 160 system commands remain after removing gestures, overlays and pointer commands |
-| **Raycast, built in** | [manual.raycast.com/system-commands](https://manual.raycast.com/system-commands) | Product docs | Power and session, audio and media, appearance, Trash and disks, quitting and hiding apps, notifications, Bluetooth. Plus window management (not surveyed in detail) |
+| **Raycast, built in** | [manual.raycast.com/system-commands](https://manual.raycast.com/system-commands) | Product docs | Power and session, audio and media, appearance, Trash and disks, quitting and hiding apps, notifications, Bluetooth. Plus window management, read on 12 Dec 2026 (see below) |
 | **Raycast Script Commands** | GitHub `raycast/script-commands`, folder `commands/system` (139 scripts) | MIT | Shell and AppleScript implementations: caffeinate, brightness, Do Not Disturb, Dock, hidden files, Night Shift, quit all, screenshots, Wi-Fi, VPN, audio devices and more |
 | **Raycast extensions** | GitHub `raycast/extensions`, folder names only (3,809 extensions) | MIT | Shows what people install. System-related ones include audio-device, brightness-control, do-not-disturb, focus-modes, wi-fi, spaces, rex-mission-control, desktop-manager, display-modes, toggle-desktop-visibility, toggle-menu-bar, caps-lock, keyboard-brightness, quit-applications and kill-process |
 | **Talon community** | GitHub `talonhub/community` (225 `.talon` files): `window_management`, `tabs`, `desktops`, `media`, `screenshot`, `window_snap_positions`, `websites_and_search_engines` | MIT | Spoken grammar for windows, tabs, desktops, media, screenshots, websites and web search |
@@ -27,9 +27,9 @@ Done to build TellMac's starter command list (DECISIONS.md D-006). For each tool
 | Close / minimize / full-screen a window | ✔ | · | ✔ | ✔ | ✔ | · |
 | Snap a window (halves, quarters, thirds) | · | ✔ | ✔ | ✔ | ✔ | · |
 | Move a window to another display | · | ✔ | ✔ | ✔ | ✔ | · |
-| Next / previous desktop | ✔ | not checked | ✔ | · | · | · |
-| Go to Desktop N | · | not checked | ✔ | · | · | · |
-| Move a window to another desktop | · | not checked | ✔ | · | · | · |
+| Next / previous desktop | ✔ | · | ✔ | · | · | · |
+| Go to Desktop N | · | · | ✔ | · | · | · |
+| Move a window to another desktop | · | · | ✔ | · | · | · |
 | Mission Control / show desktop | show desktop only | show desktop | ✔ | · | · | · |
 | Control Center / Notification Center / Spotlight / Siri | ✔ | dismiss notifications | · | · | · | · |
 | Dock / menu bar show-hide | ✔ | extension | · | · | · | · |
@@ -49,9 +49,15 @@ Done to build TellMac's starter command list (DECISIONS.md D-006). For each tool
 | Keep awake (caffeinate) | · | extension, script | · | · | · | · |
 | Help ("what can I say") | ✔ | · | ✔ | · | · | · |
 
+### Raycast window management (read 12 Dec 2026)
+Source: Raycast's manual page on window management.
+- **Commands:** Maximize; Maximize Height and Maximize Width; left, right, top and bottom halves; Center; Move Up, Down, Left and Right; Move Window; Restore; Reasonable Size (60% of the screen, at most 1025 × 900); Resize; Minimize on This Display; Previous and Next Display; thirds (first, first two, center, last two, last); fourths; quarters; sixths.
+- **No desktop (Space) commands.** A setting, "System Spaces Shortcuts", only changes macOS's own shortcuts.
+- **Ideas TellMac doesn't have yet:** Maximize Height or Width, Reasonable Size, sixths and Move Up/Down/Left/Right. They aren't in the approved list, so they would need your approval to add.
+
 ## What we learned
 
-- **No one tool covers it all.** Voice Control has no Mission Control, Wi-Fi, Bluetooth, brightness, Focus, sleep, restart, Trash or "Desktop N" commands. Raycast's system-commands page has no desktop switching (its window-management commands weren't checked). Talon has no system toggles.
+- **No one tool covers it all.** Voice Control has no Mission Control, Wi-Fi, Bluetooth, brightness, Focus, sleep, restart, Trash or "Desktop N" commands. Raycast has no desktop switching: neither its system commands nor its window-management commands (read on 12 Dec 2026) include it. Talon has no system toggles.
 - **Moving between desktops is done with key presses.**
   - Talon presses ⌃N for "desk N", ⌃→ and ⌃← for next and previous, and ⌃↑ for Mission Control.
   - To move a window to another desktop, it holds the mouse on the window's title bar, presses ⌃N, then releases. This matches FINDINGS F-007.
