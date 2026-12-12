@@ -24,6 +24,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-016 | Clicking inside windows (D-018) | Scripted (test page in background Safari, Activity Monitor read-only) + unit tests | 12 Dec 2026 | ⚠️ By name, by position and clicking work; the number badges, the panel question for risky buttons and Chrome pages not yet run live |
 | T-017 | The pill design pass (D-017) | Pictures drawn off screen + unit tests; the user's live test log for T-015/T-016 | 12 Dec 2026 | ⚠️ All nine states drawn and checked, with and without a notch; the animation and the wave not yet seen live |
 | T-018 | Badges and clicking in Notes, from the user's tests (D-018) | The user's live log and screenshots + unit tests + read-only checks | 12 Dec 2026 | ⚠️ Fixed and unit-tested; not yet re-run live |
+| T-019 | Clicking, the user's third test (D-018) | The user's live log + unit tests | 12 Dec 2026 | ⚠️ Fixed and unit-tested; not yet re-run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -514,6 +515,21 @@ Recorded without the names or note titles it contained.
   - writing names the same way ("H=40 cm" ↔ "H equal to 40 centimetre");
   - near-spellings, and a name not on screen finding nothing.
 - **New tool:** `tellmac targets <app> --why "<name>"` shows, for each item, only which of the spoken words its label has (other words as ·).
+
+## T-019 · Clicking, the user's third test (D-018)
+Recorded without the chat names and note titles in the log.
+- **Worked:**
+  - "click on <a chat>" in WhatsApp found it, once by part of its name;
+  - "click on the first note" skipped the heading and selected the first note;
+  - live words added no delay: median 59 ms from letting go to the command starting.
+- **Problems, and fixes:**
+  1. **"Show numbers" then "click on 21" → "no numbers are showing".** Putting badges up first takes old ones down, and that also forgot the numbers just made. A bug from T-018; fixed: taking badges down to replace them no longer forgets the numbers.
+  2. **"Click on <a note's title>" → nothing found, twice.** A note row's label held only its first three pieces of text (a picture's description, the date, a word), not the title. Rows now give up to 10 pieces.
+  3. **"Open <a chat's name>" → no command, while "click on …" worked.** "Open …" now clicks a label holding every spoken word in the front window, before the model is asked.
+  4. **"Click escape" → looked for a button called "escape".** New command: press a harmless key.
+  5. **"21 please"** with the badges up → not taken as a number. "Please", "number", "click" and "on" are now ignored around a number.
+  6. **Conversation mode turned off at once the first time,** with no command heard. That comes from Stop or ⌥⇧Space; the log now says which, so a recurrence can be told apart from a click.
+- **Unit tests:** 56 pass. New cases: the key phrasings, and strict name matching.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

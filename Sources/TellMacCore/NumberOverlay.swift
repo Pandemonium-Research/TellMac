@@ -46,7 +46,7 @@ public final class NumberOverlay {
     public var isShowing: Bool { panel != nil }
 
     public func show(_ targets: [Clicking.Target], for app: pid_t, seconds: TimeInterval = 60) {
-        hide()
+        removeBadges()  // not hide(): that also forgets the numbers, which were just made (T-019)
         guard let main = NSScreen.screens.first else { return }
         let mainHeight = main.frame.height
         let area = NSScreen.screens.reduce(NSRect.null) { $0.union($1.frame) }
@@ -84,13 +84,18 @@ public final class NumberOverlay {
         }
     }
 
+    /// Takes the badges away and forgets what the numbers pointed at.
     public func hide() {
+        removeBadges()
+        Clicking.numbered = []
+    }
+
+    func removeBadges() {
         timer?.invalidate()
         timer = nil
         for w in watchers { NSWorkspace.shared.notificationCenter.removeObserver(w) }
         watchers = []
         panel?.orderOut(nil)
         panel = nil
-        Clicking.numbered = []
     }
 }

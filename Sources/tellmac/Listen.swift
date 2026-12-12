@@ -318,7 +318,8 @@ final class ListenSession {
         let sentences = heard.best.split(whereSeparator: { ".?!".contains($0) }).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         if sentences.count > 1, let last = sentences.last { candidates.append(last) }
         // While the numbers show (D-018), a number alone clicks it: "seven".
-        if NumberOverlay.shared.isShowing, let n = Numbers.parse(Matcher.normalize(heard.best).joined(separator: " ")) {
+        if NumberOverlay.shared.isShowing,
+           let n = Numbers.parse(Matcher.normalize(heard.best).filter { !["please", "number", "the", "click", "on"].contains($0) }.joined(separator: " ")) {
             candidates.insert("click \(n)", at: 0)
         }
         for candidate in candidates {
@@ -338,6 +339,11 @@ final class ListenSession {
             if conversationOn && Matcher.normalize(text).count < 2 {
                 print("  Heard \"\(heard.best)\": not taken as a command.")
                 return true
+            }
+            // "Open Holiday plans": not an app, site or folder, but something with that name in the window in front.
+            if let name = Self.openName(heard.best), let app = AX.frontApp(), Clicking.find(named: name, in: app, strict: true) != nil {
+                print("  \"\(name)\" is in \(app.localizedName ?? "the app")'s window: clicking it.")
+                return handle(Heard(candidates: ["click " + name]), releasedAt: releasedAt)
             }
             if let model = commandModel {
                 finishNow = false
@@ -430,7 +436,7 @@ final class ListenSession {
     let conversationTimeout = 60.0
 
     func toggleConversation() {
-        if conversationOn { endConversation(why: "Conversation mode off") } else { startConversation(heard: "") }
+        if conversationOn { endConversation(why: "Conversation mode off (⌥⇧Space)") } else { startConversation(heard: "") }
     }
 
     func startConversation(heard: String) {
@@ -450,7 +456,7 @@ final class ListenSession {
         conversationLastCommand = Self.now()
         print("● Conversation mode on: everything heard is a command, no \"Hey Mac\" needed. Say \"that's all\", click Stop or press ⌥⇧Space to stop; it stops by itself after a minute with no command.")
         if usePanel {
-            NotchPanel.shared.onStop = { ListenSession.current?.endConversation(why: "Conversation mode off") }
+            NotchPanel.shared.onStop = { ListenSession.current?.endConversation(why: "Conversation mode off (Stop clicked)") }
             NotchPanel.shared.setConversation("Say “that's all” or click Stop")
             // A short acknowledgement first; the panel then returns to the lasting pill.
             // Short, so it stays compact and brief; the purple pill follows (the user, 12 Dec 2026: these stayed too long).
@@ -483,6 +489,19 @@ final class ListenSession {
             let reply = why.contains("minute") ? "Stopped after a quiet minute" : "Okay, stopped listening"
             NotchPanel.shared.show(.done(heard: "", did: reply, icon: "bubble.left.and.bubble.right.fill"))
         }
+    }
+
+    /// "Open Holiday plans", "go to the Downloads folder": the name after an open-like verb, as said; nil otherwise.
+    static func openName(_ sentence: String) -> String? {
+        let words = Matcher.normalize(sentence)
+        for verb in [["open"], ["go", "to"], ["show"], ["select"], ["choose"], ["switch", "to"]] where words.starts(with: verb) {
+            var rest = Array(words.dropFirst(verb.count))
+            if rest.first == "the" || rest.first == "my" { rest.removeFirst() }
+            guard (1...6).contains(rest.count) else { return nil }
+            let joined = rest.joined(separator: " ")
+            return Typing.rawText(of: joined, in: sentence) ?? joined
+        }
+        return nil
     }
 
     // MARK: Live words in the pill (D-017)

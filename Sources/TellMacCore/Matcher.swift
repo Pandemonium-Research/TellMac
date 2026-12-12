@@ -87,6 +87,9 @@ public struct SlotValues: Sendable {
         return apps.first { $0.compact.count >= 4 && Matcher.soundKey($0.compact) == key }?.display
     }
 
+    /// The words without a leading "the", joined.
+    func rest(of w: [String]) -> String { (w.first == "the" ? Array(w.dropFirst()) : w).joined(separator: " ") }
+
     /// The value to pass on for a slot, or nil when the words can't be that slot.
     public func value(_ slot: String, _ words: String, range: [Int]?) -> String? {
         switch slot {
@@ -115,10 +118,14 @@ public struct SlotValues: Sendable {
             guard !w.isEmpty, w.count <= 6, Numbers.parse(words) == nil else { return nil }
             let first = w[0] == "the" && w.count > 1 ? w[1] : w[0]
             if let n = Clicking.ordinals[first], !(["one", "two", "three"].contains(first)), n != 0 { return nil }
+            // "click escape": a key, not a button called Escape.
+            if Clicking.keyNames[words] != nil || Clicking.keyNames[rest(of: w)] != nil { return nil }
             // "note one", "the email 3 on the left": a position, not a name.
             let rest = w[0] == "the" ? Array(w.dropFirst()) : w
             if rest.count >= 2, Clicking.thingWords.contains(rest[0]), Numbers.parse(rest[1] == "number" && rest.count > 2 ? rest[2] : rest[1]) != nil { return nil }
             return words
+        case "key":
+            return Clicking.keyNames[words]
         case "index":
             guard let n = Numbers.parse(words), (1...50).contains(n) else { return nil }
             return String(n)

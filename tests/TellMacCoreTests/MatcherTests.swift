@@ -88,6 +88,10 @@ import ApplicationServices
         ("open email 3", "click-position"),
         ("Click on number 3.", "click-number"),
         ("Go to the top left note.", "click-position"),
+        // T-019:
+        ("Click escape.", "press-key"),
+        ("press the escape key", "press-key"),
+        ("hit tab", "press-key"),
         ("show me number badges", "show-numbers"),
         // Not clicking:
         ("press enter", "press-enter"),
@@ -282,6 +286,9 @@ import ApplicationServices
         #expect(Clicking.best(named: "shopping list", among: rows)?.label == rows[2].label)
         #expect(Clicking.best(named: "Duranda playlist", among: rows)?.label == rows[3].label)
         #expect(Clicking.best(named: "the weather report", among: rows) == nil)
+        // "open <name>" asks for every word (T-019).
+        #expect(Clicking.best(named: "shopping list", among: rows, strict: true)?.label == rows[2].label)
+        #expect(Clicking.best(named: "Duranda playlist", among: rows, strict: true) == nil)
     }
 
     @Test func noteRowsHaveTheirIndexAsPosition() {

@@ -15,7 +15,7 @@ public enum Samples {
         "app": "Safari", "app1": "Notes", "app2": "Safari", "text": "weather today", "site": "github",
         "engine": "youtube", "pane": "Bluetooth", "device": "MacBook Air Speakers", "focus": "Work",
         "name": "office", "shortcut": "Morning", "file": "project report", "folder": "downloads",
-        "field": "search bar", "assistant": "claude", "label": "done", "ordinal": "second", "thing": "note", "area": "left", "index": "2",
+        "field": "search bar", "assistant": "claude", "label": "done", "ordinal": "second", "thing": "note", "area": "left", "index": "2", "key": "escape",
     ]
 
     /// Slot values that make every sample valid: the apps above plus the catalog's sites and engines.

@@ -191,6 +191,7 @@ Rules for commands found automatically, such as menu items:
 | Save | save [this] [document] | `key ⌘S` | run | VC |
 | Print | print [this] | `key ⌘P` (opens the dialog) | run | mac |
 | Clear clipboard | clear [the] clipboard | empty the pasteboard | run | RS RE |
+| Press a key (added, D-018) | press\|hit\|click [the] escape\|tab\|space\|up arrow…\|page down\|home\|end [key] | `key`, harmless keys only | run | VC |
 
 ## 13. Web and tabs
 | Command | Say | How | Safety | Seen in |
@@ -270,6 +271,7 @@ Where `commands.json` differs from the approved tables above, and why:
   - two listening commands for typing mode ("start typing" / "stop typing");
   - tab phrasings "move/go/switch to the left/right tab";
   - "again" at the end of a command is ignored.
+- **Press a key (12 Dec 2026, T-019):** a new command for Esc, Tab, Space, the arrows, Page Up/Down, Home and End. Return stays "press enter".
 - **Status of the listening commands corrected (12 Dec 2026):** they had been marked "later" (not built), although `tellmac listen` handles them.
   - Start/stop listening and conversation mode on/off are now "verified" (T-012, T-014, the user's logs).
   - Typing mode on/off is "untested" (T-015).

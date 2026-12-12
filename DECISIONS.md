@@ -297,6 +297,10 @@ One entry per decision: what was decided, by whom, why, and what else was consid
     - words spelt or sounding nearly the same ("Duranda" ↔ "Dhurandhar");
     - at least two thirds of the spoken words must fit a label.
   - **More ways to ask for the badges:** "show me number badges", "what can I click".
+- **Changed after the user's third test (12 Dec 2026, T-019):**
+  - **"Open <name>" clicks something in the window in front.** When a sentence starting "open", "go to", "show", "select", "choose" or "switch to" matches no command, TellMac looks in the front window for a label holding every spoken word, and clicks it if there is one. Otherwise the sentence goes to the command model as before. Every word is required because "open …" could mean many things.
+  - **Row labels hold all their text** (up to 10 pieces), so a note's title is in its label, not just its picture's description, date and first word.
+  - **New command "press a key":** "press escape", "click escape", "hit tab", the arrows, Space, Page Up/Down, Home, End. Only harmless keys; Return stays "press enter".
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.

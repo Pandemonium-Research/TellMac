@@ -73,7 +73,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **From the user's live tests, 12 Dec 2026 (TESTS T-017, T-018):**
   - Done (T-018): heading rows in Notes; "top left"; "show me number badges"; looser name matching; "note one".
   - Still open:
-    - "and send" and "select …";
+    - "and send"; "select …" only works for a name on screen (T-019);
     - "search for …" on the site in front;
     - "type in the search bar" (put the cursor there);
     - a fallback to the last clause after commas;

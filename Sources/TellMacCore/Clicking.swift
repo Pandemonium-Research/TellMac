@@ -51,13 +51,17 @@ public enum Clicking {
         var parts = [kAXTitleAttribute, kAXDescriptionAttribute].compactMap { AX.string(e, $0) }.filter { !$0.isEmpty }
         if parts.isEmpty, let v = AX.string(e, kAXValueAttribute), !v.isEmpty, !Typing.isEditable(e) { parts.append(v) }
         if parts.isEmpty {
+            // Rows hold several bits of text (a note: a picture's description, its date, its title, a preview):
+            // take them all, so the title is in the label. Buttons and links: the first few.
+            let row = ["AXRow", "AXCell"].contains(AX.string(e, kAXRoleAttribute) ?? "")
+            let most = row ? 10 : 3, deepest = row ? 6 : 3
             var queue = AX.children(e).map { ($0, 1) }
-            while !queue.isEmpty, parts.count < 3 {
+            while !queue.isEmpty, parts.count < most {
                 let (c, depth) = queue.removeFirst()
                 for a in [kAXValueAttribute, kAXTitleAttribute, kAXDescriptionAttribute] {
                     if let t = AX.string(c, a), !t.isEmpty { parts.append(t); break }
                 }
-                if depth < 3 { queue += AX.children(c).map { ($0, depth + 1) } }
+                if depth < deepest { queue += AX.children(c).map { ($0, depth + 1) } }
             }
         }
         // Window buttons have no label, only their kind ("close button").
@@ -174,14 +178,15 @@ public enum Clicking {
 
     /// The best target for a spoken name: the same words, then a label holding all of them (fewest extra
     /// words first), then a label inside what was said, then one word that sounds the same.
-    public static func find(named spoken: String, in app: NSRunningApplication) -> Target? {
-        best(named: spoken, among: targets(in: app))
+    /// `strict`: only a label holding every spoken word (for "open <name>", which could mean many things).
+    public static func find(named spoken: String, in app: NSRunningApplication, strict: Bool = false) -> Target? {
+        best(named: spoken, among: targets(in: app), strict: strict)
     }
 
     /// The best target for a spoken name. Exact words first; then labels holding all the spoken words (fewest
     /// extra words first); then labels holding most of them, with words spelt or sounding nearly the same
     /// ("Duranda" ↔ "Dhurandhar"): at least two thirds of the spoken words must fit.
-    public static func best(named spoken: String, among list: [Target]) -> Target? {
+    public static func best(named spoken: String, among list: [Target], strict: Bool = false) -> Target? {
         let want = canonical(spoken).filter { !noise.contains($0) }
         guard !want.isEmpty else { return nil }
         var best: (Target, Double)?
@@ -197,10 +202,19 @@ public enum Clicking {
                 let share = Double(fitting) / Double(want.count)
                 if share >= 0.66 { score = share + 0.1 / Double(words.count) }
             }
+            if strict && score < 2 { continue }
             if score > (best?.1 ?? 0) { best = (t, score) }
         }
         return best?.0
     }
+
+    /// Keys that "press …" can press (D-018, T-019): harmless ones only; Return is "press enter".
+    public static let keyNames: [String: String] = [
+        "escape": "escape", "esc": "escape", "tab": "tab", "space": "space", "space bar": "space", "spacebar": "space",
+        "up": "up", "up arrow": "up", "arrow up": "up", "down": "down", "down arrow": "down", "arrow down": "down",
+        "left arrow": "left", "arrow left": "left", "right arrow": "right", "arrow right": "right",
+        "page up": "pageup", "page down": "pagedown", "home": "home", "end": "end",
+    ]
 
     // MARK: By position
 
