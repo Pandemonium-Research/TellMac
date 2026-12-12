@@ -194,8 +194,11 @@ enum Builtins {
                 say("Opened \(best.url.lastPathComponent).")
             }
         case "close-mission-control":
-            guard !Desktops.barButtons().isEmpty else { say("Mission Control isn't open."); return }
-            _ = try Proc.run("/usr/bin/open", ["-a", "Mission Control"])
+            guard Desktops.missionControlIsOpen else { say("Mission Control isn't open."); return }
+            Keys.post(try Keys.parse("ctrl+down"))
+            guard AX.wait(2.0, { Desktops.missionControlIsOpen ? nil : true }) != nil else {
+                throw RunError.failed("pressed ⌃↓, but Mission Control is still open")
+            }
             say("Closed Mission Control.")
         case "eject-all":
             let keys: [URLResourceKey] = [.volumeIsEjectableKey, .volumeIsRemovableKey, .volumeIsInternalKey]

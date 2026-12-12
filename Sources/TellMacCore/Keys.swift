@@ -73,9 +73,22 @@ public enum Keys {
         (.maskSecondaryFn, 63), (.maskControl, 59), (.maskAlternate, 58), (.maskShift, 56), (.maskCommand, 55),
     ]
 
-    /// Presses a combination the way a keyboard does: each modifier key goes down, then the key,
-    /// then everything comes up. Apps accept a key that only carries modifier flags, but macOS's
-    /// own shortcuts (Force Quit, App Exposé, desktops) need the modifier keys pressed (F-010).
+    /// Flags a real keyboard always sets on some keys: the arrows carry the function-key and numeric-pad
+    /// flags, and Home, End, Page Up/Down, Forward Delete and the F-keys the function-key flag. macOS's
+    /// own shortcuts, such as ⌃← / ⌃→ for desktops and ⌃↑ for Mission Control, only match with them
+    /// (F-010, corrected 12 Dec 2026; OpenLogi #1653, libvirtualhid #154).
+    public static func implicitFlags(_ code: CGKeyCode) -> CGEventFlags {
+        switch code {
+        case 123, 124, 125, 126: return [.maskSecondaryFn, .maskNumericPad]
+        case 115, 116, 117, 119, 121, 122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111, 105, 107, 113:
+            return .maskSecondaryFn
+        default: return []
+        }
+    }
+
+    /// Presses a combination the way a keyboard does: each modifier key goes down, then the key with
+    /// its implicit flags, then everything comes up. Apps accept a key that only carries modifier flags,
+    /// but macOS's own shortcuts need the modifier keys pressed and the implicit flags (F-010).
     public static func post(_ combo: KeyCombo) {
         let source = CGEventSource(stateID: .hidSystemState)
         let used = modifierKeys.filter { combo.flags.contains($0.flag) }
@@ -87,8 +100,11 @@ public enum Keys {
             usleep(12_000)
         }
         for m in used { held.insert(m.flag); send(m.code, down: true) }
+        let modifiersOnly = held
+        held.formUnion(implicitFlags(combo.code))
         send(combo.code, down: true)
         send(combo.code, down: false)
+        held = modifiersOnly
         for m in used.reversed() { held.remove(m.flag); send(m.code, down: false) }
     }
 

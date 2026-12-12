@@ -41,6 +41,14 @@ import Testing
         #expect(throws: Keys.ParseError.self) { try Keys.parse(text) }
     }
 
+    /// A real keyboard's hidden flags, which macOS's ⌃-arrow shortcuts need (F-010).
+    @Test func implicitFlags() {
+        #expect(Keys.implicitFlags(123) == [.maskSecondaryFn, .maskNumericPad])  // left arrow
+        #expect(Keys.implicitFlags(126) == [.maskSecondaryFn, .maskNumericPad])  // up arrow
+        #expect(Keys.implicitFlags(122) == .maskSecondaryFn)                     // F1
+        #expect(Keys.implicitFlags(0).isEmpty)                                    // A
+    }
+
     @Test func symbols() {
         #expect(Keys.symbol("ctrl+right") == "⌃→")
         #expect(Keys.symbol("shift+cmd+3") == "⇧⌘3")

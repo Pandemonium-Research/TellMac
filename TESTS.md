@@ -223,7 +223,16 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - **The 6 misses above** now match in unit tests; 43 tests pass.
   - **The file path** still gets 32 of 32 of the user's recordings.
   - **The engine comparison for Apple** went to 75.2% (Indian voice) and 90.4% (US voice), from 74.5% and 89.2%. The user's voice stays at 100%, and there are no new wrong commands.
-- **Still to run:** the user's third spoken try.
+- **Third spoken try by the user, 12 Dec 2026:**
+  - ⚠️ 3 of 8, and 1 of 1 in a short second run. Time from letting go: 40–217 ms (median 133 ms).
+  - "Who left?" and "battery percentage" didn't match. "Open the new MrBeast video in YouTube" isn't a command; that's a task for the LLM fallback.
+  - **The user reported that moving to a desktop gave a black screen.** Reproduced: pressing the desktop in Mission Control's bar left the desktop undrawn, and macOS then bounced back to VS Code's desktop.
+  - **The user asked for ⌃←/⌃→ and ⌃↑/⌃↓ instead.** Research showed the missing hidden key flags (F-010, corrected).
+  - **After the fix, all through `tellmac`:**
+    - previous and next desktop: ✅ correct desktop, read back, drawn normally (screenshot);
+    - desktop 1: ✅ two ⌃← presses;
+    - Mission Control: ✅ ⌃↑ opens it, ⌃↓ closes it, and "close" when it isn't open says so.
+    - Each switch takes about 1 s, macOS's own slide.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

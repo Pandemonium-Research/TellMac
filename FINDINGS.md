@@ -225,12 +225,21 @@ From the on-screen part of T-005 ([results](tests/starter-commands/results/2026-
 **Simulated key presses:**
 - **App shortcuts work** when the key is sent with the modifiers marked as held: ⌘N, ⌘\`, ⌃⌘F, ⌘F, ⌘Z, ⌥⌘H, Safari's tab keys.
 - **Some system shortcuts work too:** ⌘Space (Spotlight), ⇧⌘5 (screenshot tools), ⌥⌘D (Dock hiding), and 🌐N (Notification Center) when the 🌐 key itself is pressed down and up around the N.
-- **Mission Control's own shortcuts are ignored:** ⌃← and ⌃→ (desktops) and ⌃↓ (App Exposé). Also ⌥⌘⎋ (Force Quit).
+- **Corrected 12 Dec 2026, evening: Mission Control's shortcuts do work when simulated like a real keyboard.** The earlier conclusion here, that ⌃← / ⌃→ / ⌃↓ are ignored, was wrong.
+  - **What was missing:** a real arrow key always carries two hidden flags, the function-key flag (`maskSecondaryFn`) and the numeric-pad flag (`maskNumericPad`). macOS's desktop and Mission Control shortcuts only match with them, and only when Control is also pressed as its own key event.
+  - **Source:** found by searching ([OpenLogi #1653](https://github.com/AprilNEA/OpenLogi/issues/1653) on macOS 27.0.1; [libvirtualhid #154](https://github.com/LizardByte/libvirtualhid/pull/154) and [legato #31](https://github.com/tvolk131/legato/pull/31) on macOS 26).
+  - **Measured on this Mac (macOS 27.2.1):** with Control down, the arrow with Control + both flags, then Control up, all at `cghidEventTap` from a `hidSystemState` source:
+    - ⌃← / ⌃→ switch desktops with the normal slide;
+    - ⌃↑ opens Mission Control and ⌃↓ closes it.
+  - **TellMac now adds these flags** to arrows, and the function-key flag to Home, End, Page Up/Down, Forward Delete and the F-keys.
+  - **Earlier record, kept for the trail:** ⌃← and ⌃→ (desktops) and ⌃↓ (App Exposé) were posted without those flags and ignored; ⌥⌘⎋ (Force Quit) was also ignored. Force Quit still goes through the Apple menu.
+- **Pressing a desktop in Mission Control's bar through Accessibility left a black, undrawn desktop,** and macOS then bounced back to the previously active app's desktop. A simulated click selected the desktop but left Mission Control open. TellMac no longer uses the bar for switching.
+- **The order of desktops changes with use** on this Mac ("Automatically rearrange Spaces based on most recent use" is on). "Next/previous desktop" follows the order at that moment, so it can look wrong if you remember an older order.
   - Tried 4 ways of posting: no event source, the combined-session source, the private source, and the session tap instead of the HID tap. Also tried with the modifier keys pressed down and up separately. None switched desktops.
   - Since this fix, TellMac presses modifier keys as a keyboard does anyway.
 
 **Routes that work instead:**
-- **Desktops:** Mission Control's desktop bar belongs to `com.apple.WindowManager` on macOS 27, not the Dock (path `mc.display > mc.spaces > mc.spaces.list`, one `AXButton` per Space).
+- **Desktops (first workaround, replaced; see the correction above):** Mission Control's desktop bar belongs to `com.apple.WindowManager` on macOS 27, not the Dock (path `mc.display > mc.spaces > mc.spaces.list`, one `AXButton` per Space).
   - Pressing a button switches to that Space in about 270 ms.
   - The buttons also offer `AXRemoveDesktop`, which TellMac never uses.
   - The order of Spaces and the current one come from the private but read-only `CGSCopyManagedDisplaySpaces` and `CGSGetActiveSpace`, and match the bar.

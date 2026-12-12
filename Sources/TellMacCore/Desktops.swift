@@ -1,6 +1,6 @@
-// Switching desktops (Spaces). macOS 27 ignores simulated ⌃← / ⌃→ / ⌃N key presses
-// (FINDINGS.md F-010), so TellMac opens Mission Control and presses the desktop's button in its
-// desktop bar, as a person would click it. On macOS 27 that bar belongs to WindowManager.
+// Switching desktops (Spaces) with ⌃← and ⌃→, pressed the way a keyboard does (Keys.post adds the
+// function-key and numeric-pad flags macOS needs; F-010). An earlier version pressed the desktop's
+// button in Mission Control's bar, which left a black, undrawn desktop (T-009).
 
 import AppKit
 import ApplicationServices
@@ -53,24 +53,14 @@ enum Desktops {
         guard let (list, current) = spaces() else { throw RunError.failed("couldn't read the desktops") }
         let index = try target(op, n: n, list: list, current: current)
         if index == current { say("Already there."); return }
-
-        _ = try Proc.run("/usr/bin/open", ["-a", "Mission Control"])
-        guard let buttons = AX.wait(2.0, { () -> [AXUIElement]? in
-            let found = barButtons()
-            return found.count == list.count ? found : nil
-        }) else {
-            let seen = barButtons().count
-            closeMissionControl()
-            throw RunError.failed("Mission Control's desktop bar has \(seen) buttons for \(list.count) Spaces, so nothing was pressed")
+        // One press per desktop; a little apart, as two quick key presses would be.
+        let combo = try Keys.parse(index > current ? "ctrl+right" : "ctrl+left")
+        for i in 0..<abs(index - current) {
+            if i > 0 { AX.pause(0.15) }
+            Keys.post(combo)
         }
-        // Only AXPress. These buttons also offer AXRemoveDesktop, which TellMac never uses.
-        let error = AX.press(buttons[index])
-        guard error == .success else {
-            closeMissionControl()
-            throw RunError.failed("pressing the desktop failed (AXError \(error.rawValue))")
-        }
-        guard AX.wait(2.0, { activeSpace() == list[index].id ? true : nil }) != nil else {
-            throw RunError.failed("pressed the desktop, but the switch couldn't be read back")
+        guard AX.wait(3.0, { activeSpace() == list[index].id ? true : nil }) != nil else {
+            throw RunError.failed("pressed \(index > current ? "⌃→" : "⌃←"), but the desktop didn't change; is \"Move left/right a space\" switched on in Keyboard Shortcuts?")
         }
         let number = list[...index].filter(\.isDesktop).count
         say(list[index].isDesktop ? "Now on desktop \(number)." : "Now on a full-screen app's space.")
@@ -84,7 +74,6 @@ enum Desktops {
         return AX.children(bar).filter { AX.string($0, kAXRoleAttribute) == kAXButtonRole }
     }
 
-    static func closeMissionControl() {
-        if !barButtons().isEmpty { _ = try? Proc.run("/usr/bin/open", ["-a", "Mission Control"]) }
-    }
+    /// Whether Mission Control is open (its desktop bar is on screen).
+    static var missionControlIsOpen: Bool { !barButtons().isEmpty }
 }
