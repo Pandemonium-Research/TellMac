@@ -1,4 +1,5 @@
-// tellmac listen: hold ⌥Space, speak a command, let go (DECISIONS.md D-009).
+// tellmac listen: hold ⌥Space, speak a command, let go (DECISIONS.md D-009). What it hears and does also
+// shows on TellMac's panel at the top of the screen, where confirm-level commands are confirmed (D-014).
 // The key is a Carbon global hotkey, which reports both press and release and needs no extra permission.
 
 import AppKit
@@ -25,13 +26,30 @@ final class ListenSession {
     var entries: [Entry] = []
     let logURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/TellMac/listen-log.tsv")
 
-    init(catalog: Catalog, dryRun: Bool) {
+    let usePanel: Bool
+    /// What the command said last, for the panel.
+    var lastSaid = ""
+
+    init(catalog: Catalog, dryRun: Bool, usePanel: Bool) {
         self.catalog = catalog
+        self.usePanel = usePanel
         matcher = Matcher(catalog: catalog)
         values = SlotValues.onThisMac(catalog: catalog)
-        runner = Runner(catalog: catalog, dryRun: dryRun, say: { print("  " + $0) }, confirm: { command, plan in
-            Confirmation.askOnTerminal(commandID: command.id, prompt: "  TellMac is about to: \(command.title). It will \(plan).")
+        runner = Runner(catalog: catalog, dryRun: dryRun, say: { text in
+            print("  " + text)
+            MainActor.assumeIsolated { ListenSession.current?.lastSaid = text }
+        }, confirm: { command, plan in
+            if usePanel {
+                return MainActor.assumeIsolated {
+                    Confirmation.askOnPanel(commandID: command.id, question: "\(command.title)?", what: "It will \(plan)")
+                }
+            }
+            return Confirmation.askOnTerminal(commandID: command.id, prompt: "  TellMac is about to: \(command.title). It will \(plan).")
         })
+    }
+
+    func panel(_ state: PanelState) {
+        if usePanel { NotchPanel.shared.show(state) }
     }
 
     static func now() -> Double { Double(DispatchTime.now().uptimeNanoseconds) / 1e6 }
@@ -43,6 +61,11 @@ final class ListenSession {
                      EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyReleased))]
         let handler: EventHandlerUPP = { _, event, _ in
             guard let event else { return OSStatus(eventNotHandledErr) }
+            // Only the talk key; the panel's ⌥Return / ⌥Esc have their own handler.
+            var id = EventHotKeyID()
+            GetEventParameter(event, EventParamName(kEventParamDirectObject), EventParamType(typeEventHotKeyID), nil,
+                              MemoryLayout<EventHotKeyID>.size, nil, &id)
+            guard id.signature == OSType(0x544D_4143) else { return OSStatus(eventNotHandledErr) }
             let kind = GetEventKind(event)
             let time = GetEventTime(event)
             MainActor.assumeIsolated {
@@ -66,6 +89,7 @@ final class ListenSession {
             held = true
             pressedAt = Self.now()
             print("● Listening… (let go of ⌥Space when done)")
+            panel(.listening)
         } catch {
             print("  Couldn't start listening: \(error)")
         }
@@ -77,10 +101,12 @@ final class ListenSession {
         busy = true
         let releasedAt = Self.now()
         let heldSeconds = (releasedAt - pressedAt) / 1000
+        panel(.working(""))
         Task { @MainActor in
             let heard = (try? await self.listener.end())?.0 ?? Heard(candidates: [])
             guard heldSeconds >= 0.15 else {
                 print("  Too short (\(String(format: "%.1f", heldSeconds)) s); hold ⌥Space while you speak.")
+                self.panel(.nothing(heard: "", why: "Too short: hold ⌥Space while you speak"))
                 self.finish()
                 return
             }
@@ -102,6 +128,7 @@ final class ListenSession {
         let transcribed = Self.now()
         guard !heard.best.isEmpty else {
             print("  Heard nothing.")
+            panel(.nothing(heard: "", why: "Nothing was heard"))
             record("", nil, releasedAt, transcribed)
             return true
         }
@@ -111,6 +138,7 @@ final class ListenSession {
         }
         guard let (match, used) = found else {
             print("  Heard \"\(heard.best)\": no command matches, so nothing was done.")
+            panel(.nothing(heard: heard.best, why: "No command matches, so nothing was done"))
             record(heard.best, nil, releasedAt, transcribed)
             return true
         }
@@ -122,6 +150,8 @@ final class ListenSession {
         switch match.command.id {
         case "stop-listening":
             summary()
+            panel(.done(heard: heardText, did: "Stopped listening"))
+            RunLoop.current.run(until: Date().addingTimeInterval(1.2))
             exit(0)
         case "start-listening":
             print("  Already listening: hold ⌥Space and speak.")
@@ -132,12 +162,17 @@ final class ListenSession {
         default:
             break
         }
+        panel(.working(heardText))
+        lastSaid = ""
         do {
             try runner.run(match.command, slots: match.slots)
+            panel(.done(heard: heardText, did: lastSaid.isEmpty ? match.command.title : lastSaid.components(separatedBy: "\n")[0]))
         } catch RunError.notConfirmed(_) {
             print("  Not confirmed, so nothing was done.")
+            panel(.nothing(heard: heardText, why: "Not confirmed, so nothing was done"))
         } catch {
             print("  \(match.command.id): \(error)")
+            panel(.error("\(match.command.title): \(error)"))
         }
         return true
     }
@@ -171,18 +206,20 @@ enum Listen {
     static func main(_ catalog: Catalog, _ args: [String]) -> Never {
         setvbuf(stdout, nil, _IOLBF, 0)  // one line at a time, also when the output goes to a file
         var dryRun = false
+        var usePanel = true
         var file: String?
         var i = 0
         while i < args.count {
             switch args[i] {
             case "--dry-run": dryRun = true
+            case "--no-panel": usePanel = false
             case "--file" where i + 1 < args.count: file = args[i + 1]; i += 1
             default: TellMac.fail("Unknown option for listen: \(args[i])")
             }
             i += 1
         }
         guard AX.isTrusted(prompt: true) else { TellMac.fail("Needs the Accessibility permission.", code: 2) }
-        let session = ListenSession(catalog: catalog, dryRun: dryRun)
+        let session = ListenSession(catalog: catalog, dryRun: dryRun, usePanel: usePanel && file == nil)
         ListenSession.current = session
 
         // Test path: one recording through the same transcription and command code, then exit.

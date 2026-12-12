@@ -415,3 +415,16 @@ Test T-010, decision D-012. Results: [tests/planner/results/2026-12-12-functiong
   - **TellMac's own phrase matcher caused two wrong actions:** "Show numbers" (a Voice Control command) opened the Numbers app, and "Find me a good restaurant nearby" became find-in-page.
   - **Lesson:** the trained model knows the commands well but is too eager when nothing fits. It needs more varied "no command" training, especially questions about music and the Mac. Any retraining needs yet another fresh test set, because this one has now been seen.
 
+## F-016 · A panel at the notch that never takes focus (measured, 12 Dec 2026)
+From T-011.
+- **What works:**
+  - An `NSPanel` with `.nonactivatingPanel` and `.borderless`, whose `canBecomeKey` and `canBecomeMain` return false, at window level `.statusBar`;
+  - with `collectionBehavior` `[.canJoinAllSpaces, .stationary, .fullScreenAuxiliary, .ignoresCycle]`.
+  - It shows over full-screen apps and on every desktop, and never takes focus from the app in front.
+- **Buttons in a panel that can't be focused** need `acceptsFirstMouse` to return true. Then a single real click works.
+- **Waiting for an answer:** a loop over `NSApp.nextEvent(… until: 50 ms …)` and `sendEvent` delivers both clicks and Carbon hotkey events (⌥Return, ⌥Esc) while TellMac waits. Those keys are registered only while a question is open.
+- **Hotkey handlers:** several Carbon hotkey handlers on the application target must each return `eventNotHandledErr` for hotkey ids that aren't theirs, or one handler swallows another's keys.
+- **Accessibility:** a command-line process that never calls `NSApplication.finishLaunching()` doesn't answer Accessibility requests at all (error -25204, "cannot complete"). VoiceOver couldn't read the panel until it did.
+- **Notch size:** the notch height is `NSScreen.safeAreaInsets.top`. Its width is the screen width minus `auxiliaryTopLeftArea` and `auxiliaryTopRightArea`.
+- **Activating an app with no window** (Finder here) makes it the active app without switching desktops.
+

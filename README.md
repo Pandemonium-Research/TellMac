@@ -19,7 +19,8 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
   - **In progress: understanding free-form sentences** (D-011, D-012):
     - Apple's on-device model got 22 of 32 held-out sentences, with some confidently wrong actions (F-013).
     - Google's FunctionGemma 270M, trained on TellMac's commands on this Mac in about 10 minutes, got 25 of 32 in about 140 ms each (F-015).
-    - Next: bring it into `tellmac` itself.
+    - Next: bring it into `tellmac` itself (mlx-swift, D-013). This waits on an Xcode update, for its Metal compiler.
+  - **Notch panel (D-014):** `tellmac listen` shows a small panel at the top centre with listening, what it heard and what it did. Confirm-level commands are confirmed there by a click or ⌥Return. Next: always-on listening with the wake words "TellMac" and "Hey Mac".
 - The rest of the design is not decided.
 
 - [`DECISIONS.md`](DECISIONS.md): what has been decided, by whom and why.
@@ -59,7 +60,8 @@ swift build
 .build/debug/tellmac discover                  # apps, Settings panes and Shortcuts on this Mac
 .build/debug/tellmac match "open safari"       # which command a sentence means (Part 3's matcher)
 .build/debug/tellmac samples                   # one example sentence per command
-.build/debug/tellmac listen                    # hold ⌥Space, say a command, let go (--dry-run to only describe)
+.build/debug/tellmac listen                    # hold ⌥Space, say a command, let go; shows the notch panel (--dry-run, --no-panel)
+.build/debug/tellmac try-confirm --panel       # try the panel's confirm question; runs nothing
 .build/debug/tellmac plan "open safari and go to youtube"   # free-form sentence → commands (Apple's model); --run to run
 .build/debug/tellmac plan-test tests/planner/heldout.tsv     # score the model on the frozen held-out sentences
 .build/debug/tellmac learned                    # sentences learned from the model; forget "<sentence>" removes one

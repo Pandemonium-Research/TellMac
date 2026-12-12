@@ -30,7 +30,9 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
       - show a model's plan before it runs, with a way to cancel; and "forget that" for learned sentences;
       - use the chosen model inside `tellmac listen`;
       - the user's live test.
-  - Next (D-014), while Xcode updates for mlx-swift: the notch panel, then always-on listening with the wake words "TellMac" and "Hey Mac".
+  - Done (D-014): the notch panel in `tellmac listen` (T-011).
+  - Next (D-014): always-on listening with the wake words "TellMac" and "Hey Mac".
+  - Waiting on the Xcode 27.2 update (the user is installing it): its Metal compiler, then mlx-swift and the trained model inside TellMac (D-013).
   - Open questions from the comparison:
     - whether a long-lived Apple analyzer makes the custom vocabulary fast;
     - a more forgiving matcher ("Wi-Fi of" → "wi-fi off");
@@ -41,7 +43,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Configurable wake words** (D-014): "TellMac" and "Hey Mac" first.
 - **Fewer wrong actions when nothing fits** (F-015, public set): more varied "no command" training (music and Mac-info questions, Voice Control commands), then test on a new unseen set. Also two matcher rules: "show {app}" shouldn't take Voice Control's "show numbers"; "find {text}" shouldn't take requests like "find me a good restaurant".
 - **TellMac.app and a .dmg** (D-014): menu-bar app with its own permissions; signing (a stable self-signed identity for this Mac; Developer ID and notarization to share it).
-- **Notch-style status display** (the user's idea, 12 Dec 2026; "later versions"): a small Dynamic-Island-style panel at the top of the screen. It would show when TellMac is listening, what it heard and which command it ran, and later let TellMac answer in text there. It fits with the menu-bar app and replaces watching the terminal.
+- **Text replies in the notch panel** (the user's idea): TellMac answering in text there, with the LLM work. The panel itself is built (D-014, T-011).
 - **Swap speech engines** (D-008): an option to use Parakeet v2 or Whisper instead of Apple, reusing the adapters in bench/speech.
 - **Push-to-talk capture.** Hotkey, microphone, end-of-speech detection.
 - **More catalog sources.** AppleScript dictionaries (`sdef`), Shortcuts (`shortcuts list`), about 100 hand-picked system actions.

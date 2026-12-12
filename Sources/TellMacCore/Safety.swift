@@ -9,6 +9,9 @@ import Foundation
 public struct Confirmation: Sendable {
     public let commandID: String
     private init(commandID: String) { self.commandID = commandID }
+    /// For TellMac's panel only (NotchPanel.swift): made after a click on Run or ⌥Return. Not public,
+    /// so nothing outside TellMacCore, and nothing driven by speech, can create a confirmation.
+    init(panelAnswerFor commandID: String) { self.commandID = commandID }
 
     /// Asks on the terminal. Return confirms; Esc, any other key, or `timeout` seconds of nothing cancels.
     /// Reads from /dev/tty, so piped input can't confirm. Returns nil when cancelled or when there is no terminal.

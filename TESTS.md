@@ -16,6 +16,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-008 | Speech engines on TellMac's commands: accuracy, time, memory | Benchmark | 12 Dec 2026 | ✅ Done: 8 engines × 3 sets; F-011 |
 | T-009 | Live listening (`tellmac listen`, D-009, D-010) | Scripted + manual | 12 Dec 2026 | ⚠️ Spoken tries: 3 of 6, then 10 of 16. Fixed (D-010); the 6 misses now match in tests; retest pending |
 | T-010 | Free-form sentences → commands (D-011, D-012) | Scripted | 12 Dec 2026 | ⚠️ Held-out 32: Apple 22, FunctionGemma 25. Public 182: Apple 134 (46 wrong actions), FunctionGemma 137 (43 wrong, 4 past the 95% rule) |
+| T-011 | Notch panel: states, confirming by click and ⌥Return / ⌥Esc, focus (D-014) | Scripted + screenshots | 12 Dec 2026 | ✅ All states shown; 6 of 6 confirm paths right; focus never taken |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -256,6 +257,21 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - **Repeat:** `.build/debug/tellmac plan-test tests/planner/public.tsv` and `~/Library/Caches/TellMac/venv/bin/python training/eval.py public.tsv`.
   - **Data:** [results](tests/planner/results/2026-12-12-public.txt). Analysis in F-015.
 - **Still to run:** a live test once the model is in `tellmac listen`. After any retraining, a new unseen test set.
+
+## T-011 · Notch panel (D-014)
+- **Checks:**
+  - the panel shows listening, working, done, nothing and the question states at the top centre, including over a full-screen app;
+  - only a click on Run or ⌥Return confirms, while Cancel, ⌥Esc or 10 s of nothing cancels;
+  - the app in front keeps focus;
+  - Accessibility (VoiceOver) can read the panel.
+- **Repeat:** `tellmac try-confirm --panel`, which runs nothing and prints how it was answered. For the listening states, `tellmac listen --dry-run`.
+- **Result, 12 Dec 2026:**
+  - ⌥Esc → not confirmed; ⌥Return → confirmed. Both sent only while Finder was in front.
+  - A real mouse click on Cancel → not confirmed; on Run → confirmed. The pointer was put back each time.
+  - No input → not confirmed after 10 s, in 4 runs. One earlier run said "confirmed": the user had clicked Run by mistake. Since then the panel records how each answer was given.
+  - Finder stayed in front through every question and click. Over full-screen VS Code the panel showed and VS Code kept focus.
+  - Spoken commands in `tellmac listen --dry-run` (speech played through the speakers): "Listening…" with a pulsing orange dot, then "Take a screenshot." in the done state, and "What is the weather in London?" in the no-match state. Front app and desktop were unchanged.
+  - Accessibility could not read the panel until the process finished starting up as an app (`finishLaunching`). Fixed in `try-confirm`; `tellmac listen` already starts up fully.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

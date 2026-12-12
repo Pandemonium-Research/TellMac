@@ -14,10 +14,10 @@ struct TellMac {
           tellmac run <id> [slot=value ...] [--dry-run] [--in <app>]
           tellmac check                                        check the command list for mistakes
           tellmac discover                                     what this Mac adds: apps, Settings panes, Shortcuts
-          tellmac try-confirm                                  try the confirmation prompt; runs nothing
+          tellmac try-confirm [--panel]                        try the confirmation prompt (terminal or panel); runs nothing
           tellmac samples                                      one example sentence per command (for speech tests)
           tellmac match "<text>"                               which command a sentence means, and its slots
-          tellmac listen [--dry-run] [--file <audio>]          hold ⌥Space, say a command, let go (macOS 26+)
+          tellmac listen [--dry-run] [--no-panel] [--file <audio>]  hold ⌥Space, say a command, let go (macOS 26+)
           tellmac plan "<sentence>" [--run]                    free-form sentence → commands, via Apple's on-device model
           tellmac learned | forget "<sentence>"                sentences learned from the model
 
@@ -48,6 +48,16 @@ struct TellMac {
         case "check": check(catalog)
         case "discover": discover()
         case "try-confirm":
+            if args.contains("--panel") {
+                // The panel's question, for testing; nothing runs either way.
+                NSApplication.shared.setActivationPolicy(.accessory)
+                NSApplication.shared.finishLaunching()  // a full Mac app, so Accessibility (VoiceOver) can read the panel
+                let c = Confirmation.askOnPanel(commandID: "try-confirm", question: "Run the test command?", what: "Nothing will happen either way")
+                NotchPanel.shared.show(c == nil ? .nothing(heard: "Run the test command?", why: "Not confirmed") : .done(heard: "Run the test command?", did: "Confirmed (nothing was run)"))
+                RunLoop.main.run(until: Date().addingTimeInterval(1.5))
+                print((c == nil ? "Result: not confirmed" : "Result: confirmed") + " (by \(NotchPanel.shared.lastAnswer)).")
+                exit(c == nil ? 3 : 0)
+            }
             let c = Confirmation.askOnTerminal(commandID: "try-confirm", prompt: "TellMac would now run a test command (nothing will happen).")
             print(c == nil ? "Result: not confirmed." : "Result: confirmed.")
             exit(c == nil ? 3 : 0)
