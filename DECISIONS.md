@@ -206,6 +206,22 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Later, user's idea:** a real TellMac.app (menu bar, its own permissions), packaged as a .dmg once things work.
 - **Result:** the panel is built and tested (T-011, F-016). Always-on is built and tested with macOS's voices (T-012, F-017): 12 of 12 wake words heard, 0 false triggers in 144 s. The first version failed (fragmented results) and was redesigned.
 
+## D-015 · Conversation mode, app nicknames, carrying the verb, retraining
+- **Date:** 12 Dec 2026 · **Decided by:** the user, after testing with their own voice ("its tiring to say hey mac always").
+- **Conversation mode:** TellMac treats everything it hears as a command, with no wake word, until turned off.
+  - **On:** "Hey Mac, keep listening", or ⌥⇧Space.
+  - **Off:** "stop listening" / "that's all" / "thanks, that's it", the Stop button on the panel, ⌥⇧Space again, or automatically after 1 minute with no command.
+  - While it's on, the panel stays visible as a "listening to everything" pill with a Stop button, and unsure plans still ask first (D-013).
+  - Speech that isn't a command isn't written to the log.
+- **App nicknames:** initials plus the last word ("VS Code" for Visual Studio Code), a few common names (Zoom, Settings), and a trailing "window" or "app" dropped ("the Chrome window").
+- **Carrying the verb:** in "X and then Y", a short Y borrows the start of X: "open Safari and then YouTube" → open YouTube; "turn off Wi-Fi and Bluetooth" → turn off Bluetooth.
+- **Retraining:** more varied "nothing fits" examples. The test part of MASSIVE stays out of training from now on, as a fresh test of "nothing fits". The public set has now been seen, so the new model needs a fresh set of real command requests as well.
+- **End-of-speech pause:** adjustable with `--pause <seconds>`; default stays 0.75 s. The user said "sure" to 0.6 s in one message but left it out in the question, so it's an option for them to try.
+- **Result (12 Dec 2026):**
+  - Conversation mode, nicknames, carrying the verb and the battery answer on the panel are built (T-014).
+  - Model version 2 halves wrong actions on unseen requests (MASSIVE 7.0% → 3.0%; fresh set 11 → 8) and is now the one TellMac uses (F-019).
+  - In conversation mode, model plans under 50% and one-word non-commands are dropped quietly rather than asked about. That rule was added after the first live test, and is open for the user to change.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

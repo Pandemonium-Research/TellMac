@@ -1,0 +1,126 @@
+# Training sentences TellMac has no command for (D-015): "none" means the model should answer that nothing fits.
+# Written by category; not copied from the test sets (build_data.py also drops anything close to a test sentence).
+# Questions about the Mac itself
+none	what chip does this computer use
+none	how many cores does my processor have
+none	which version of macos am i running
+none	how old is this laptop
+none	what model of macbook is this
+none	how much memory is free right now
+none	how much disk space is left on my drive
+none	what's using all my storage
+none	tell me my computer's name
+none	what graphics card does this mac have
+none	is my mac up to date
+none	when did my mac last restart
+none	is wifi on right now
+none	is bluetooth turned on
+none	is dark mode enabled
+none	is do not disturb on
+none	is my microphone muted
+none	are my airpods connected
+none	what wifi network am i on
+none	what's my screen resolution
+none	which apps are using the most battery
+none	how hot is my cpu
+none	is my camera on
+# Music and media questions, and actions TellMac can't do
+none	what song is this
+none	who is the artist of this track
+none	which album is this from
+none	what's playing right now
+none	add this song to my favourites
+none	put this track on my running playlist
+none	i love this song
+none	i hate this song
+none	play something similar
+none	play the latest episode of my podcast
+none	subscribe to this podcast
+none	play this at double speed
+none	skip forward thirty seconds
+none	rewind ten seconds
+none	shuffle my library
+none	put this on repeat
+none	play jazz on the living room speaker
+none	what are the lyrics to this song
+none	how long is this song
+none	play the top hits from 2010
+# Assistant tasks (calls, messages, mail, reminders, timers, calendar, contacts)
+none	call my dad
+none	facetime sarah
+none	text john that i'm running late
+none	send a message to the team saying good morning
+none	reply to the last message
+none	read my latest email
+none	email my boss the report
+none	set a timer for ten minutes
+none	wake me up at six thirty
+none	set an alarm for tomorrow morning
+none	remind me to buy milk when i leave work
+none	add eggs to my shopping list
+none	what's on my calendar tomorrow
+none	schedule a meeting with priya on friday
+none	cancel my three o'clock meeting
+none	when is my next appointment
+none	what's my mom's phone number
+none	add a new contact
+none	create a note that says call the plumber
+none	take a photo
+none	record a voice memo
+# Smart home and the world outside the Mac
+none	turn off the bedroom lights
+none	set the thermostat to twenty two degrees
+none	lock the back door
+none	is the garage door closed
+none	start the robot vacuum
+none	make the lights warmer in the kitchen
+none	turn on the porch light
+none	order me a pizza
+none	book a cab to the airport
+none	how long will it take to drive to work
+none	find a coffee shop near me
+none	what's the traffic like
+# General knowledge and questions (no web search asked for)
+none	what's the weather tomorrow
+none	will it rain this afternoon
+none	how tall is mount everest
+none	who won the match yesterday
+none	what's the capital of australia
+none	how many ounces in a pound
+none	what's twenty percent of eighty
+none	convert fifty euros to rupees
+none	what time is it in tokyo
+none	what's today's date
+none	how do you spell necessary
+none	what does ephemeral mean
+none	tell me a joke
+none	what's the news today
+none	how are the stock markets doing
+none	who is the president of france
+none	what's the meaning of life
+# Clicking, scrolling and typing on screen (TellMac doesn't move the pointer)
+none	scroll down a bit
+none	scroll to the top of the page
+none	click the blue button
+none	press the ok button
+none	double click on that file
+none	move the mouse to the left
+none	drag this into the folder
+none	type hello world
+none	zoom in on the page
+none	select the second paragraph
+none	show me the grid
+none	highlight the links
+# Small talk
+none	hello there
+none	thank you
+none	good morning
+none	how are you doing
+none	what's your name
+none	are you listening
+none	never mind
+none	i was just talking to my friend
+none	sorry that wasn't for you
+none	okay sounds good
+none	let me think about it
+none	hmm interesting

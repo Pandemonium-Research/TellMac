@@ -18,15 +18,42 @@ public struct Match: Sendable {
 /// What slot values may be. Names are compared after `Matcher.normalize`, ignoring spaces, and the
 /// real name is passed on: "text edit" means TextEdit.
 public struct SlotValues: Sendable {
-    struct Name: Sendable { let words: String; let compact: String; let display: String }
+    struct Name: Sendable { let words: String; let compact: String; let display: String; let nicknames: [String] }
     var apps: [Name]
     var panes: [Name]
     public var websites: Set<String>
     public var searchEngines: Set<String>
     public var shortcuts: Set<String>
 
+    /// Common spoken names for apps whose real name differs (D-015). Used only when that app is on the Mac.
+    static let aliases: [String: String] = [
+        "zoom": "zoom.us", "settings": "System Settings", "system preferences": "System Settings",
+        "preferences": "System Settings", "vscode": "Visual Studio Code", "code": "Visual Studio Code",
+        "teams": "Microsoft Teams", "word": "Microsoft Word", "excel": "Microsoft Excel",
+        "powerpoint": "Microsoft PowerPoint", "outlook": "Microsoft Outlook", "edge": "Microsoft Edge",
+    ]
+
     static func names(_ list: [String]) -> [Name] {
-        list.map { let w = Matcher.normalizedText($0); return Name(words: w, compact: w.replacingOccurrences(of: " ", with: ""), display: $0) }
+        list.map { display in
+            let w = Matcher.normalizedText(display)
+            let parts = w.split(separator: " ").map(String.init)
+            var nicknames: [String] = []
+            // Initials of the leading words plus the last word: Visual Studio Code → "vs code", "vscode".
+            if parts.count >= 3 {
+                let initials = parts.dropLast().compactMap(\.first).map(String.init).joined()
+                nicknames += ["\(initials) \(parts.last!)", initials + parts.last!]
+            }
+            for (alias, target) in aliases where target == display { nicknames.append(alias) }
+            return Name(words: w, compact: w.replacingOccurrences(of: " ", with: ""), display: display, nicknames: nicknames)
+        }
+    }
+
+    /// Words around an app's name that aren't part of it: "the Chrome window" → "chrome".
+    static func trimmedAppWords(_ value: String) -> String {
+        var words = value.split(separator: " ").map(String.init)
+        while let first = words.first, words.count > 1, ["the", "my", "a", "an"].contains(first) { words.removeFirst() }
+        while let last = words.last, words.count > 1, ["window", "windows", "app", "application", "apps"].contains(last) { words.removeLast() }
+        return words.joined(separator: " ")
     }
 
     public init(apps: [String] = [], websites: Set<String> = [], searchEngines: Set<String> = [],
@@ -48,6 +75,7 @@ public struct SlotValues: Sendable {
     static func find(_ value: String, in names: [Name], prefix: Bool) -> String? {
         let compact = value.replacingOccurrences(of: " ", with: "")
         if let n = names.first(where: { $0.words == value || $0.compact == compact }) { return n.display }
+        if let n = names.first(where: { $0.nicknames.contains(value) || $0.nicknames.contains(compact) }) { return n.display }
         // "chrome" for Google Chrome; panes also by their start ("display" for Displays).
         return names.first(where: { $0.words.hasSuffix(" " + value) || $0.words.hasPrefix(value + " ") || (prefix && $0.compact.hasPrefix(compact)) })?.display
     }
@@ -63,7 +91,9 @@ public struct SlotValues: Sendable {
     public func value(_ slot: String, _ words: String, range: [Int]?) -> String? {
         switch slot {
         case "app", "app1", "app2", "browser":
-            return Self.find(words, in: apps, prefix: false)
+            if let found = Self.find(words, in: apps, prefix: false) { return found }
+            let trimmed = Self.trimmedAppWords(words)
+            return trimmed == words ? nil : Self.find(trimmed, in: apps, prefix: false)
         case "site":
             if websites.contains(words) { return words }
             return words.range(of: #"^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$"#, options: .regularExpression) != nil ? words : nil
@@ -156,6 +186,22 @@ public final class Matcher: Sendable {
             i += 1
         }
         return out.filter { !$0.isEmpty }.map { $0.joined(separator: " ") }
+    }
+
+    /// Matches one part of an "X and then Y" sentence. A short part (1–2 words) first borrows the start of the
+    /// part before it: "open safari | youtube" → "open youtube"; "turn off wifi | bluetooth" → "turn off
+    /// bluetooth" (D-015). Longest borrowed start first; then the part on its own.
+    public func matchPart(_ part: String, after previous: String?, values: SlotValues) -> Match? {
+        let words = part.split(separator: " ").map(String.init)
+        if let previous, words.count <= 2 {
+            let before = previous.split(separator: " ").map(String.init)
+            if before.count >= 2 {
+                for k in stride(from: before.count - 1, through: 1, by: -1) {
+                    if let m = match((before[..<k] + words).joined(separator: " "), values: values) { return m }
+                }
+            }
+        }
+        return match(part, values: values)
     }
 
     /// Polite words that may come before or after a command (T-009).

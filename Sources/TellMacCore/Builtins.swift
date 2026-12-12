@@ -20,7 +20,7 @@ enum Builtins {
         "screenshot-screen", "screenshot-clipboard", "screenshot-selection", "screenshot-window", "copy-last-screenshot",
         // display, sound, network, power
         "night-shift-on", "night-shift-off", "sound-output", "mic-mute", "mic-unmute",
-        "wifi-on", "wifi-off", "network-info", "vpn-connect", "vpn-disconnect", "keep-awake", "stop-keep-awake",
+        "wifi-on", "wifi-off", "network-info", "battery", "vpn-connect", "vpn-disconnect", "keep-awake", "stop-keep-awake",
         // editing, TellMac
         "clear-clipboard", "help", "repeat", "note",
         // planned; they say so when run
@@ -262,6 +262,9 @@ enum Builtins {
             guard r.status == 0 else { throw RunError.failed("networksetup failed: \(r.err)") }
             let check = try Proc.run("/usr/sbin/networksetup", ["-getairportpower", device])
             say(check.out.trimmingCharacters(in: .whitespacesAndNewlines))
+        case "battery":
+            let out = try Proc.run("/usr/bin/pmset", ["-g", "batt"]).out
+            say(Self.batterySentence(out))
         case "network-info":
             let device = try wifiDevice()
             let network = try Proc.run("/usr/sbin/networksetup", ["-getairportnetwork", device]).out
@@ -462,5 +465,34 @@ enum Audio {
             guard AudioObjectGetPropertyData(id, &nameAddress, 0, nil, &nameSize, &name) == noErr, let n = name else { return nil }
             return (id, n.takeRetainedValue() as String)
         }
+    }
+
+}
+
+extension Builtins {
+    /// pmset's battery report as one sentence for the panel:
+    /// "Battery 100%, charged, on the power adapter." / "Battery 54%, about 3:21 left, on battery."
+    nonisolated static func batterySentence(_ pmset: String) -> String {
+        let source = pmset.contains("'AC Power'") ? "on the power adapter" : (pmset.contains("'Battery Power'") ? "on battery" : nil)
+        guard let line = pmset.split(separator: "\n").first(where: { $0.contains("%") }) else { return "No battery found." }
+        let fields = line.split(separator: ";").map { $0.trimmingCharacters(in: .whitespaces) }
+        let percent = fields.first.flatMap { f in f.split(separator: "\t").last ?? f.split(separator: " ").last }.map(String.init) ?? "?"
+        var parts = ["Battery \(percent)"]
+        if fields.count > 1 {
+            let state = fields[1]
+            switch state {
+            case "charged": parts.append("charged")
+            case "charging": parts.append("charging")
+            case "discharging": break
+            case "finishing charge": parts.append("finishing charging")
+            case "AC attached": parts.append("not charging")
+            default: parts.append(state)
+            }
+        }
+        if fields.count > 2, let remaining = fields[2].split(separator: " ").first, remaining.contains(":"), remaining != "0:00" {
+            parts.append(fields[1] == "charging" ? "full in about \(remaining)" : "about \(remaining) left")
+        }
+        if let source { parts.append(source) }
+        return parts.joined(separator: ", ") + "."
     }
 }

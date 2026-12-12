@@ -19,6 +19,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-011 | Notch panel: states, confirming by click and ⌥Return / ⌥Esc, focus (D-014) | Scripted + screenshots | 12 Dec 2026 | ✅ All states shown; 6 of 6 confirm paths right; focus never taken |
 | T-012 | Always-on listening with wake words (D-014) | Scripted (speech through the speakers) | 12 Dec 2026 | ✅ Wake word 12 of 12; 0 false triggers in 144 s; command matched 8 of 12 (the other 4 are matcher phrasings) |
 | T-013 | The trained model inside TellMac (Swift, mlx-swift; D-013) | Scripted + speech through the speakers | 12 Dec 2026 | ✅ Same scores as Python (25/32, 136/182); 58 ms; 4 of 4 end-to-end sentences right |
+| T-014 | Conversation mode, nicknames, carrying the verb; model version 2 on fresh sets (D-015) | Scripted + speech through the speakers | 12 Dec 2026 | ⚠️ Model 2 halves wrong actions on unseen requests (MASSIVE 7.0% → 3.0%); conversation mode's live retest pending |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -333,6 +334,31 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
     - a one-word second step ("…and then YouTube") is dropped;
     - saying "Hey Mac" every time is tiring. The user asked for a mode that listens to everything until turned off by voice or click.
 - **Still to run:** a confirm-level command proposed by the model.
+
+## T-014 · Conversation mode, nicknames, carrying the verb, model version 2 (D-015)
+- **Unit tests:** 47 pass. New since T-013:
+  - app nicknames ("vs code", "the chrome window");
+  - carrying the verb ("open safari | youtube" → open YouTube; "turn off wifi | bluetooth" → Bluetooth off);
+  - the battery sentence;
+  - "go to / take me to / bring … to the front" for apps.
+- **Conversation mode, first live test** (dry run, speech through the speakers, Finder in front, with the model-2 training running on the GPU at the same time):
+  - ⌥⇧Space turned it on; "Open downloads." with no wake word ran; "That's all." turned it off.
+  - **Failures:**
+    - a chatter sentence came through as "." and went to the model, which guessed volume up at 77% and asked;
+    - "Take a screenshot." came through as "What?".
+    - One model call took 12.6 s because training held the GPU.
+  - **Fixes:** text with no letters counts as nothing heard. In conversation mode, one-word utterances the fast matcher doesn't know and model plans under 50% are dropped quietly, and "not a command" doesn't flash the panel.
+  - **Still open:** while a question waits on the panel, speech isn't listened to. To retest once the GPU is free.
+- **Model version 2** (repeat: `TELLMAC_MODEL=<folder> ~/Library/Caches/TellMac/venv/bin/python training/eval.py heldout.tsv public.tsv fresh.tsv ~/Library/Caches/TellMac/datasets/massive-test.tsv`):
+  - **Frozen 32:** 25 right, 3 wrong actions (version 1: 26 and 5).
+  - **Fresh 58, unseen:** 50 right, 8 wrong (version 1: 47 and 11).
+  - **MASSIVE test part, 2,655 unseen:** 2,571 right, 80 wrong, 3.0% (version 1: 2,468 and 186, 7.0%).
+  - **Public 182** (categories seen in training since version 2): 153 and 28 (version 1: 136 and 44).
+  - **With the 95% rule,** wrong model plans that would run without asking: frozen 1, fresh 0, MASSIVE 10 (version 1: 1, 1, 17).
+  - **Data:** [results](tests/planner/results/2026-12-12-v1-v2.txt); analysis in F-019. TellMac now uses version 2.
+- **Find fix:** 4 of the fresh set's wrong actions came from the fast matcher's bare "find {text}"; it now needs an on-page wording.
+  - **After the fix, version 2 on the fresh set:** 53 of 58 right, 5 wrong actions. All 5 are model plans under 95%, so they would ask rather than run.
+  - Frozen set unchanged (25, 3). Unit tests pass (47).
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

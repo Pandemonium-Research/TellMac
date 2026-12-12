@@ -251,6 +251,12 @@ Where `commands.json` differs from the approved tables above, and why:
   - **open a file by name** ("open the file <name>", "open <name> in Downloads", "find my <name> in Documents"). It searches Desktop, Documents, Downloads and iCloud Drive two levels deep, asks for more of the name if two files fit equally, and shows files that can run code in Finder instead of opening them.
   - Broader phrasing for the Apps view ("show me my applications").
   - The list now has 160 commands.
+- **Changed on 12 Dec 2026 (D-015):**
+  - **Apps** can be named by nickname ("VS Code", "Zoom", "Settings") and with words around the name ("the Chrome window"). Switching to an app also accepts "go to / take me to / bring … to the front".
+  - **Battery** answers in one line on the panel: "Battery 100%, charged, on the power adapter."
+  - **Find on the page** needs an on-page wording ("find X on this page", "search this page for X", "find the word X"). Bare "find X" took "Find my AirPods" as find-on-page.
+  - **Two new listening commands:** "keep listening" turns conversation mode on; "that's all" or "thanks" turns it off.
+  - **In "X and then Y",** a short Y borrows the start of X ("open Safari and then YouTube").
 - **Free-form sentences (D-011, D-012):** when no phrase matches, TellMac splits the sentence at "and"/"then", or asks a language model to pick commands (`tellmac plan`). That's in progress; see BACKLOG.
 - **Found automatically** has its own group with three commands: open a Settings pane by name, open System Settings, and run one of your Shortcuts.
 - **Not built yet** (status "later"): move a window to another desktop, clear notifications, Focus modes by name, move to a display by name, and stop/start listening and cancel, which come with speech.

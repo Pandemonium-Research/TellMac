@@ -22,7 +22,7 @@ NO_COMMAND = "No TellMac command does that."
 rng = random.Random(12122026)
 
 # ---- values for slots (spoken forms; TellMac's validator decides which are accepted) ----
-APPS = ["safari", "chrome", "google chrome", "notes", "mail", "messages", "music", "spotify", "slack", "zoom", "terminal",
+APPS = ["safari", "chrome", "google chrome", "vs code", "vscode", "the chrome window", "notes", "mail", "messages", "music", "spotify", "slack", "zoom", "terminal",
         "calendar", "photos", "preview", "textedit", "text edit", "visual studio code", "whatsapp", "discord", "app store",
         "maps", "reminders", "facetime", "keynote", "pages", "numbers", "word", "excel", "powerpoint", "figma", "notion",
         "obsidian", "firefox", "activity monitor", "calculator", "xcode", "telegram", "finder", "system settings", "podcasts"]
@@ -132,7 +132,7 @@ def main():
 
     # Test sentences, to keep out of training.
     tests = []
-    for f in ("heldout.tsv", "cases.tsv"):
+    for f in ("heldout.tsv", "cases.tsv", "public.tsv"):
         for line in open(os.path.join(ROOT, "tests", "planner", f), encoding="utf-8"):
             if not line.startswith("#") and line.strip():
                 tests.append(set(norm(line.split("\t")[0]).split()))
@@ -142,6 +142,10 @@ def main():
         return any(len(words & t) / max(1, len(words | t)) >= 0.75 for t in tests)
 
     examples = []  # (sentence, [(command, slots)] or None, source)
+    # 0. Sentences TellMac has no command for, written by category (templates/5-nothing-fits.tsv, D-015).
+    for text in templates.get("none", []):
+        for _ in range(3):
+            examples.append((speechify(text), None, "no-command-written"))
     # 1. TellMac sentences, command first.
     for cid, pats in templates.items():
         if cid not in usable:
@@ -162,14 +166,16 @@ def main():
         examples.append((speechify(s1 + rng.choice(joins) + s2), [(c1, v1), (c2, v2)], "two-step"))
 
     # 3. MASSIVE (real people's requests).
-    massive = [json.loads(l) for l in open(os.path.join(CACHE, "datasets", "1.1", "data", "en-US.jsonl"), encoding="utf-8")]
+    # The test part of MASSIVE stays out of training: it is the fresh "nothing fits" test (D-015).
+    massive = [d for d in (json.loads(l) for l in open(os.path.join(CACHE, "datasets", "1.1", "data", "en-US.jsonl"), encoding="utf-8"))
+               if d["partition"] != "test"]
     def clean(u):
         return re.sub(r"^(olly|alexa|siri|google)\s*,?\s*", "", u.strip())
     no_equivalent = re.compile(r"^(alarm|calendar|cooking|datetime|email|general|iot|lists|news|qa|recommendation|takeaway|transport|weather)_"
                                r"|^(music_dislikeness|music_likeness|music_query|play_audiobook|play_game|play_podcasts|play_radio|social_query)$")
     negatives = [clean(d["utt"]) for d in massive if no_equivalent.search(d["intent"])]
     rng.shuffle(negatives)
-    negatives = negatives[:1400]
+    negatives = negatives[:3000]
     positives = {"audio_volume_up": "volume-up", "audio_volume_down": "volume-down", "audio_volume_mute": "mute"}
     for d in massive:
         cid = positives.get(d["intent"])
@@ -181,7 +187,7 @@ def main():
         user = next((m["content"] for m in d["messages"] if m["role"] == "user"), "")
         if user and not re.search(r"wi-?fi|flashlight", user, re.I) and len(user) < 160:
             negatives.append(user)
-    negatives = list(dict.fromkeys(negatives))[:1800]
+    negatives = list(dict.fromkeys(negatives))[:3600]
     # Drop "no command" sentences TellMac's own matcher recognises ("go back", "pause"…).
     matched = run_tellmac(["match-file"], negatives)
     kept = [m["sentence"] for m in matched if m["command"] is None]

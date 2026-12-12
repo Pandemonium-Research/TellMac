@@ -31,6 +31,22 @@ The last build had 6,790 examples:
 
 90% are used for training and 10% for checking progress.
 
+## Version 2 (D-015)
+
+- **Built by the same script,** with these changes:
+  - a pattern file of things TellMac can't do (`templates/5-nothing-fits.tsv`);
+  - 3,000 MASSIVE requests instead of 1,400, from its train and dev parts only;
+  - the app nicknames;
+  - anything close to the public set also removed.
+- **8,772 examples:**
+  - 3,771 TellMac sentences;
+  - 891 two-step requests;
+  - 270 real volume and mute requests;
+  - 3,840 "nothing fits" requests.
+- **Training:** `ADAPTERS=adapters-v2 training/train.sh`; merged into `~/Library/Caches/TellMac/models/tellmac-functiongemma-v2-8bit`.
+- **A fresh test:** `massive_test.py` writes MASSIVE's held-back test part as a "nothing fits" test.
+- **Results:** in FINDINGS.md F-019.
+
 ## Repeat
 
 ```sh

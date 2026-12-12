@@ -70,7 +70,7 @@ public struct ModelAnswer: Sendable {
 
 public final class CommandModel: @unchecked Sendable {
     public static let defaultFolder = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Caches/TellMac/models/tellmac-functiongemma-8bit")
+        .appendingPathComponent("Library/Caches/TellMac/models/tellmac-functiongemma-v2-8bit")  // version 2 (D-015, T-014)
     static let system = "You are a model that can do function calling with the following functions"
 
     let container: ModelContainer

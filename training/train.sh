@@ -10,4 +10,4 @@ C="$HOME/Library/Caches/TellMac"
   --batch-size 8 --iters "${ITERS:-1500}" --learning-rate "${LR:-1e-4}" \
   --mask-prompt --max-seq-length 256 \
   --steps-per-report 50 --steps-per-eval 250 --val-batches 25 --save-every 500 \
-  --adapter-path "$C/training/adapters" --seed 12122026
+  --adapter-path "$C/training/${ADAPTERS:-adapters}" --seed 12122026

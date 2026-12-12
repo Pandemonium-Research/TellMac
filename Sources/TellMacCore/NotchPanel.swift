@@ -9,6 +9,8 @@ import Carbon.HIToolbox
 
 public enum PanelState: Sendable {
     case listening
+    /// Conversation mode is on (D-015): shown as a lasting pill with a Stop button.
+    case conversation(String)
     /// Listening with your own words, e.g. after a wake word.
     case prompt(title: String, detail: String)
     case working(String)
@@ -39,6 +41,11 @@ public final class NotchPanel: NSObject {
     let detail = NSTextField(labelWithString: "")
     let runButton = FirstClickButton(title: "Run  ⌥↩", target: nil, action: nil)
     let cancelButton = FirstClickButton(title: "Cancel  ⌥⎋", target: nil, action: nil)
+    let stopButton = FirstClickButton(title: "Stop", target: nil, action: nil)
+    /// Called when Stop is clicked on the conversation pill.
+    public var onStop: (@MainActor () -> Void)?
+    /// While conversation mode is on, the pill the panel returns to instead of hiding.
+    var conversationDetail: String?
     var hideWork: DispatchWorkItem?
     var decision: Bool?
     /// How the last question was answered: "Run button", "⌥Return", "Cancel button", "⌥Esc" or "timeout".
@@ -81,8 +88,13 @@ public final class NotchPanel: NSObject {
         }
         runButton.action = #selector(runClicked)
         cancelButton.action = #selector(cancelClicked)
+        stopButton.bezelStyle = .rounded
+        stopButton.controlSize = .small
+        stopButton.target = self
+        stopButton.action = #selector(stopClicked)
+        stopButton.isHidden = true
         runButton.keyEquivalent = ""
-        for v in [dot, title, detail, runButton, cancelButton] as [NSView] { island.addSubview(v) }
+        for v in [dot, title, detail, runButton, cancelButton, stopButton] as [NSView] { island.addSubview(v) }
     }
 
     // MARK: Layout
@@ -119,6 +131,12 @@ public final class NotchPanel: NSObject {
         dot.frame = NSRect(x: pad, y: rowTop - 15, width: 10, height: 10)
         title.frame = NSRect(x: textX, y: rowTop - 20, width: w - textX - pad, height: 18)
         detail.frame = NSRect(x: textX, y: rowTop - 38, width: w - textX - pad, height: 16)
+        if !stopButton.isHidden {
+            stopButton.sizeToFit()
+            stopButton.frame.origin = NSPoint(x: w - pad - stopButton.frame.width, y: (contentHeight - stopButton.frame.height) / 2 - 2)
+            title.frame.size.width = stopButton.frame.minX - textX - 8
+            detail.frame.size.width = stopButton.frame.minX - textX - 8
+        }
         if buttons {
             cancelButton.sizeToFit(); runButton.sizeToFit()
             let by: CGFloat = 8
@@ -133,9 +151,14 @@ public final class NotchPanel: NSObject {
         hideWork?.cancel()
         runButton.isHidden = true
         cancelButton.isHidden = true
+        stopButton.isHidden = true
         dot.layer?.removeAllAnimations()
         var autoHide: Double? = nil
         switch state {
+        case .conversation(let d):
+            set(dot: .systemPurple, title: "Listening to everything", detail: d)
+            pulse()
+            stopButton.isHidden = false
         case .listening:
             set(dot: .systemOrange, title: "Listening…", detail: "Let go of ⌥Space when you're done")
             pulse()
@@ -146,8 +169,9 @@ public final class NotchPanel: NSObject {
         case .working(let text):
             set(dot: .systemBlue, title: text.isEmpty ? "…" : "“\(text)”", detail: "Working it out…")
         case .done(let heard, let did):
-            set(dot: .systemGreen, title: "“\(heard)”", detail: did)
-            autoHide = 3
+            set(dot: .systemGreen, title: heard.isEmpty ? "TellMac" : "“\(heard)”", detail: did)
+            // Longer for an answer to read (a sentence), shorter for "Opened Safari."-style confirmations.
+            autoHide = did.count > 40 || did.contains("%") ? 7 : 3
         case .nothing(let heard, let why):
             set(dot: .systemGray, title: heard.isEmpty ? "Didn't catch that" : "“\(heard)”", detail: why)
             autoHide = 3
@@ -160,8 +184,15 @@ public final class NotchPanel: NSObject {
         if let seconds = autoHide { scheduleHide(after: seconds) }
     }
 
+    /// Turns the lasting conversation pill on (with its text) or off.
+    public func setConversation(_ detail: String?) {
+        conversationDetail = detail
+        if let detail { show(.conversation(detail)) } else { hide() }
+    }
+
     public func hide() {
         hideWork?.cancel()
+        if let detail = conversationDetail { show(.conversation(detail)); return }
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.18
             panel.animator().alphaValue = 0
@@ -217,6 +248,7 @@ public final class NotchPanel: NSObject {
         dot.layer?.removeAllAnimations()
         decision = nil
         lastAnswer = "timeout"
+        stopButton.isHidden = true
         runButton.isHidden = false
         cancelButton.isHidden = false
         let deadline = Date().addingTimeInterval(timeout)
@@ -243,6 +275,7 @@ public final class NotchPanel: NSObject {
         return confirmed
     }
 
+    @objc func stopClicked() { onStop?() }
     @objc func runClicked() { lastAnswer = "Run button"; decision = true }
     @objc func cancelClicked() { lastAnswer = "Cancel button"; decision = false }
 

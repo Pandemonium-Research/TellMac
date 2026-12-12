@@ -12,10 +12,11 @@ enum ModelCommand {
         -> (steps: [PlanStep], confidence: Double, how: String, modelMs: Double) {
         if let m = matcher.match(text, values: values) { return ([PlanStep(commandID: m.command.id, slots: m.slots)], 1, "fast", 0) }
         let parts = Matcher.parts(of: text)
-        if parts.count > 1, parts.contains(where: { matcher.match($0, values: values) != nil }) {
+        let matched = parts.indices.map { i in matcher.matchPart(parts[i], after: i > 0 ? parts[i - 1] : nil, values: values) }
+        if parts.count > 1, matched.contains(where: { $0 != nil }) {
             var steps: [PlanStep] = [], confidence = 1.0, ms = 0.0, ok = true
-            for part in parts {
-                if let m = matcher.match(part, values: values) { steps.append(PlanStep(commandID: m.command.id, slots: m.slots)); continue }
+            for (i, part) in parts.enumerated() {
+                if let m = matched[i] { steps.append(PlanStep(commandID: m.command.id, slots: m.slots)); continue }
                 guard part.split(separator: " ").count >= 2 else { ok = false; break }
                 let a = try await model.ask(part)
                 ms += a.milliseconds

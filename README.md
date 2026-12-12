@@ -19,8 +19,9 @@ TellMac turns a spoken command into an action on a Mac. Commands it already know
   - **In progress: understanding free-form sentences** (D-011, D-012):
     - Apple's on-device model got 22 of 32 held-out sentences, with some confidently wrong actions (F-013).
     - Google's FunctionGemma 270M, trained on TellMac's commands on this Mac in about 10 minutes, got 25 of 32 in about 140 ms each (F-015).
-    - It now runs inside `tellmac` (mlx-swift, D-013), 8-bit, about 60 ms per sentence. Sentences the fast matcher doesn't know go to it. Plans at least 95% sure run; others wait on the panel for a click or ⌥Return (T-013).
+    - It now runs inside `tellmac` (mlx-swift, D-013), 8-bit, about 60 ms per sentence. Version 2 (D-015) was retrained with more "nothing fits" examples, and wrongly picks something on everyday requests TellMac can't do 3.0% of the time instead of 7.0%, and gets 53 of 58 fresh published requests right (F-019). Sentences the fast matcher doesn't know go to it. Plans at least 95% sure run; others wait on the panel for a click or ⌥Return (T-013).
   - **Notch panel (D-014):** `tellmac listen` shows a small panel at the top centre with listening, what it heard and what it did. Confirm-level commands are confirmed there by a click or ⌥Return.
+  - **Conversation mode (D-015):** press ⌥⇧Space or say "Hey Mac, keep listening". Everything you say is then a command, with no wake word, until you say "that's all", click Stop on the panel, press ⌥⇧Space, or a minute passes with no command.
   - **Always-on (D-014):** `tellmac listen --wake`, or say "start listening". Say "Hey Mac, …" or "TellMac, …" without touching the keyboard; "Hey Mac, stop listening" turns it off. In tests, 12 of 12 wake words were heard and nothing triggered in 144 s of everyday speech (T-012).
 - The rest of the design is not decided.
 

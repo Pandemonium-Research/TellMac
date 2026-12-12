@@ -483,3 +483,31 @@ Decision D-013; test T-013.
   - "what's the weather" → nothing: 0.81 s.
 - **Bug found and fixed:** the room-background estimate could only go down. In a room louder than its starting guess, speech seemed never to end, and one command waited 6.1 s. It now uses the quietest fifth of the last 3 s.
 
+## F-019 · Command model version 2: more "nothing fits" training (measured, 12 Dec 2026)
+Decision D-015; test T-014; results: [tests/planner/results/2026-12-12-v1-v2.txt](tests/planner/results/2026-12-12-v1-v2.txt).
+
+**Version 2's training data** (8,772 examples, against 6,790 for version 1):
+- 3,840 "nothing fits" examples, against 1,778. MASSIVE requests come only from its train and dev parts.
+- A new pattern file of things TellMac can't do (`training/templates/5-nothing-fits.tsv`): questions about the Mac, music questions, assistant tasks, smart home, general knowledge, clicking and scrolling, small talk.
+- The new app nicknames.
+- Anything close to any test set removed (82 examples).
+
+Same training settings; about 15 minutes, with the GPU shared.
+
+**New, unseen test sets:**
+- `fresh.tsv`: 58 published requests from Apple's macOS 10.14, 10.15 and 12 Siri guides and iMore (2020), labelled before any model ran.
+- MASSIVE's held-back test part: 2,655 requests, 2,601 of them "nothing fits" (`training/massive_test.py`).
+
+| Set | Version 1: right / wrong actions | Version 2: right / wrong actions |
+|---|---|---|
+| Frozen 32 | 26 / 5 | 25 / 3 |
+| Fresh 58 (unseen) | 47 / 11 | 50 / 8 |
+| MASSIVE 2,655 (unseen) | 2,468 / 186 (7.0%) | 2,571 / 80 (3.0%) |
+| Public 182 (its categories trained on since version 2) | 136 / 44 | 153 / 28 |
+| Wrong plans run without asking (95% rule): frozen + fresh + MASSIVE | 1 + 1 + 17 | 1 + 0 + 10 |
+
+- **Version 2 halves wrong actions on everyday requests TellMac can't do.** It is more careful: a few requests it used to get right now get no plan ("I'm done for the day, lock the screen", "open bluetooth in system settings"). TellMac switched to version 2.
+- **Speed is unchanged:** about 60 ms per sentence.
+- **4 of version 2's 8 wrong actions on the fresh set came from the fast matcher, not the model.** Its bare "find {text}" took "Find my AirPods" and "Find reservations for dinner" as find-on-the-page. "Find" now needs a clear on-page wording ("find X on this page", "search this page for X", "find the word X"). After that, version 2 got 53 of 58 on the fresh set, with 5 wrong actions, all of them asked about rather than run.
+- **Comparison with Siri on the Mac** (from Apple's own example lists): Siri opens apps and settings pages, switches Wi-Fi, Bluetooth, Do Not Disturb and Night Shift, and changes brightness and volume. Apple doesn't document window arranging, desktops, any app's menu items, in-app shortcuts, plans with more than one step, or learning the user's phrasings; TellMac does these.
+

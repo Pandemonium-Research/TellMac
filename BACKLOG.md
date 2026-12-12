@@ -32,6 +32,15 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
       - the user's live test.
   - Done (D-014): the notch panel in `tellmac listen` (T-011).
   - Done (D-014): always-on listening with "Hey Mac" / "TellMac" (T-012). Still to check: the user's own voice, a longer false-trigger test with a podcast playing, and battery drain over an hour.
+  - Done (D-015): conversation mode (⌥⇧Space, "keep listening" / "that's all", Stop on the panel, off after a minute with no command); app nicknames; carrying the verb into a short second step; the battery answer on the panel.
+  - Done (D-015, F-019): model version 2 (more "nothing fits" training), now in use; "find" needs an on-page wording.
+  - Next:
+    - retest conversation mode live (the first test ran while the GPU was training);
+    - the user tries conversation mode;
+    - `--pause` for the end-of-speech pause.
+  - Open:
+    - while a question waits on the panel (up to 10 s), speech isn't listened to;
+    - version 2 gives no plan for a few requests version 1 got right ("I'm done for the day, lock the screen").
   - Done (D-013): the trained model inside TellMac, through mlx-swift (T-013). Next: the user's own voice with it; one build command (an Xcode-selected toolchain or a script); then the TellMac.app and .dmg (D-014).
   - Open questions from the comparison:
     - whether a long-lived Apple analyzer makes the custom vocabulary fast;

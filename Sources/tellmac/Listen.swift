@@ -52,7 +52,10 @@ final class ListenSession {
     }
 
     func panel(_ state: PanelState) {
-        if usePanel { NotchPanel.shared.show(state) }
+        guard usePanel else { return }
+        // In conversation mode, speech that isn't a command doesn't flash the panel.
+        if conversationOn, case .nothing = state { return }
+        NotchPanel.shared.show(state)
     }
 
     // MARK: Always-on with wake words (D-014)
@@ -111,8 +114,13 @@ final class ListenSession {
 
     /// The recognizer's running text while always-on. Starts recording a command at a wake word.
     func heardInBackground(_ text: String) {
-        guard wakeOn, !busy, !held, capturing == nil, listener.isContinuous else { return }
-        guard Self.wakeWord(in: text) != nil else { return }
+        guard wakeOn || conversationOn, !busy, !held, capturing == nil, listener.isContinuous else { return }
+        if conversationOn {
+            // Conversation mode (D-015): any speech is a possible command.
+            guard text.contains(where: \.isLetter) else { return }
+        } else {
+            guard Self.wakeWord(in: text) != nil else { return }
+        }
         wakeCount += 1
         wakeHeardAt = Self.now()
         listener.stopContinuous()
@@ -124,8 +132,10 @@ final class ListenSession {
             restartWake()
             return
         }
-        print("● Heard a wake word; listening for the command…")
-        panel(.prompt(title: "Listening…", detail: "Say the command"))
+        if !conversationOn {
+            print("● Heard a wake word; listening for the command…")
+            panel(.prompt(title: "Listening…", detail: "Say the command"))
+        }
         startCapture(waitingForSpeech: false)
     }
 
@@ -185,7 +195,7 @@ final class ListenSession {
     }
 
     func restartWake() {
-        guard wakeOn else { return }
+        guard wakeOn || conversationOn else { return }
         do {
             try listener.startContinuous { text in
                 DispatchQueue.main.async { MainActor.assumeIsolated { ListenSession.current?.heardInBackground(text) } }
@@ -212,8 +222,13 @@ final class ListenSession {
             guard id.signature == OSType(0x544D_4143) else { return OSStatus(eventNotHandledErr) }
             let kind = GetEventKind(event)
             let time = GetEventTime(event)
+            let which = id.id
             MainActor.assumeIsolated {
                 guard let session = ListenSession.current, time >= session.ignoreBefore else { return }
+                if which == 2 {
+                    if kind == UInt32(kEventHotKeyPressed) { session.toggleConversation() }
+                    return
+                }
                 if kind == UInt32(kEventHotKeyPressed) { session.pressed() } else { session.released() }
             }
             return noErr
@@ -222,6 +237,10 @@ final class ListenSession {
         let id = EventHotKeyID(signature: OSType(0x544D_4143), id: 1)  // "TMAC"
         let status = RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey), id, GetApplicationEventTarget(), 0, &hotKey)
         guard status == noErr else { throw RunError.failed("couldn't register ⌥Space (\(status)); another app may be using it") }
+        let toggle = EventHotKeyID(signature: OSType(0x544D_4143), id: 2)
+        if RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey | shiftKey), toggle, GetApplicationEventTarget(), 0, &conversationKey) != noErr {
+            print("  (⌥⇧Space is taken by another app; turn conversation mode on by voice instead.)")
+        }
     }
 
     var pressedAt = 0.0
@@ -271,7 +290,7 @@ final class ListenSession {
         var finishNow = true  // false when the command model takes over (it finishes by itself)
         defer { if finishNow { finish() } }
         let transcribed = Self.now()
-        guard !heard.best.isEmpty else {
+        guard heard.best.contains(where: \.isLetter) else {
             print("  Heard nothing.")
             panel(.nothing(heard: "", why: "Nothing was heard"))
             record("", nil, releasedAt, transcribed)
@@ -288,6 +307,12 @@ final class ListenSession {
                 print("  Heard \"\(heard.best)\" → learned: \(PlanCommand.describe(steps))")
                 record(heard.best, steps.map(\.commandID).joined(separator: ">"), releasedAt, transcribed)
                 runPlan(steps, heard: heard.best)
+                return true
+            }
+            // Listening to everything: a one-word utterance the matcher doesn't know ("What?", "Hmm") is
+            // chatter, not a command; real one-word commands ("mute", "battery") are matched directly (D-015).
+            if conversationOn && Matcher.normalize(text).count < 2 {
+                print("  Heard \"\(heard.best)\": not taken as a command.")
                 return true
             }
             if let model = commandModel {
@@ -310,6 +335,15 @@ final class ListenSession {
         print("  Heard \"\(heardText)\" → \(match.command.id)\(slots.isEmpty ? "" : " (\(slots))")")
         record(heardText, match.command.id, releasedAt, transcribed)
         switch match.command.id {
+        case "keep-listening":
+            startConversation(heard: heardText)
+            return true
+        case "end-conversation", "stop-listening" where conversationOn:
+            endConversation(why: "Conversation mode off")
+            return true
+        case "end-conversation":
+            print("  Conversation mode isn't on.")
+            return true
         case "stop-listening" where wakeOn:
             stopWake()
             print("  Always-on is off; holding ⌥Space still works.")
@@ -355,6 +389,69 @@ final class ListenSession {
         return true
     }
 
+    // MARK: Conversation mode (D-015)
+
+    var conversationOn = false
+    var conversationLastCommand = 0.0
+    var conversationTimer: Timer?
+    var conversationKey: EventHotKeyRef?
+    /// Conversation mode turns itself off after this long with no command.
+    let conversationTimeout = 60.0
+
+    func toggleConversation() {
+        if conversationOn { endConversation(why: "Conversation mode off") } else { startConversation(heard: "") }
+    }
+
+    func startConversation(heard: String) {
+        guard !conversationOn else { return }
+        if !listener.isContinuous {
+            do {
+                listener.setKeepSeconds(3)
+                try listener.startContinuous { text in
+                    DispatchQueue.main.async { MainActor.assumeIsolated { ListenSession.current?.heardInBackground(text) } }
+                }
+            } catch {
+                print("  Couldn't start conversation mode: \(error)")
+                return
+            }
+        }
+        conversationOn = true
+        conversationLastCommand = Self.now()
+        print("● Conversation mode on: everything heard is a command, no \"Hey Mac\" needed. Say \"that's all\", click Stop or press ⌥⇧Space to stop; it stops by itself after a minute with no command.")
+        if usePanel {
+            NotchPanel.shared.onStop = { ListenSession.current?.endConversation(why: "Conversation mode off") }
+            NotchPanel.shared.setConversation("Say “that's all” or click Stop")
+            // A short acknowledgement first; the panel then returns to the lasting pill.
+            NotchPanel.shared.show(.done(heard: heard, did: "Sure, I'm listening. Just talk; say “that's all” when you're done."))
+        }
+        conversationTimer?.invalidate()
+        conversationTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
+            MainActor.assumeIsolated {
+                guard let s = ListenSession.current, s.conversationOn, !s.busy, s.capturing == nil else { return }
+                if (Self.now() - s.conversationLastCommand) / 1000 > s.conversationTimeout {
+                    s.endConversation(why: "Conversation mode off after a minute with no command")
+                }
+            }
+        }
+    }
+
+    func endConversation(why: String) {
+        guard conversationOn else { return }
+        conversationOn = false
+        conversationTimer?.invalidate()
+        conversationTimer = nil
+        if !wakeOn {
+            listener.stopContinuous()
+            listener.setKeepSeconds(0.5)
+        }
+        print("● \(why)." + (wakeOn ? " \"Hey Mac\" still works." : ""))
+        if usePanel {
+            NotchPanel.shared.setConversation(nil)
+            let reply = why.contains("minute") ? "Okay, I've stopped listening after a quiet minute." : "Okay, I've stopped listening."
+            NotchPanel.shared.show(.done(heard: "", did: reply + (wakeOn ? " “Hey Mac” still works." : "")))
+        }
+    }
+
     // MARK: The trained command model (D-013)
 
     var commandModel: CommandModel?
@@ -393,6 +490,11 @@ final class ListenSession {
             return
         }
         let percent = Int((u.confidence * 100).rounded(.down))
+        if conversationOn && u.confidence < 0.5 {
+            // Listening to everything: a weak guess is most likely chatter, so it isn't asked about (D-015).
+            print("  Heard \"\(heard)\": not taken as a command (model only \(percent)% sure).")
+            return
+        }
         print(String(format: "  Heard \"%@\" → %@ (model, %d%% sure, %.0f ms)", heard, plan, percent, u.modelMs))
         var confirmed = false
         if u.confidence < 0.95 {
@@ -428,6 +530,10 @@ final class ListenSession {
     }
 
     func record(_ heard: String, _ id: String?, _ releasedAt: Double, _ transcribed: Double) {
+        if conversationOn {
+            if id == nil { return }  // other speech while listening to everything: not logged or kept
+            conversationLastCommand = Self.now()
+        }
         let toStart = Self.now() - releasedAt
         entries.append(Entry(heard: heard, commandID: id, toStartMs: toStart, transcribeMs: transcribed - releasedAt))
         print(String(format: "  (%.0f ms from letting go: %.0f ms to text)", toStart, transcribed - releasedAt))

@@ -46,6 +46,10 @@ import Testing
         ("Hey, Mac, open Safari.", "open-app"),
         ("Tell Mac, take a screenshot.", "screenshot"),
         ("TellMac, show the desktop.", "show-desktop"),
+        // App nicknames and words around app names (D-015):
+        ("go to the chrome window", "switch-to-app"),
+        ("open vs code", "open-app"),
+        ("quit the safari app", "quit-app"),
     ])
     func matches(text: String, id: String) {
         #expect(match(text)?.command.id == id, "\(text)")
@@ -129,3 +133,36 @@ import Testing
         #expect(m.match("Close machine control.", values: values)?.command.id == "close-mission-control")
     }
 }
+
+/// Carrying the verb into a short second step (D-015).
+@Suite struct CarryVerbTests {
+    @Test func shortPartsBorrowTheVerb() {
+        let values = Samples.slotValues(catalog: MatcherTests.catalog, apps: ["Safari", "Visual Studio Code", "Google Chrome"])
+        let m = MatcherTests.matcher
+        #expect(Matcher.parts(of: "open safari and then youtube") == ["open safari", "youtube"])
+        #expect(m.matchPart("youtube", after: "open safari", values: values)?.command.id == "open-site")
+        #expect(m.matchPart("bluetooth", after: "turn off wifi", values: values)?.command.id == "bluetooth-off")
+        #expect(m.matchPart("take a screenshot", after: "open safari", values: values)?.command.id == "screenshot")
+    }
+
+    @Test func nicknames() {
+        let values = Samples.slotValues(catalog: MatcherTests.catalog, apps: ["Visual Studio Code", "Google Chrome"])
+        #expect(values.value("app", "vs code", range: nil) == "Visual Studio Code")
+        #expect(values.value("app", "vscode", range: nil) == "Visual Studio Code")
+        #expect(values.value("app", "the chrome window", range: nil) == "Google Chrome")
+        #expect(values.value("app", "window", range: nil) == nil)
+    }
+}
+
+/// The battery answer shown on the panel.
+@Suite struct BatterySentenceTests {
+    @Test func sentences() {
+        let full = "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t100%; charged; 0:00 remaining present: true"
+        #expect(Builtins.batterySentence(full) == "Battery 100%, charged, on the power adapter.")
+        let low = "Now drawing from 'Battery Power'\n -InternalBattery-0 (id=1)\t54%; discharging; 3:21 remaining present: true"
+        #expect(Builtins.batterySentence(low) == "Battery 54%, about 3:21 left, on battery.")
+        let charging = "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t80%; charging; 0:45 remaining present: true"
+        #expect(Builtins.batterySentence(charging) == "Battery 80%, charging, full in about 0:45, on the power adapter.")
+    }
+}
+
