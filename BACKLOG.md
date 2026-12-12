@@ -17,15 +17,15 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - Optional: allow System Events (Automation) so menu-bar hiding can work.
 - **Part 3: speech to text** (D-005), in progress.
   - Done: the engine comparison (T-008, F-011) and the matcher.
-  - Next:
-    1. The user chooses the engine.
-    2. Live listening: a push-to-talk key, the microphone, the chosen engine, the matcher, then run the command with its safety level.
+  - Engine chosen: Apple SpeechTranscriber (D-008).
+  - Next: live listening: a push-to-talk key, the microphone, Apple's recognizer, the matcher, then run the command with its safety level. Scope and done-check to be agreed.
   - Open questions from the comparison:
     - whether a long-lived Apple analyzer makes the custom vocabulary fast;
     - a more forgiving matcher ("Wi-Fi of" → "wi-fi off");
-    - deleting the models that aren't chosen (about 2 GB in `~/Library/Caches/TellMac/models`).
+    - the downloaded models (about 2 GB in `~/Library/Caches/TellMac/models`) are kept for swapping engines later.
 
 ## Candidates
+- **Swap speech engines** (D-008): an option to use Parakeet v2 or Whisper instead of Apple, reusing the adapters in bench/speech.
 - **Push-to-talk capture.** Hotkey, microphone, end-of-speech detection.
 - **More catalog sources.** AppleScript dictionaries (`sdef`), Shortcuts (`shortcuts list`), about 100 hand-picked system actions.
 - **Starter-list follow-ups** (found while building Part 2; each needs the user's OK to add):

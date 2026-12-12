@@ -57,7 +57,7 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Result (12 Dec 2026):**
   - All 8 engines measured on 3 sets (F-011, T-008).
   - On the user's voice, five engines got 32 of 32 commands right. Apple SpeechTranscriber was the fastest of those and the lightest (63 ms, 28 MB, no third-party code).
-  - **Still to decide by the user:** which engine TellMac uses.
+  - **Engine chosen by the user:** see D-008.
 
 ## D-006 · Build a starter command list before speech
 - **Date:** 12 Dec 2026 · **Decided by:** the user ("build the starter list first, then speech")
@@ -93,7 +93,15 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - Hands-only commands can only open a place or explain. The command-list check (`tellmac check`, unit tests) refuses anything else.
   - Spoken values are passed as arguments, never put into a program path, a shell or AppleScript source. Values starting with "-" and out-of-range numbers are refused.
 
+## D-008 · Speech engine: Apple SpeechTranscriber
+- **Date:** 12 Dec 2026 · **Decided by:** the user ("go with apple speechtranscriber")
+- **What:** TellMac turns speech into text with Apple's `SpeechTranscriber`, English (India), built into macOS.
+- **Why** (F-011):
+  - It got 32 of 32 of the user's commands right, in 63 ms, using 28 MB.
+  - It needs no third-party code and no models of TellMac's own.
+  - The alternatives measured were slower (Whisper), missed a command (Parakeet v2), or both (Parakeet streaming).
+- **Later:** let the user swap between engines (user: "we can alter add support for swap in options bw these models"). The comparison tool already has Parakeet and Whisper adapters ([bench/speech](bench/speech/)). The downloaded models (about 2 GB in `~/Library/Caches/TellMac/models`) are kept for that.
+
 ## Open, not decided
-- **Speech-to-text engine.** Apple's built-in recognizers, Parakeet, Whisper, or something else. Published comparisons conflict and none tests short commands (F-004). Proposed: measure on our own command phrases first (BACKLOG).
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**
