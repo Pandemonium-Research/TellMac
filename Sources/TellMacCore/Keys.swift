@@ -68,14 +68,28 @@ public enum Keys {
         return s + (names[key] ?? key.uppercased())
     }
 
+    /// Modifier keys in the order they are pressed, with their key codes.
+    static let modifierKeys: [(flag: CGEventFlags, code: CGKeyCode)] = [
+        (.maskSecondaryFn, 63), (.maskControl, 59), (.maskAlternate, 58), (.maskShift, 56), (.maskCommand, 55),
+    ]
+
+    /// Presses a combination the way a keyboard does: each modifier key goes down, then the key,
+    /// then everything comes up. Apps accept a key that only carries modifier flags, but macOS's
+    /// own shortcuts (Force Quit, App Exposé, desktops) need the modifier keys pressed (F-010).
     public static func post(_ combo: KeyCombo) {
         let source = CGEventSource(stateID: .hidSystemState)
-        for down in [true, false] {
-            guard let event = CGEvent(keyboardEventSource: source, virtualKey: combo.code, keyDown: down) else { continue }
-            event.flags = combo.flags
+        let used = modifierKeys.filter { combo.flags.contains($0.flag) }
+        var held: CGEventFlags = []
+        func send(_ code: CGKeyCode, down: Bool) {
+            guard let event = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: down) else { return }
+            event.flags = held
             event.post(tap: .cghidEventTap)
-            usleep(15_000)
+            usleep(12_000)
         }
+        for m in used { held.insert(m.flag); send(m.code, down: true) }
+        send(combo.code, down: true)
+        send(combo.code, down: false)
+        for m in used.reversed() { held.remove(m.flag); send(m.code, down: false) }
     }
 
     /// Types text as if from the keyboard, whatever the layout.

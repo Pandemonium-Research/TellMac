@@ -72,7 +72,7 @@ public enum Discovery {
 
 /// Finding and controlling running apps by what the user calls them.
 @MainActor
-enum Apps {
+public enum Apps {
     static var regular: [NSRunningApplication] {
         NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }
     }
@@ -89,10 +89,16 @@ enum Apps {
     static func name(_ app: NSRunningApplication) -> String { app.localizedName ?? app.bundleIdentifier ?? "the app" }
 
     /// Activates an app and waits until it really has focus.
-    static func activate(_ app: NSRunningApplication) throws {
+    /// Since macOS 14 an app may decline to activate another unless it is active itself, so when
+    /// that doesn't work within 0.7 s TellMac asks Launch Services to open the app, which always
+    /// brings it to the front (F-010).
+    public static func activate(_ app: NSRunningApplication) throws {
+        func isFront() -> Bool? { AX.frontApp()?.processIdentifier == app.processIdentifier ? true : nil }
         app.unhide()
         app.activate()
-        guard AX.wait(2.0, { AX.frontApp()?.processIdentifier == app.processIdentifier ? true : nil }) != nil else {
+        if AX.wait(0.7, isFront) != nil { return }
+        if let url = app.bundleURL { _ = try? Proc.run("/usr/bin/open", [url.path]) }
+        guard AX.wait(2.0, isFront) != nil else {
             throw RunError.failed("\(name(app)) didn't come to the front")
         }
     }

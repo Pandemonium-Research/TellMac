@@ -35,7 +35,7 @@ echo "dry runs: $ok passed, $failed failed"
 echo; echo "== 3. error paths (expected exit code in brackets)"
 t() { local want=$1; shift; out=$("$B" "$@" 2>&1); rc=$?; echo "[${want}→${rc}] $* :: $(echo "$out" | head -1 | redact)"; }
 t 1 run set-volume n=150 --dry-run
-t 1 run go-to-desktop n=twelve --dry-run
+t 1 run go-to-desktop n=twenty --dry-run
 t 1 run open-app "app=-n /etc" --dry-run
 t 1 run open-app --dry-run
 t 1 run open-app bogus=1 --dry-run

@@ -92,9 +92,9 @@ Rules for commands found automatically, such as menu items:
 | Mission Control | [open\|show] mission control | `sh open -a "Mission Control"` | run | Ta RE |
 | Next / previous desktop | next\|previous desktop\|space, move right\|left | `key ⌃→` / `key ⌃←` | run | VC Ta |
 | Go to desktop N | [go to] desktop {n} | `key ⌃{n}`; the shortcut may need switching on (F-007) | run | Ta |
-| Show / hide the desktop | show\|hide [the] desktop | Mission Control's program with argument 1 (not yet seen on screen) | run | VC Ra RE |
-| Apps view (Launchpad) | show [all] apps\|launchpad | `open -a Apps` (opens; view not yet seen, F-009) | run | mac |
-| Stage Manager on / off | stage manager on\|off | Control Center switch: ❌ didn't change it (F-009) | run | Ra |
+| Show / hide the desktop | show\|hide [the] desktop | Mission Control opened with argument 1 ✅ | run | VC Ra RE |
+| Apps view (Launchpad) | show [all] apps\|launchpad | `open -a Apps` ✅ | run | mac |
+| Stage Manager on / off | stage manager on\|off | Control Center switch: opens Apple's one-time introduction first (F-010) | run | Ra |
 
 ## 4. System screens
 | Command | Say | How | Safety | Seen in |
@@ -102,7 +102,7 @@ Rules for commands found automatically, such as menu items:
 | Spotlight | open spotlight | `key ⌘Space` | run | VC |
 | Spotlight search | search spotlight for {text} | `key ⌘Space`, then type | run | VC |
 | Control Center | open\|close control center | `ax` press its menu-bar item ✅ | run | VC |
-| Notification Center | open\|close notification center | `ax` press the clock (press works; panel not yet seen, F-009) | run | VC |
+| Notification Center | open\|close notification center | `key 🌐N` ✅ (pressing the clock does nothing, F-010) | run | VC |
 | Clear notifications | clear\|dismiss notifications | no method found yet (later) | run | Ra RS |
 | Siri | open siri | `open -a Siri` (not tried yet) | run | VC |
 | Dock auto-hide | show\|hide [the] dock | `key ⌥⌘D` | run | VC RS |
@@ -238,6 +238,12 @@ Where `commands.json` differs from the approved tables above, and why:
 - **Opening a folder** is one command per folder (Downloads, Documents, Desktop, home, Applications, iCloud Drive), so each phrase is exact.
 - **Open the last download** shows files that can run code (apps, installers, scripts, disk images) in Finder instead of opening them.
 - **Network info** gives the IP address. The Wi-Fi name is hidden from command-line tools on this macOS, so that part waits until TellMac is an app (F-009).
+- **Changed after the on-screen tests (F-010),** because macOS ignores some simulated shortcuts:
+  - **next, previous and go-to desktop** press the desktop in Mission Control's desktop bar instead of ⌃→, ⌃← and ⌃N. No shortcut needs switching on, and "desktop N" counts only desktops, not full-screen apps (1–16);
+  - **show desktop and app windows** open Mission Control with argument 1 or 2, instead of 🌐H and ⌃↓;
+  - **the Force Quit window** uses the Apple menu item instead of ⌥⌘⎋;
+  - **Notification Center** uses 🌐N instead of pressing the clock;
+  - **side by side** places each app's window on its half directly, instead of macOS's "Left & Right", which can pair two windows of the same app.
 - **Found automatically** has its own group with three commands: open a Settings pane by name, open System Settings, and run one of your Shortcuts.
 - **Not built yet** (status "later"): move a window to another desktop, clear notifications, Focus modes by name, move to a display by name, and stop/start listening and cancel, which come with speech.
 - **Safety, enforced in code** (Sources/TellMacCore/Safety.swift, Runner.swift):

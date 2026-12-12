@@ -32,6 +32,9 @@ public final class Runner {
     /// Asked before every confirm-level command. Only a real key press or click can produce a
     /// `Confirmation` (see Safety.swift); returning nil cancels.
     public var confirm: (Command, String) -> Confirmation?
+    /// When set, commands that act on the app in front run only if this app (by process id)
+    /// is still in front at that moment; otherwise nothing is done.
+    public var expectFront: pid_t?
 
     public init(catalog: Catalog, dryRun: Bool = false,
                 say: @escaping (String) -> Void = { print($0) },
@@ -62,8 +65,22 @@ public final class Runner {
             say("\(command.title) is hands-only: TellMac won't do it for you.")
         }
         if needsAccessibility(command.run), !AX.isTrusted(prompt: true) { throw RunError.needsAccessibility }
+        if let pid = expectFront, actsOnFrontApp(command.run), AX.frontApp()?.processIdentifier != pid {
+            throw RunError.failed("the app in front changed before \(command.id) ran, so nothing was done")
+        }
         try execute(command, slots: slots)
         if command.id != "repeat" { State.update { $0.last = State.LastCommand(id: command.id, slots: slots) } }
+    }
+
+    /// Commands whose effect lands on whichever app is in front.
+    func actsOnFrontApp(_ action: Action) -> Bool {
+        switch action.kind {
+        case .keys: return action.frontApp == nil
+        case .menu: return action.app == nil
+        case .window: return true
+        case .builtin: return ["quit-front", "hide-front", "restart-front", "next-app", "previous-app"].contains(action.op ?? "")
+        default: return false
+        }
     }
 
     func needsAccessibility(_ action: Action) -> Bool {
@@ -121,8 +138,9 @@ public final class Runner {
         case .open:
             if let u = try fill(a.url, slots, url: true) { return "open \(u)" }
             if let p = try fill(a.path, slots) { return "open \(p)" }
-            if let b = a.bundle { return "open the app \(b)" }
-            return "open the app \(try fill(a.app, slots) ?? "?")"
+            let extra = (a.args ?? []).isEmpty ? "" : " with \((a.args ?? []).joined(separator: " "))"
+            if let b = a.bundle { return "open the app \(b)\(extra)" }
+            return "open the app \(try fill(a.app, slots) ?? "?")\(extra)"
         case .exec:
             let args = try (a.args ?? []).map { try fill($0, slots) ?? "" }
             return "run \(([a.program ?? "?"] + args).joined(separator: " "))"
@@ -167,9 +185,10 @@ public final class Runner {
             } else {
                 args = ["-a", try fill(a.app, slots) ?? ""]
             }
+            if let extra = a.args, !extra.isEmpty { args += ["--args"] + (try extra.map { try fill($0, slots) ?? "" }) }
             let r = try Proc.run("/usr/bin/open", args)
             guard r.status == 0 else { throw RunError.failed("couldn't open it: \(r.err.trimmingCharacters(in: .whitespacesAndNewlines))") }
-            say("Opened \(args.last ?? "").")
+            say("Opened \(args.first == "-a" || args.first == "-b" ? args[1] : args.last ?? "").")
 
         case .exec:
             let args = try (a.args ?? []).map { try fill($0, slots) ?? "" }
@@ -199,7 +218,7 @@ public final class Runner {
                 do { Keys.post(try Keys.parse(text)) } catch { throw RunError.badSlot("\(error)") }
             }
             if let t = try fill(a.text, slots) {
-                AX.pause(0.4)  // let a search field appear first
+                AX.pause(0.8)  // let a search field appear and fill in first
                 Keys.type(t)
             }
 

@@ -19,7 +19,8 @@ struct TellMac {
         run:
           slot=value   fills a {slot}, e.g. tellmac run set-volume n=40
           --dry-run    say what would happen; change nothing
-          --in <app>   bring this app to the front first (by name or bundle id)
+          --in <app>   bring this app to the front first (by name or bundle id), and act only
+                       if it is still in front when the command runs
 
         Confirm-level commands run only after you press Return in this terminal (Esc or 10 s cancels).
         Hands-only commands never run; TellMac opens the place where you do it, or explains.
@@ -112,22 +113,20 @@ struct TellMac {
             i += 1
         }
 
+        var frontPID: pid_t?
         if let inApp, !dryRun {
             guard AX.isTrusted(prompt: true) else { fail("--in needs the Accessibility permission.", code: 2) }
             guard let app = NSWorkspace.shared.runningApplications.first(where: {
                 $0.activationPolicy == .regular && ($0.bundleIdentifier == inApp || $0.localizedName?.caseInsensitiveCompare(inApp) == .orderedSame)
             }) else { fail("\(inApp) isn't running.") }
-            app.activate()
-            let deadline = Date().addingTimeInterval(2)
-            while AX.frontApp()?.processIdentifier != app.processIdentifier, Date() < deadline {
-                RunLoop.current.run(until: Date().addingTimeInterval(0.05))
-            }
-            guard AX.frontApp()?.processIdentifier == app.processIdentifier else { fail("\(inApp) didn't come to the front.") }
+            do { try Apps.activate(app) } catch { fail("\(inApp) didn't come to the front.") }
+            frontPID = app.processIdentifier
         }
 
         let runner = Runner(catalog: catalog, dryRun: dryRun, say: { print($0) }, confirm: { command, plan in
             Confirmation.askOnTerminal(commandID: command.id, prompt: "TellMac is about to: \(command.title). It will \(plan).")
         })
+        runner.expectFront = frontPID
         let start = Date()
         do {
             try runner.run(command, slots: slots)

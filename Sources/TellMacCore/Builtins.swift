@@ -10,6 +10,8 @@ enum Builtins {
         // apps
         "activate", "quit", "quit-front", "hide", "hide-front", "unhide-all", "next-app", "previous-app",
         "restart-app", "restart-front", "force-quit", "quit-all", "quit-all-except-front", "side-by-side",
+        // desktops
+        "next-desktop", "previous-desktop", "go-to-desktop",
         // web, settings, shortcuts
         "open-site", "search", "open-settings", "run-shortcut",
         // files
@@ -25,7 +27,7 @@ enum Builtins {
         "not-built",
     ]
 
-    nonisolated static let needsAccessibility: Set<String> = ["side-by-side"]
+    nonisolated static let needsAccessibility: Set<String> = ["side-by-side", "next-desktop", "previous-desktop", "go-to-desktop"]
 
     static func describe(_ op: String, command: Command, slots: [String: String], runner: Runner) throws -> String {
         func slot(_ n: String) -> String { slots[n] ?? "?" }
@@ -112,13 +114,20 @@ enum Builtins {
             for app in targets { app.terminate() }
             say("Asked \(targets.count) apps to quit.")
         case "side-by-side":
-            // macOS's "Left & Right" puts the front window on the left and the one behind it on the right.
+            // Each app's front window is placed directly. macOS's own "Left & Right" pairs the front
+            // window with the one behind it, which may belong to the same app (F-010).
             let a = try slot("app1"), b = try slot("app2")
-            try Apps.activate(try Apps.running(named: b) ?? Apps.open(named: b))
+            let right = try Apps.running(named: b) ?? Apps.open(named: b)
             let left = try Apps.running(named: a) ?? Apps.open(named: a)
+            try WindowOps.place(right, "right-half")
+            try WindowOps.place(left, "left-half")
+            try Apps.activate(right)
             try Apps.activate(left)
-            do { _ = try AX.pressMenuItem(in: left, identifier: "_zoomLeftAndRight:", path: nil) }
-            catch { throw RunError.failed("\(error)") }
+            say("\(Apps.name(left)) on the left, \(Apps.name(right)) on the right.")
+
+        // MARK: Desktops
+        case "next-desktop", "previous-desktop", "go-to-desktop":
+            try Desktops.go(op, n: slots["n"].flatMap { Int($0) }, say: say)
 
         // MARK: Web, Settings, Shortcuts
         case "open-site":

@@ -10,8 +10,8 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-002 | `tellmac-menus` arguments, errors and exit codes | Manual | 12 Dec 2026 | ⚠️ 9 of 10 cases checked |
 | T-003 | Part 1 done-check: menus of Safari, Finder, Notes, VS Code | Scripted, manual set-up | 12 Dec 2026, 3 runs plus 1 before a fix | ✅ Pass; F-005 |
 | T-004 | Probes of raw shortcut values and section headings | Exploration | 12 Dec 2026 | Found 3 decoding bugs, all fixed; F-006 |
-| T-005 | Starter commands work on this Mac (D-006 done-check) | Scripted + probes | 12 Dec 2026 | ⚠️ 25 of 157 verified, 0 failed; the on-screen and disruptive ones wait for your OK |
-| T-006 | Unit tests: phrases, safety rules, keys, shortcut decoding, window layouts, the command list | Automated (Swift Testing) | 12 Dec 2026 | ✅ 29 tests (57 cases) pass |
+| T-005 | Starter commands work on this Mac (D-006 done-check) | Scripted + on-screen | 12 Dec 2026 | ⚠️ 108 of 157 verified. 8 failed at first and were fixed. 4 ran without a read-back. The disruptive ones wait for your OK |
+| T-006 | Unit tests: phrases, safety rules, keys, shortcut decoding, window layouts, desktop choice, the command list | Automated (Swift Testing) | 12 Dec 2026 | ✅ 33 tests pass |
 | T-007 | `tellmac` dry runs, error paths and exit codes | Scripted | 12 Dec 2026 | ✅ 157 of 157 dry runs; 9 of 9 error cases |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
@@ -74,27 +74,33 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - All in FINDINGS F-006. The first three led to fixes in `Shortcut.format`.
 
 ## T-005 · Starter commands work on this Mac (D-006 done-check)
-- **Checks:** each command does what it says on this Mac, read back where possible: the volume level, a setting, a running process.
-- **Repeat:** `tests/starter-commands/run-safe.sh` (part 4) for the commands that change nothing on screen. Every change is undone at the end.
-- **Data:** [tests/starter-commands/results/2026-12-12.txt](tests/starter-commands/results/2026-12-12.txt). Personal details are redacted.
-- **Result, 12 Dec 2026:** 25 of 157 commands verified; 0 failed.
+- **Checks:** each command does what it says on this Mac, read back where possible: a window frame, the current Space, a setting, a process.
+- **Repeat:**
+  - `tests/starter-commands/run-safe.sh` (part 4): commands that change nothing on screen. Every change is undone at the end.
+  - On-screen commands: run by hand with `tellmac run … --in <app>` and the helper [`tests/starter-commands/onscreen/tmh.swift`](tests/starter-commands/onscreen/tmh.swift), as described in the on-screen results.
+- **Data:**
+  - [results/2026-12-12.txt](tests/starter-commands/results/2026-12-12.txt): the scripted checks.
+  - [results/2026-12-12-onscreen.md](tests/starter-commands/results/2026-12-12-onscreen.md): the on-screen checks, run with the user's OK ("go ahead but careful").
+  - Personal details are left out of both.
+- **Result, 12 Dec 2026:** 108 of 157 commands verified.
 
-| Checked by | Commands | How the result was read back |
+| Status | Commands | Notes |
 |---|---|---|
-| `tellmac` itself | volume-up, volume-down, set-volume, mute, unmute | volume 38 → 48 → 38 → 25 → 38; muted true → false |
-| `tellmac` itself | mic-mute, mic-unmute | input volume 58 → 0 → 58 |
-| `tellmac` itself | keep-awake, stop-keep-awake | `caffeinate` running, then gone; a second stop says nothing was running |
-| `tellmac` itself | battery, repeat, help, delete-immediately (hands-only note) | output |
-| probe (F-009), same method | control-center, bluetooth-on/off, dnd-on/off, dark-mode-on/off/toggle, night-shift-on/off, brightness-up/down | value read back, then restored |
+| verified | 108 | run through `tellmac` and read back, except bluetooth-on, checked only by the F-009 probe |
+| of those, failed at first and fixed | 8 (included in the 108) | next/previous/go-to desktop, show-desktop, app-windows, force-quit-window, notification-center, side-by-side. Dark mode also failed when run twice in a row, until fixed (F-010) |
+| unconfirmed | 4 | stage-manager-on/off (Apple's one-time introduction), hidden-files, reload |
+| needs permission | 2 | menu-bar hiding (System Events) |
+| later | 8 | not built yet |
+| untested | 35 | listed below |
 
-- **Ran with no effect to read:** wifi-on (already on), eject-all (no disks), vpn-connect (two VPNs, none named, so it listed them), run-shortcut (no Shortcuts), sound-output (unknown device). Each gave the expected message, but they stay "untested" until they change something.
-- **Found while testing:**
-  - The Wi-Fi name is hidden from command-line tools, so network-info is now "later" (F-009).
-  - The VPN note was wrong (this Mac has 2 VPNs).
-  - "1 minutes" is now "1 minute".
-- **Not run: on-screen commands (waiting for your OK).** These take over the screen or the front app: windows, desktops and Mission Control, Spotlight, Notification Center, the Apps view, Stage Manager, editing keys, tabs, screenshots, opening apps, folders and sites. They'll run against TextEdit, Safari and Finder, never VS Code.
-- **Not run: disruptive commands (waiting for your OK).** sleep, lock, displays-off, screen-saver, Siri, wifi-off. clear-clipboard and copy-last-screenshot would replace what's on your clipboard.
-- **Never run for real:** the 8 confirm-level commands. They are covered by dry runs, and by confirm-then-cancel: with no key press, empty-trash exits 3 and does nothing.
+- **Untested, waiting for a separate OK:**
+  - disruptive: sleep, lock, displays-off, screen-saver, Siri, wifi-off, bluetooth-on (as a `tellmac` run);
+  - would replace the clipboard: copy, cut, paste, paste-plain, clear-clipboard, screenshot-clipboard, copy-last-screenshot;
+  - would start music: play-pause, next/previous track;
+  - turns on the microphone: dictation.
+- **Untested, nothing to act on here:** open-last-download (would open a personal file), eject-all (no disks), vpn-connect and vpn-disconnect, run-shortcut (no Shortcuts), sound-output, wifi-on (already on), next-display (one display; its refusal works).
+- **Untested, still to set up:** go-back and go-forward (the test's page history didn't load).
+- **Never run for real:** the 8 confirm-level commands. They have dry runs plus a confirm-then-cancel test: with no key press, empty-trash exits 3 and does nothing.
 
 ## T-006 · Unit tests
 - **Repeat:** `tests/run-unit-tests.sh`
@@ -111,7 +117,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
     - exactly the approved confirm and hands-only commands;
     - hands-only commands only open something or explain;
     - no spoken slot inside a program path or AppleScript source.
-- **Result, 12 Dec 2026:** ✅ 29 tests, 57 cases, all pass.
+- **Result, 12 Dec 2026:** ✅ 33 tests, all pass. Since the first run, desktop choice (next, previous, desktop N skipping full-screen apps) and half-screen layouts were added.
 
 ## T-007 · `tellmac` dry runs, error paths and exit codes
 - **Repeat:** `tests/starter-commands/run-safe.sh` (parts 1–3).
@@ -123,7 +129,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | Case | Expected | Got |
 |---|---|---|
 | number out of range (`n=150`) | refused, exit 1 | ✅ |
-| not a number (`n=twelve` for desktops 1–9) | refused, exit 1 | ✅ |
+| not a number in range (`n=twenty` for desktops 1–16) | refused, exit 1 | ✅ |
 | value starting with "-" (`app=-n /etc`) | refused, exit 1 | ✅ |
 | missing slot | refused, exit 1 | ✅ |
 | unknown slot | refused, exit 1 | ✅ |

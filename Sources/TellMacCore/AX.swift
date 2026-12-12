@@ -179,10 +179,12 @@ public enum AX {
         return nil
     }
 
-    /// Closes Control Center if it is still open (some switches close it by themselves).
+    /// Closes Control Center if it is still open (some switches close it by themselves), and waits
+    /// until it has gone, so a command straight after doesn't find it half-closed.
     static func closeControlCenter() {
-        guard !windows(bundle: "com.apple.controlcenter").isEmpty,
-              let extra = menuExtra("com.apple.menuextra.controlcenter") else { return }
-        press(extra)
+        if !windows(bundle: "com.apple.controlcenter").isEmpty, let extra = menuExtra("com.apple.menuextra.controlcenter") {
+            press(extra)
+        }
+        _ = wait(1.5) { windows(bundle: "com.apple.controlcenter").isEmpty ? true : nil }
     }
 }

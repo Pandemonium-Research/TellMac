@@ -218,3 +218,35 @@ The 13 starter-list rows marked "verify" were tried on this Mac with small probe
 - **Swift Testing works with only the Command Line Tools,** but its macro plugin sits in `usr/lib/swift/host/plugins/testing`, which `swift test` doesn't search. Passing `-plugin-path` fixes it (`tests/run-unit-tests.sh`).
 
 **Note on Bluetooth:** the Bluetooth switch was pressed during this check: off → on → off. It was off before, so no device was disconnected. The plan was to ask first, and that didn't happen.
+
+## F-010 · Driving the screen on macOS 27: what works (measured, 12 Dec 2026)
+From the on-screen part of T-005 ([results](tests/starter-commands/results/2026-12-12-onscreen.md)). Each point was checked by reading the result back or from a screenshot.
+
+**Simulated key presses:**
+- **App shortcuts work** when the key is sent with the modifiers marked as held: ⌘N, ⌘\`, ⌃⌘F, ⌘F, ⌘Z, ⌥⌘H, Safari's tab keys.
+- **Some system shortcuts work too:** ⌘Space (Spotlight), ⇧⌘5 (screenshot tools), ⌥⌘D (Dock hiding), and 🌐N (Notification Center) when the 🌐 key itself is pressed down and up around the N.
+- **Mission Control's own shortcuts are ignored:** ⌃← and ⌃→ (desktops) and ⌃↓ (App Exposé). Also ⌥⌘⎋ (Force Quit).
+  - Tried 4 ways of posting: no event source, the combined-session source, the private source, and the session tap instead of the HID tap. Also tried with the modifier keys pressed down and up separately. None switched desktops.
+  - Since this fix, TellMac presses modifier keys as a keyboard does anyway.
+
+**Routes that work instead:**
+- **Desktops:** Mission Control's desktop bar belongs to `com.apple.WindowManager` on macOS 27, not the Dock (path `mc.display > mc.spaces > mc.spaces.list`, one `AXButton` per Space).
+  - Pressing a button switches to that Space in about 270 ms.
+  - The buttons also offer `AXRemoveDesktop`, which TellMac never uses.
+  - The order of Spaces and the current one come from the private but read-only `CGSCopyManagedDisplaySpaces` and `CGSGetActiveSpace`, and match the bar.
+  - The Dock's own Accessibility tree now holds only the Dock list.
+- **Show desktop and App Exposé:** `open -a "Mission Control" --args 1` and `--args 2`. Running Mission Control's program directly is stopped by macOS (signal 9).
+- **Force Quit window:** the Apple menu item `_forceQuitPanelRequested:`.
+- **Notification Center:** 🌐N. Pressing the clock in the menu bar (AXPress or AXShowMenu) shows nothing.
+
+**Other behaviour:**
+- **Bringing an app to the front can be refused.** Since macOS 14, a program that isn't active may not activate another app. `NSRunningApplication.activate()` from `tellmac` failed once, while Notification Center had focus. Asking Launch Services (`open`) always works, so TellMac falls back to it.
+- **Accessibility can't tell which app is in front when it's VS Code** (error -25204). `NSWorkspace` answers correctly.
+- **Accessibility lists only the windows on the current Space** (Finder, Safari). The window server's list (`CGWindowListCopyWindowInfo` with all windows) sees all of them.
+- **Control Center:** a command that finds a switch already set closes Control Center. The next command must wait until it has fully closed, or it finds nothing.
+- **Stage Manager:** Control Center's switch first opens Apple's one-time introduction (process `com.apple.windowmanager.StageManagerOnboarding`). It needs a person to choose once.
+- **macOS's "Left & Right" tiling** pairs the front window with the one behind it, even when both belong to the same app. Side by side therefore places each app's window directly.
+- **TextEdit's find bar** fills in the previous search after it appears, so typed text needs about 0.8 s, not 0.4 s.
+- **The screenshot folder setting** (`com.apple.screencapture location`) can hold a literal `~/…` path, which has to be expanded.
+- **Safari reopens the previous session on launch** on this Mac. A test must never assume tab 1 is its own.
+- **System Settings quits** when its last window closes.

@@ -7,14 +7,15 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Part 2: starter command list, built** (D-006, D-007).
   - What was built: `tellmac` and the `TellMacCore` library; 157 commands in `commands.json`; unit tests.
   - Checks: TESTS.md T-005 to T-007.
-  - Not finished: the done-check is partly run (25 of 157 commands verified). See "Finish Part 2" below.
+  - Done-check: 108 of 157 commands verified, including the on-screen ones (T-005). The rest are listed below.
 
 ## Next
-- **Finish Part 2's done-check (T-005).** Needs the user's OK, because these commands take over the screen or the front app.
-  - Run the on-screen commands against TextEdit, Safari and Finder, never VS Code. Take screenshots to check Notification Center, the Apps view and show desktop.
-  - Run the disruptive ones only one at a time, with an explicit OK for each: lock, sleep, displays off, screen saver, Siri, Wi-Fi off.
+- **Finish Part 2's done-check (T-005).** Each item needs the user's OK.
+  - Disruptive, one at a time: lock, sleep, displays off, screen saver, Siri, Wi-Fi off, Bluetooth on.
+  - Clipboard commands (copy, cut, paste, clear clipboard, screenshot to clipboard, copy last screenshot), ideally with the clipboard saved and put back.
+  - Media keys (they may start Music), dictation (microphone), go back and forward.
   - Try the confirmation prompt in a real terminal (`! .build/debug/tellmac try-confirm`).
-  - Optional: allow System Events (Automation) so menu-bar auto-hide can work.
+  - Optional: allow System Events (Automation) so menu-bar hiding can work.
 - **Part 3: speech to text** (D-005). Scope and done-check still to be agreed; see the speech comparison below. Its test phrases can come from the starter list.
 
 ## Candidates
@@ -39,7 +40,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - Focus modes by name;
   - move a window to another desktop (Talon's method);
   - move to a display by name;
-  - Stage Manager: Control Center's switch didn't work;
+  - Stage Manager: Control Center's switch opens Apple's one-time introduction first (F-010);
   - the Wi-Fi name, which needs the Location permission, so TellMac must be an app;
   - the user's own search engine instead of Google;
   - menu titles in other languages for Empty Bin;

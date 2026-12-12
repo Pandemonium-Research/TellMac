@@ -102,3 +102,33 @@ import Testing
         #expect(r.width == 200 && r.height == 150)
     }
 }
+
+/// Which Space a desktop command goes to. This Mac's layout on 12 Dec 2026:
+/// full-screen app, full-screen app, desktop, full-screen app, full-screen app (F-010).
+@Suite struct DesktopTargetTests {
+    let spaces = [false, false, true, false, false].enumerated().map { Desktops.Space(id: $0.offset, isDesktop: $0.element) }
+
+    @MainActor @Test func nextAndPrevious() throws {
+        #expect(try Desktops.target("next-desktop", n: nil, list: spaces, current: 2) == 3)
+        #expect(try Desktops.target("previous-desktop", n: nil, list: spaces, current: 2) == 1)
+    }
+
+    @MainActor @Test func edges() {
+        #expect(throws: RunError.self) { try Desktops.target("next-desktop", n: nil, list: spaces, current: 4) }
+        #expect(throws: RunError.self) { try Desktops.target("previous-desktop", n: nil, list: spaces, current: 0) }
+    }
+
+    @MainActor @Test func desktopNumbersSkipFullScreenApps() throws {
+        #expect(try Desktops.target("go-to-desktop", n: 1, list: spaces, current: 0) == 2)
+        #expect(throws: RunError.self) { try Desktops.target("go-to-desktop", n: 2, list: spaces, current: 0) }
+    }
+}
+
+@Suite struct HalfLayoutTests {
+    @Test func halves() {
+        let area = CGRect(x: 0, y: 33, width: 1512, height: 868)
+        let w = CGRect(x: 10, y: 50, width: 400, height: 300)
+        #expect(WindowOps.frame("left-half", window: w, area: area) == CGRect(x: 0, y: 33, width: 756, height: 868))
+        #expect(WindowOps.frame("right-half", window: w, area: area) == CGRect(x: 756, y: 33, width: 756, height: 868))
+    }
+}

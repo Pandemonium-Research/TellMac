@@ -18,6 +18,8 @@ public enum WindowOps {
             CGRect(x: x + (w * start).rounded(), y: area.minY, width: (w * width).rounded(), height: area.height)
         }
         switch op {
+        case "left-half": return column(0, 0.5)
+        case "right-half": return column(0.5, 0.5)
         case "left-third": return column(0, 1.0 / 3)
         case "center-third": return column(1.0 / 3, 1.0 / 3)
         case "right-third": return column(2.0 / 3, 1.0 / 3)
@@ -65,6 +67,20 @@ public enum WindowOps {
         try setFrame(window, target)
         let result = frame(of: window) ?? target
         say("Moved the window to x \(Int(result.minX)), y \(Int(result.minY)), \(Int(result.width)) × \(Int(result.height)).")
+    }
+
+    /// Moves an app's front window to a layout on the screen it is on, without bringing it forward.
+    @MainActor
+    static func place(_ app: NSRunningApplication, _ op: String) throws {
+        let element = AX.application(app)
+        guard let window = AX.element(element, kAXFocusedWindowAttribute) ?? AX.element(element, kAXMainWindowAttribute),
+              let current = frame(of: window) else {
+            throw RunError.notFound("\(app.localizedName ?? "the app") has no window to move")
+        }
+        let screens = NSScreen.screens.map { visibleArea(of: $0) }
+        let area = screens.first { $0.contains(CGPoint(x: current.midX, y: current.midY)) } ?? screens.first ?? .zero
+        guard let target = frame(op, window: current, area: area) else { throw RunError.notFound("unknown window move \(op)") }
+        try setFrame(window, target)
     }
 
     /// A screen's usable area in Accessibility coordinates (origin at the top left of the main screen, y down).

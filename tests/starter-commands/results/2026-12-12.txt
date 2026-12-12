@@ -1,8 +1,9 @@
-# T-005 / T-006 / T-007 results, 12 Dec 2026 (macOS 27.2.1, Mac15,3)
+# T-005 / T-006 / T-007 results, 12 Dec 2026 (macOS 27.2.1, Mac15,3), rerun after the on-screen fixes
 # Repeat: tests/run-unit-tests.sh  and  tests/starter-commands/run-safe.sh
+# On-screen checks: results/2026-12-12-onscreen.md
 
 ## Unit tests (tests/run-unit-tests.sh)
-✔ Test run with 29 tests in 7 suites passed after 0.013 seconds.
+✔ Test run with 33 tests in 9 suites passed after 0.015 seconds.
 
 ## tests/starter-commands/run-safe.sh
 == 1. check
@@ -10,21 +11,21 @@
   run: 147
   confirm: 8
   hands-only: 2
-  verified: 25
-  untested: 118
+  verified: 108
+  untested: 35
   unconfirmed: 4
   needs-permission: 2
   later: 8
-  kind open: 15
-  kind exec: 4
+  kind open: 17
+  kind exec: 3
   kind osa: 7
-  kind keys: 41
+  kind keys: 37
   kind media: 5
-  kind menu: 18
-  kind menu-extra: 2
+  kind menu: 19
+  kind menu-extra: 1
   kind control-center: 9
   kind window: 8
-  kind builtin: 48
+  kind builtin: 51
 No problems found.
 
 == 2. dry run of every command
@@ -32,7 +33,7 @@ dry runs: 157 passed, 0 failed
 
 == 3. error paths (expected exit code in brackets)
 [1→1] run set-volume n=150 --dry-run :: set-volume: {n} must be a number from 0 to 100, not "150"
-[1→1] run go-to-desktop n=twelve --dry-run :: go-to-desktop: {n} must be a number from 1 to 9, not "twelve"
+[1→1] run go-to-desktop n=twenty --dry-run :: go-to-desktop: {n} must be a number from 1 to 16, not "twenty"
 [1→1] run open-app app=-n /etc --dry-run :: open-app: {app} can't start with "-"
 [1→1] run open-app --dry-run :: open-app: missing value for {app}
 [1→1] run open-app bogus=1 --dry-run :: open-app: open-app has no {bogus}
@@ -51,8 +52,8 @@ mute → muted true
 unmute → muted false
 mic-mute → microphone 0
 mic-unmute → microphone 58
-battery:  -InternalBattery-0 (id=…)	100%; charged; 0:00 remaining present: true
-repeat (battery again):  -InternalBattery-0 (id=…)	100%; charged; 0:00 remaining present: true
+battery:  -InternalBattery-0 (id=…)	100%; discharging; 10:16 remaining present: true
+repeat (battery again):  -InternalBattery-0 (id=…)	100%; discharging; 10:16 remaining present: true
 wifi-on (already on, no change): Wi-Fi Power (en0): On
 network-info: Connected to Wi-Fi; macOS hides the network's name until TellMac has the Location permission. IP address: <redacted> 
 keep-awake n=1 → running: /usr/bin/caffeinate
