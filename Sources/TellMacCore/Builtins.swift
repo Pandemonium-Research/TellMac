@@ -583,13 +583,19 @@ extension Builtins {
         ]
         guard let target = targets[assistant] else { throw RunError.badSlot("no assistant called \(assistant)") }
         var appName: String
+        // The only app TellMac will type the question into: the assistant's own, or the browser that opens its page.
+        let expected: String?
         if let bundle = target.bundle, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundle) {
             _ = try Proc.run("/usr/bin/open", [url.path])
             appName = assistant
+            expected = bundle
         } else {
             _ = try Proc.run("/usr/bin/open", [target.url])
             appName = "the browser"
+            expected = URL(string: target.url).flatMap { NSWorkspace.shared.urlForApplication(toOpen: $0) }
+                .flatMap { Bundle(url: $0)?.bundleIdentifier }
         }
+        guard let expected else { throw RunError.failed("couldn't tell which app opens \(assistant)") }
         // Wait for the prompt box (an app or page can take a few seconds to be ready).
         let deadline = Date().addingTimeInterval(12)
         var field: AXUIElement?
@@ -597,12 +603,20 @@ extension Builtins {
         while Date() < deadline {
             RunLoop.current.run(until: Date().addingTimeInterval(0.4))
             front = AX.frontApp()
-            if let f = front, let found = Typing.field(named: "prompt box", in: f) { field = found; break }
+            // Never another app's box (an editor's chat box, say): only the one opened for the question.
+            guard let f = front, f.bundleIdentifier == expected else { continue }
+            if let found = Typing.field(named: "prompt box", in: f) { field = found; break }
         }
         guard let field, let front else { throw RunError.failed("couldn't find \(assistant)'s prompt box in \(appName)") }
         if Typing.isSecure(field) { throw RunError.failed("that's a password field; TellMac never types into those") }
         AXUIElementSetAttributeValue(field, kAXFocusedAttribute as CFString, kCFBooleanTrue)
         RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        // Checked again just before typing: the same app in front, and the keyboard focus inside it.
+        var focusPid: pid_t = 0
+        guard AX.frontApp()?.processIdentifier == front.processIdentifier, let focused = Typing.focused(),
+              AXUIElementGetPid(focused, &focusPid) == .success, focusPid == front.processIdentifier else {
+            throw RunError.failed("\(appName) wasn't in front when it was time to type, so nothing was typed")
+        }
         Keys.type(question)
         RunLoop.current.run(until: Date().addingTimeInterval(0.3))
         Keys.post(try Keys.parse("return"))

@@ -384,7 +384,11 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
     - ✅ with the find bar open it typed into the find field, and the document was unchanged;
     - ✅ with the find bar closed it refused ("no field like 'search field'") rather than typing elsewhere.
   - **Clean-up:** the test document was emptied and deleted without saving. On-screen testing then stopped because the user was using the Mac.
-- **`ask-ai`:** dry run only. A real run would send a question from the user's ChatGPT or Claude account, so it waits for the user's OK.
+- **`ask-ai`:**
+  - The user OK'd one live question ("What is the capital of Peru?" to Claude). Before running it, a safety gap was fixed: while waiting for the prompt box, TellMac searched whatever app was in front. It could have typed into another app's chat box, an editor's for example. Now:
+    - it only looks in the assistant's own app, or in the browser that opens the assistant's page;
+    - just before typing, it checks again that this app is in front and has the keyboard focus.
+  - **Live run, 12 Dec 2026:** ⚠️ Claude opened, but its window showed only an "out of date, update Claude" screen with no prompt box. TellMac stopped with "couldn't find Claude's prompt box", and nothing was typed or sent. Claude was quit again afterwards.
 - **Typing mode:** not yet run live.
 - **The user's typing test, 12 Dec 2026** (conversation mode, YouTube open in Safari):
   - **Failures:**

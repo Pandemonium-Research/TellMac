@@ -35,7 +35,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - Done (D-016): typing.
     - Built: "type …", "type … in the {field}", "press enter" / "send it", "ask ChatGPT/Claude/Gemini …", and typing mode.
     - Next:
-      - run "ask …" live, with the user's OK (it sends from their account);
+      - run "ask …" live: the user OK'd it, but the Claude app showed only its "update Claude" screen (T-015). Retry after the update; or, if the app has no prompt box, fall back to the website (to be decided);
       - run typing mode live;
       - the next model training should learn the typing commands; `templates/5-nothing-fits.tsv` no longer lists "type hello world".
   - Done (D-018): clicking inside windows.
