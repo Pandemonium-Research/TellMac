@@ -48,7 +48,12 @@ public final class Runner {
     /// Runs a command. Confirm-level commands run only with a confirmation for this command;
     /// hands-only commands only ever run their safe fallback (open a place, or explain).
     public func run(_ command: Command, slots rawSlots: [String: String]) throws {
-        let slots = try checkSlots(command, rawSlots)
+        var slots = try checkSlots(command, rawSlots)
+        // Sites and searches open in the browser you're using, if one is in front and none was named (T-023).
+        if Matcher.browserCommands.contains(command.id), slots["browser"] == nil, let front = AX.frontApp()?.localizedName,
+           Matcher.browsers.contains(front) {
+            slots["browser"] = front
+        }
         let plan = try describe(command, slots: slots)
         if dryRun {
             say("[dry run] \(command.id) (\(command.safety.rawValue)): \(plan)")

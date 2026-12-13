@@ -104,7 +104,15 @@ public struct SlotValues: Sendable {
             return trimmed == words ? nil : Self.find(trimmed, in: apps, prefix: false)
         case "site":
             if websites.contains(words) { return words }
-            return words.range(of: #"^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$"#, options: .regularExpression) != nil ? words : nil
+            guard words.range(of: #"^[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$"#, options: .regularExpression) != nil else { return nil }
+            // "githab.com" (a mishearing of github.com): one letter off a site TellMac knows, same first letter,
+            // 6+ letters. Opening near-miss addresses is risky: lookalike domains are used for scams (T-023).
+            let name = String(words.split(separator: ".").first ?? "")
+            if name.count >= 6, !websites.contains(name),
+               let known = websites.first(where: { $0.count >= 6 && $0.first == name.first && abs($0.count - name.count) <= 1 && Clicking.similarity($0, name) >= 0.8 }) {
+                return known
+            }
+            return words
         case "engine":
             return searchEngines.contains(words) ? words : nil
         case "pane":
@@ -266,7 +274,14 @@ public final class Matcher: Sendable {
     /// The best match for the text, or nil when nothing fits. Tries the words as said; then without
     /// polite words; then without a leading "open" or "show"; then without "in <browser>" at the end.
     public func match(_ text: String, values: SlotValues) -> Match? {
-        matchAsSaid(text, values: values).map { adjusted($0, values: values) }
+        if let m = matchAsSaid(text, values: values) { return adjusted(m, values: values) }
+        // A web address on its own ("github.com") opens it (T-023).
+        let words = Matcher.normalize(text)
+        if words.count == 1, words[0].contains("."), let site = values.value("site", words[0], range: nil),
+           let open = commands.first(where: { $0.id == "open-site" }) {
+            return Match(command: open, slots: ["site": site], phrase: "{site}", fixedWords: 0)
+        }
+        return nil
     }
 
     static let browsers: Set<String> = ["Safari", "Google Chrome", "Firefox", "Arc", "Microsoft Edge", "Brave Browser", "Opera",
@@ -277,6 +292,11 @@ public final class Matcher: Sendable {
     func adjusted(_ m: Match, values: SlotValues) -> Match {
         guard Self.browserCommands.contains(m.command.id), var text = m.slots["text"] ?? m.slots["site"] else { return m }
         var slots = m.slots
+        // "… on this", "… here": the browser in front, which is where these open anyway (Runner).
+        if let r = text.range(of: #"\s+(on|in)\s+(this|here|this tab|this page|this browser|this window|the current tab)$|\s+here$"#, options: .regularExpression) {
+            text = String(text[..<r.lowerBound])
+            slots[m.slots["text"] != nil ? "text" : "site"] = text
+        }
         let w = text.split(separator: " ").map(String.init)
         if slots["browser"] == nil, w.count > 2, let at = w.lastIndex(where: { ["in", "on", "using", "with"].contains($0) }), at > 0,
            let browser = values.value("browser", w[(at + 1)...].joined(separator: " "), range: nil), Self.browsers.contains(browser) {

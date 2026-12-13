@@ -33,7 +33,7 @@
   "commands": [
     {"id": "open-app", "group": "apps", "title": "Open an app", "say": ["(open|launch|start) {app}"],
      "run": {"kind": "open", "app": "{app}"}, "safety": "run", "status": "verified", "sources": ["VC", "Ta", "At", "Ra", "Al", "In"]},
-    {"id": "switch-to-app", "group": "apps", "title": "Switch to an app", "say": ["(switch to|show|focus) {app}", "(go|take me) (to|back to) [the] {app}", "bring [up] {app} [to the front]"],
+    {"id": "switch-to-app", "group": "apps", "title": "Switch to an app", "say": ["(switch to|show|focus|move to) {app}", "(go|take me) (to|back to) [the] {app}", "bring [up] {app} [to the front]"],
      "run": {"kind": "builtin", "op": "activate"}, "safety": "run", "status": "verified", "sources": ["VC", "Ta", "At"],
      "note": "Opens the app if it isn't running."},
     {"id": "quit-app", "group": "apps", "title": "Quit an app", "say": ["(quit|close) {app}"],
@@ -425,7 +425,7 @@
     {"id": "press-key", "group": "editing", "title": "Press a key", "say": ["(press|hit|click|tap) [the] {key} [key|button]"],
      "run": {"kind": "builtin", "op": "press-key"}, "safety": "run", "status": "untested", "sources": ["VC"],
      "note": "Harmless keys only: Esc, Tab, Space, the arrows, Page Up/Down, Home, End. Return is \"press enter\"."},
-    {"id": "press-enter", "group": "editing", "title": "Press Return (send)", "say": ["press (enter|return)", "hit (enter|return)", "send it", "submit it", "send (that|this|the message)"],
+    {"id": "press-enter", "group": "editing", "title": "Press Return (send)", "say": ["press (enter|return)", "hit (enter|return)", "send it", "submit it", "send (that|this|the message)", "(enter|return|send|submit)"],
      "run": {"kind": "keys", "keys": ["return"]}, "safety": "run", "status": "untested", "sources": ["VC"],
      "note": "Sending is its own step (D-016). \"send\" alone isn't a phrase, so chatter can't trigger it."},
     {"id": "clear-clipboard", "group": "editing", "title": "Clear the clipboard", "say": ["clear [the] clipboard"],

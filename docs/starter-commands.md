@@ -271,6 +271,13 @@ Where `commands.json` differs from the approved tables above, and why:
   - two listening commands for typing mode ("start typing" / "stop typing");
   - tab phrasings "move/go/switch to the left/right tab";
   - "again" at the end of a command is ignored.
+- **Added after the seventh test (13 Dec 2026, T-023):**
+  - "enter", "return", "send" and "submit" on their own press Return;
+  - "type … and enter";
+  - "move to <app>";
+  - a web address on its own opens it;
+  - sites and searches open in the browser in front;
+  - a misheard address one letter off a known site goes to that site.
 - **Added after the sixth test (13 Dec 2026, T-022):**
   - scroll down / up / to the top / to the bottom;
   - "keep / put / move it to the left / right" for the window halves;

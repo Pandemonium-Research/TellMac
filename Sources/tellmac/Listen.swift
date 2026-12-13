@@ -419,7 +419,20 @@ final class ListenSession {
         panel(.working(heardText))
         lastSaid = ""
         do {
-            try runner.run(match.command, slots: Self.asSaid(match.command.id, match.slots, in: heardText))
+            var slots = Self.asSaid(match.command.id, match.slots, in: heardText)
+            // "Type github.com and enter": type it, then press Return (T-023).
+            var enterAfter = false
+            if ["type-text", "type-in-field"].contains(match.command.id), let t = slots["text"],
+               let r = t.range(of: #"[,\s]+(and|then)\s+(press\s+|hit\s+)?(enter|return|send( it)?|submit( it)?)[.!]?$"#,
+                               options: [.regularExpression, .caseInsensitive]) {
+                slots["text"] = String(t[..<r.lowerBound])
+                enterAfter = true
+            }
+            try runner.run(match.command, slots: slots)
+            if enterAfter, let enter = catalog.command("press-enter") {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.15))
+                try runner.run(enter, slots: [:])
+            }
             if times > 1, Self.repeatable.contains(match.command.id) {
                 for _ in 1..<times {
                     RunLoop.current.run(until: Date().addingTimeInterval(0.4))  // let a desktop slide finish

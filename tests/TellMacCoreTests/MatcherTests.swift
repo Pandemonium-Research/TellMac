@@ -103,6 +103,13 @@ import ApplicationServices
         ("scroll up a bit", "scroll-up"),
         ("go to the bottom", "scroll-bottom"),
         ("search for github.com", "open-site"),
+        // T-023:
+        ("Enter", "press-enter"),
+        ("Send", "press-enter"),
+        ("Return.", "press-enter"),
+        ("Move to Safari.", "switch-to-app"),
+        ("github.com", "open-site"),
+        ("Search for github.com on this", "open-site"),
 
         ("show me number badges", "show-numbers"),
         // Not clicking:
@@ -241,6 +248,9 @@ import ApplicationServices
         #expect(MatcherTests.matcher.match("type I live in London", values: values)?.command.id == "type-text")
         #expect(values.value("assistant", "chat gpt", range: nil) == "ChatGPT")
         #expect(values.value("field", "textbox", range: nil) == "text box")
+        // A misheard address one letter off a known site goes to the known site; others are left alone (T-023).
+        #expect(values.value("site", "githab.com", range: nil) == "github")
+        #expect(values.value("site", "example.com", range: nil) == "example.com")
         #expect(MatcherTests.matcher.match("Open the top note on the left.", values: values)?.slots == ["ordinal": "1", "thing": "note", "area": "left"])
         #expect(MatcherTests.matcher.match("click the last one", values: values)?.slots == ["ordinal": "last", "thing": "one"])
         #expect(MatcherTests.matcher.match("go to the second desktop", values: values)?.command.id != "click-position")

@@ -28,6 +28,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-020 | Clicking, the user's fourth test (D-018) | The user's live log + unit tests + read-only checks (Spotify) | 13 Dec 2026 | ⚠️ Fixed and unit-tested; Spotify still to check live |
 | T-021 | A crash and the end of sentences, the user's fifth test | The user's live log + crash report + unit tests + spoken files | 13 Dec 2026 | ⚠️ Fixed and checked off line; not yet re-run live |
 | T-022 | Apps, search, windows and Finder, the user's sixth test | The user's live log + unit tests + spoken files + a read-only Finder check | 13 Dec 2026 | ⚠️ Fixed and checked off line; scrolling not yet run live |
+| T-023 | The browser in front, Enter, and web addresses: the user's seventh test | The user's live log + unit tests + a spoken file | 13 Dec 2026 | ⚠️ Fixed and checked off line; not yet re-run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -599,6 +600,27 @@ Recorded without the names in the log.
      - Fixed: lists inside are used. The main list leaves out sidebars (unless "on the left" is said), and of side-by-side columns it takes the rightmost.
   9. **"Open <the home folder's name, said as two words>"** found nothing: Finder's sidebar writes it as one word. Fixed: a name said as several words matches a label written as one.
 - **Unit tests:** 59 pass, with the new phrasings and made-up names.
+
+## T-023 · The browser in front, Enter, and web addresses: the user's seventh test
+- **What went wrong:**
+  - The user worked in Chrome, but "search for github.com" opened Safari (the default browser), so Safari was quit three times.
+  - "Enter", "Return" and "Send" on their own were dropped as one-word chatter (5 times).
+  - "Type GitHub.com and enter" typed the words "and enter".
+  - "Search for github.com on this" searched for "github.com on this".
+  - "github.com" on its own was dropped.
+  - "Move to Chrome" needed the model (90%, confirmed).
+  - "Open githab.com" (a mishearing) opened githab.com.
+- **Fixed:**
+  - Sites and searches open in the browser in front when none is named. "On this", "here" and "in this tab" are dropped as meaning that.
+  - "Enter", "Return", "Send" and "Submit" on their own press Return.
+  - "Type … and enter / then press enter / and send" types, then presses Return.
+  - A web address on its own opens it.
+  - "Move to <app>" switches to it.
+  - **A misheard address one letter off a site TellMac knows** (same first letter, 6+ letters) goes to the known site: "githab.com" → github.com. Opening near-miss addresses is risky, because lookalike domains are used for scams. Other addresses are left as they are ("example.com").
+- **Checked:**
+  - every sentence above, with `tellmac match`;
+  - a spoken file "Type github dot com and enter" → typed, then pressed Return (dry run);
+  - unit tests: 59 pass.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.
