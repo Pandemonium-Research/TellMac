@@ -4,6 +4,7 @@
 // ({app} must be an app on this Mac, {n} a number in range), and the most specific match wins:
 // the most fixed words, then the fewest words taken by slots.
 
+import AppKit
 import Foundation
 
 public struct Match: Sendable {
@@ -27,7 +28,7 @@ public struct SlotValues: Sendable {
 
     /// Common spoken names for apps whose real name differs (D-015). Used only when that app is on the Mac.
     static let aliases: [String: String] = [
-        "zoom": "zoom.us", "settings": "System Settings", "system preferences": "System Settings",
+        "zoom": "zoom.us", "settings": "System Settings", "system preferences": "System Settings", "control panel": "System Settings",
         "preferences": "System Settings", "vscode": "Visual Studio Code", "code": "Visual Studio Code",
         "teams": "Microsoft Teams", "word": "Microsoft Word", "excel": "Microsoft Excel",
         "powerpoint": "Microsoft PowerPoint", "outlook": "Microsoft Outlook", "edge": "Microsoft Edge",
@@ -67,7 +68,11 @@ public struct SlotValues: Sendable {
 
     /// The values on this Mac: installed apps, Settings panes, Shortcuts, and the catalog's sites.
     public static func onThisMac(catalog: Catalog) -> SlotValues {
-        SlotValues(apps: Discovery.apps().map(\.name), websites: Set(catalog.websites.keys),
+        // Apps in the Applications folders, and every app running now: Finder lives in a system folder (T-022).
+        let running = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular }.compactMap(\.localizedName)
+        var names = Discovery.apps().map(\.name)
+        for r in running where !names.contains(r) { names.append(r) }
+        return SlotValues(apps: names, websites: Set(catalog.websites.keys),
                    searchEngines: Set(catalog.searchEngines.keys), panes: Discovery.settingsPanes().map(\.name),
                    shortcuts: Set(Discovery.shortcuts()))
     }
@@ -261,6 +266,34 @@ public final class Matcher: Sendable {
     /// The best match for the text, or nil when nothing fits. Tries the words as said; then without
     /// polite words; then without a leading "open" or "show"; then without "in <browser>" at the end.
     public func match(_ text: String, values: SlotValues) -> Match? {
+        matchAsSaid(text, values: values).map { adjusted($0, values: values) }
+    }
+
+    static let browsers: Set<String> = ["Safari", "Google Chrome", "Firefox", "Arc", "Microsoft Edge", "Brave Browser", "Opera",
+                                        "Vivaldi", "Orion", "Zen", "Comet", "Chromium"]
+
+    /// Searches said more naturally (T-022): "search for github.com in Chrome" is a search in Chrome, not for
+    /// "github.com in chrome"; and a web address on its own opens that site rather than searching for it.
+    func adjusted(_ m: Match, values: SlotValues) -> Match {
+        guard Self.browserCommands.contains(m.command.id), var text = m.slots["text"] ?? m.slots["site"] else { return m }
+        var slots = m.slots
+        let w = text.split(separator: " ").map(String.init)
+        if slots["browser"] == nil, w.count > 2, let at = w.lastIndex(where: { ["in", "on", "using", "with"].contains($0) }), at > 0,
+           let browser = values.value("browser", w[(at + 1)...].joined(separator: " "), range: nil), Self.browsers.contains(browser) {
+            text = w[..<at].joined(separator: " ")
+            slots["browser"] = browser
+            slots[m.slots["text"] != nil ? "text" : "site"] = text
+        }
+        if m.command.id == "web-search", !text.contains(" "), text.contains("."), values.value("site", text, range: nil) != nil,
+           let site = commands.first(where: { $0.id == "open-site" }) {
+            var siteSlots = ["site": text]
+            siteSlots["browser"] = slots["browser"]
+            return Match(command: site, slots: siteSlots, phrase: m.phrase, fixedWords: m.fixedWords)
+        }
+        return Match(command: m.command, slots: slots, phrase: m.phrase, fixedWords: m.fixedWords)
+    }
+
+    func matchAsSaid(_ text: String, values: SlotValues) -> Match? {
         var words = Matcher.normalize(text)
         if let m = exact(words, values) { return m }
         var trimmed = true

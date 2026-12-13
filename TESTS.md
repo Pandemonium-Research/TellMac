@@ -27,6 +27,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-019 | Clicking, the user's third test (D-018) | The user's live log + unit tests | 12 Dec 2026 | ⚠️ Fixed and unit-tested; not yet re-run live |
 | T-020 | Clicking, the user's fourth test (D-018) | The user's live log + unit tests + read-only checks (Spotify) | 13 Dec 2026 | ⚠️ Fixed and unit-tested; Spotify still to check live |
 | T-021 | A crash and the end of sentences, the user's fifth test | The user's live log + crash report + unit tests + spoken files | 13 Dec 2026 | ⚠️ Fixed and checked off line; not yet re-run live |
+| T-022 | Apps, search, windows and Finder, the user's sixth test | The user's live log + unit tests + spoken files + a read-only Finder check | 13 Dec 2026 | ⚠️ Fixed and checked off line; scrolling not yet run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -567,6 +568,37 @@ Recorded without the chat name in the log.
   - "Open Safari, then YouTube" → left for the model, not cut to "YouTube";
   - "Yeah, it's active. Open WhatsApp" → the synthetic voice was heard as "Open *with* WhatsApp", so no match. A transcription difference; the user's own live sentence worked.
 - **Unit tests:** 59 pass.
+
+## T-022 · Apps, search, windows and Finder, the user's sixth test
+Recorded without the names in the log.
+- **Worked:**
+  - Chrome, a new tab, Mission Control in and out, and desktops left and right;
+  - "keep this to the left" (model, 97%);
+  - "ask Claude …", which took 11 s while Claude started;
+  - "open downloads" and "open documents", "show numbers", "that's it, thank you";
+  - 38 commands, median 73 ms from letting go to the command starting.
+- **Problems, and fixes:**
+  1. **"Open Finder" clicked the Finder row in Activity Monitor.** Finder lives in a system folder, so it wasn't in the app list, and the "open <name> on screen" fallback (T-019) found the word in the front window.
+     - Fixed: every running app is in the app list too. "No, open Finder" now works through the comma fallback.
+  2. **"Scroll down"** → the model guessed volume down (65%) and asked.
+     - New commands: scroll down and up, to the top and bottom.
+     - They work through Accessibility first (the scroll area's page actions, or its scroll bar). A scroll-wheel event at the window's middle is used only if that spot belongs to the app in front.
+  3. **"Search for github.com in Chrome"** searched for "github.com in chrome". Fixed:
+     - "in / on / using <a browser>" at the end of a search means that browser;
+     - a web address on its own opens the site ("search for github.com" → github.com).
+  4. **"Open Safari and keep it to the right"** → nothing (20%); **"keep it to the right"** → the model at 56%.
+     - New phrasings: "keep / put / move / snap / send it to the left / right".
+     - Now "Open Safari and keep it to the right" → open Safari, then the right half, fully certain without the model.
+  5. **"Move left twice"** → nothing (49%). Fixed: "twice", "three times" … "five times" repeat commands that make sense again (desktops, tabs, volume, brightness, scrolling, undo, keys).
+     - A spoken file "Next tab three times" → next tab ×3.
+     - The synthetic voice said "move left twice" as "to ice".
+  6. **"Open control panel"** → nothing; it now opens System Settings. **"Open Wi-Fi"** turned Wi-Fi on (model, 98%); "open <settings page>" now opens that page in System Settings.
+  7. **"Ask Claude for <something>"** sent "for <something>"; "ask <assistant> for …" now drops the "for".
+  8. **"Click on the first folder" in Finder** clicked the whole file area.
+     - Finder's column view is a "browser" holding one list per column. TellMac took the browser as the list, whose one item was its scroll area. Read-only check on a background /Applications window, closed afterwards.
+     - Fixed: lists inside are used. The main list leaves out sidebars (unless "on the left" is said), and of side-by-side columns it takes the rightmost.
+  9. **"Open <the home folder's name, said as two words>"** found nothing: Finder's sidebar writes it as one word. Fixed: a name said as several words matches a label written as one.
+- **Unit tests:** 59 pass, with the new phrasings and made-up names.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

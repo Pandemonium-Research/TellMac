@@ -271,6 +271,13 @@ Where `commands.json` differs from the approved tables above, and why:
   - two listening commands for typing mode ("start typing" / "stop typing");
   - tab phrasings "move/go/switch to the left/right tab";
   - "again" at the end of a command is ignored.
+- **Added after the sixth test (13 Dec 2026, T-022):**
+  - scroll down / up / to the top / to the bottom;
+  - "keep / put / move it to the left / right" for the window halves;
+  - "open <settings page>" ("open Wi-Fi");
+  - "ask <assistant> for …";
+  - "… twice" / "… three times";
+  - "search for <web address>" opens it; "… in Chrome" picks the browser.
 - **Ending conversation mode (13 Dec 2026, T-021):** "that's it, thank you" (either order); the last part of a sentence after a comma is also tried.
 - **"Escape" on its own (13 Dec 2026, T-020):** presses Escape; "press escape" was already a command.
 - **Press a key (12 Dec 2026, T-019):** a new command for Esc, Tab, Space, the arrows, Page Up/Down, Home and End. Return stays "press enter".

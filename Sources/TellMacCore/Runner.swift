@@ -80,7 +80,7 @@ public final class Runner {
         case .window: return true
         case .builtin: return ["quit-front", "hide-front", "restart-front", "next-app", "previous-app",
                                "type-text", "type-in-field", "click-named", "click-position", "show-numbers", "click-number",
-                               "press-key"].contains(action.op ?? "")
+                               "press-key", "scroll-down", "scroll-up", "scroll-top", "scroll-bottom"].contains(action.op ?? "")
         default: return false
         }
     }

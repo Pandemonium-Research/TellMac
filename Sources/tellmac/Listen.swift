@@ -325,6 +325,9 @@ final class ListenSession {
            let n = Numbers.parse(Matcher.normalize(heard.best).filter { !["please", "number", "the", "click", "on"].contains($0) }.joined(separator: " ")) {
             candidates.insert("click \(n)", at: 0)
         }
+        // "Move left twice", "next tab three times": run it again, for commands that make sense twice (T-022).
+        let (times, withoutCount) = Self.repeatCount(in: heard.best)
+        if times > 1 { candidates.insert(withoutCount, at: 0) }
         for candidate in candidates {
             if let m = matcher.match(candidate, values: values) { found = (m, candidate); break }
         }
@@ -417,6 +420,13 @@ final class ListenSession {
         lastSaid = ""
         do {
             try runner.run(match.command, slots: Self.asSaid(match.command.id, match.slots, in: heardText))
+            if times > 1, Self.repeatable.contains(match.command.id) {
+                for _ in 1..<times {
+                    RunLoop.current.run(until: Date().addingTimeInterval(0.4))  // let a desktop slide finish
+                    try runner.run(match.command, slots: match.slots)
+                }
+                print("  (\(times) times)")
+            }
             panel(.done(heard: heardText, did: lastSaid.isEmpty ? match.command.title : lastSaid.components(separatedBy: "\n")[0],
                         icon: NotchPanel.symbol(commandID: match.command.id, group: match.command.group)))
         } catch RunError.notConfirmed(_) {
@@ -500,6 +510,21 @@ final class ListenSession {
         text.replacingOccurrences(of: #"([.?!])\s+"#, with: "$1\u{1F}", options: .regularExpression)
             .split(separator: "\u{1F}").map { $0.trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: ".?!"))) }
             .filter { !$0.isEmpty }
+    }
+
+    static let repeatable: Set<String> = ["next-desktop", "previous-desktop", "next-tab", "previous-tab", "volume-up", "volume-down",
+                                          "brightness-up", "brightness-down", "scroll-down", "scroll-up", "undo", "redo",
+                                          "press-key", "escape", "close-tab", "reopen-tab"]
+
+    /// "… twice", "… three times" at the end: how many times (2–5), and the sentence without it.
+    static func repeatCount(in sentence: String) -> (Int, String) {
+        let pattern = #"[,\s]+(twice|thrice|(two|three|four|five|2|3|4|5) times)[.!?]*\s*$"#
+        guard let r = sentence.range(of: pattern, options: [.regularExpression, .caseInsensitive]) else { return (1, sentence) }
+        let said = sentence[r].lowercased()
+        let n = said.contains("twice") || said.contains("two") || said.contains("2") ? 2
+            : said.contains("thrice") || said.contains("three") || said.contains("3") ? 3
+            : said.contains("four") || said.contains("4") ? 4 : 5
+        return (n, String(sentence[..<r.lowerBound]))
     }
 
     /// The last one to three comma-separated parts of a sentence, longest first; none for a sentence of steps.

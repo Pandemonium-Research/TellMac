@@ -629,3 +629,9 @@ Test T-021.
   - the pill leaves emoji out of all text it shows (`NotchPanel.displayable`); clicking still uses the full name;
   - the terminal, a different process, prints the full name.
 
+## F-028 · Finder's column view, and scrolling through Accessibility (13 Dec 2026)
+Test T-022.
+- **Finder's column view** reports an `AXBrowser` holding scroll areas, each holding an `AXList` (one per column). The sidebar is an `AXOutline` described "sidebar", with rows and cells. Window buttons, the toolbar's segments and its search field are separate.
+- **Finder isn't in /Applications** (it's in /System/Library/CoreServices), so a list of installed apps misses it. Running apps fill the gap.
+- **Scrolling without moving the pointer:** Accessibility scroll areas may offer `AXScrollDownByPage` / `AXScrollUpByPage`, and their vertical scroll bar's value runs from 0 (top) to 1 (bottom). A scroll-wheel event goes to whatever window is under its location, so TellMac checks the window list first, to avoid scrolling another app.
+

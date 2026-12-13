@@ -96,6 +96,14 @@ import ApplicationServices
         // T-021:
         ("that's it, thank you", "end-conversation"),
         ("uh, go to youtube.com", "open-site"),
+        // T-022:
+        ("Keep it to the right.", "right-half"),
+        ("put this window on the left", "left-half"),
+        ("Scroll down.", "scroll-down"),
+        ("scroll up a bit", "scroll-up"),
+        ("go to the bottom", "scroll-bottom"),
+        ("search for github.com", "open-site"),
+
         ("show me number badges", "show-numbers"),
         // Not clicking:
         ("press enter", "press-enter"),
@@ -293,6 +301,9 @@ import ApplicationServices
         // "open <name>" asks for every word (T-019).
         #expect(Clicking.best(named: "shopping list", among: rows, strict: true)?.label == rows[2].label)
         #expect(Clicking.best(named: "Duranda playlist", among: rows, strict: true) == nil)
+        // Said as two words, written as one (T-022).
+        let joined = [row("bookclub"), row("Documents")]
+        #expect(Clicking.best(named: "book club", among: joined, strict: true)?.label == "bookclub")
     }
 
     @Test func noteRowsHaveTheirIndexAsPosition() {

@@ -23,6 +23,7 @@ enum Builtins {
         "type-text", "type-in-field", "ask-ai",
         // clicking inside a window (D-018)
         "click-named", "click-position", "show-numbers", "hide-numbers", "click-number", "press-key",
+        "scroll-down", "scroll-up", "scroll-top", "scroll-bottom",
         "wifi-on", "wifi-off", "network-info", "battery", "vpn-connect", "vpn-disconnect", "keep-awake", "stop-keep-awake",
         // editing, TellMac
         "clear-clipboard", "help", "repeat", "note",
@@ -32,7 +33,7 @@ enum Builtins {
 
     nonisolated static let needsAccessibility: Set<String> = ["side-by-side", "next-desktop", "previous-desktop", "go-to-desktop", "close-mission-control",
                                                               "type-text", "type-in-field", "click-named", "click-position", "show-numbers", "click-number",
-                                                              "press-key"]
+                                                              "press-key", "scroll-down", "scroll-up", "scroll-top", "scroll-bottom"]
     /// Files that can run code: shown in Finder, never opened by voice.
     nonisolated static let runsCode: Set<String> = ["app", "pkg", "mpkg", "command", "sh", "tool", "terminal", "workflow", "scpt", "applescript", "dmg"]
 
@@ -323,6 +324,9 @@ enum Builtins {
             } else {
                 for (i, t) in list.enumerated() { say("\(i + 1)  \(Clicking.name(t))  (\(t.role.replacingOccurrences(of: "AX", with: "")))") }
             }
+        case "scroll-down", "scroll-up", "scroll-top", "scroll-bottom":
+            guard let app = AX.frontApp() else { throw RunError.failed("no app is in front") }
+            try Scrolling.scroll(op, app: app)
         case "press-key":
             Keys.post(try Keys.parse(try slot("key")))
             say("Pressed \(try slot("key")).")

@@ -205,7 +205,10 @@ public enum Clicking {
             let words = canonical(t.label)
             guard !words.isEmpty else { continue }
             var score = 0.0
+            // Said as separate words, written as one ("Book Club" ↔ "bookclub", a home folder's name).
+            let compact = want.joined()
             if words == want { score = 4 }
+            else if want.count > 1, words.contains(where: { $0 == compact || (compact.count >= 6 && $0.count >= 6 && fits(compact, $0)) }) { score = 2.5 }
             else if Set(want).isSubset(of: Set(words)) { score = 2 + 1 / Double(words.count) }
             else if Set(words).isSubset(of: Set(want)), words.count * 2 >= want.count { score = 1.5 }
             else {
@@ -254,7 +257,8 @@ public enum Clicking {
                 if web == nil { web = e }
                 continue  // a page's lists are menus and link groups, not what "the first …" means
             }
-            if ["AXTable", "AXOutline", "AXList", "AXBrowser"].contains(role), let f = frame(e) {
+            // A browser (Finder's column view) holds one list per column: look inside it, not at it (T-022).
+            if ["AXTable", "AXOutline", "AXList"].contains(role), let f = frame(e) {
                 // What's on view: the scroll area around the list, if any.
                 let parent = AX.element(e, kAXParentAttribute)
                 let clip = parent.flatMap { AX.string($0, kAXRoleAttribute) == "AXScrollArea" ? frame($0) : nil } ?? f
@@ -368,7 +372,14 @@ public enum Clicking {
         switch area {
         case "left", "left side", "sidebar", "side bar": return lists.min { $0.frame.minX < $1.frame.minX }!
         case "right", "right side": return lists.max { $0.frame.maxX < $1.frame.maxX }!
-        default: return lists.max { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }!  // the main list
+        default:
+            // The main list: not a sidebar (unless that's all there is); of Finder's columns, the last one.
+            let main = lists.filter { !$0.name.lowercased().contains("sidebar") }
+            let pool = main.isEmpty ? lists : main
+            if pool.count > 1, pool.allSatisfy({ abs($0.frame.height - pool[0].frame.height) < 8 }) {
+                return pool.max { $0.frame.minX < $1.frame.minX }!  // columns side by side: the rightmost
+            }
+            return pool.max { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }!
         }
     }
 
