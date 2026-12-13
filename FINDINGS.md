@@ -617,3 +617,15 @@ From help centres, changelogs, screenshots and open-source code. Raycast's and C
   - **No notification** for an Accessibility grant: apps poll ([forum 735204](https://developer.apple.com/forums/thread/735204)).
 - **All the polished ones are signed with Developer ID and notarised.** That's what gives the simple "downloaded from the internet… Open" popup.
 
+## F-027 · A colour emoji in the pill crashed TellMac (13 Dec 2026)
+Test T-021.
+- **What happened:** TellMac clicked a chat whose name ends in two emoji and showed "Clicked “…”" in the pill. While the pill's text was being drawn, the process died with a bus error.
+- **The crash report:** the crash is `EXC_BAD_ACCESS (SIGBUS)`, `EXC_ARM_DA_ALIGN` at 0xbad4007, on the main thread, inside Apple's code:
+  - AppKit drawing the text field;
+  - CoreText `CopyEmojiImage`, which fetches the emoji's colour picture;
+  - ImageIO `PNGReadPlugin::InitializePluginData`, where it crashed.
+- **What it means:** the colour-emoji drawing in macOS itself failed. The pill lives in TellMac's process, so it took TellMac down. It happened once, on an 8 GB Mac with the command model loaded; the cause inside macOS isn't known.
+- **Avoided:**
+  - the pill leaves emoji out of all text it shows (`NotchPanel.displayable`); clicking still uses the full name;
+  - the terminal, a different process, prints the full name.
+

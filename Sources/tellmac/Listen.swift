@@ -315,8 +315,11 @@ final class ListenSession {
         var found: (Match, String)?
         // "Oh, wait. Okay, close Safari.": when the whole thing doesn't match, its last sentence may.
         var candidates = heard.candidates
-        let sentences = heard.best.split(whereSeparator: { ".?!".contains($0) }).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        let sentences = Self.sentences(of: heard.best)
         if sentences.count > 1, let last = sentences.last { candidates.append(last) }
+        // "So, uh, wait, that's it, thank you", "Yeah, my laptop, go to youtube.com": the last part(s) after a comma,
+        // longest first (up to three parts). Not when a part starts with "and"/"then": that's several steps.
+        candidates += Self.lastParts(of: sentences.last ?? heard.best)
         // While the numbers show (D-018), a number alone clicks it: "seven".
         if NumberOverlay.shared.isShowing,
            let n = Numbers.parse(Matcher.normalize(heard.best).filter { !["please", "number", "the", "click", "on"].contains($0) }.joined(separator: " ")) {
@@ -489,6 +492,24 @@ final class ListenSession {
             let reply = why.contains("minute") ? "Stopped after a quiet minute" : "Okay, stopped listening"
             NotchPanel.shared.show(.done(heard: "", did: reply, icon: "bubble.left.and.bubble.right.fill"))
         }
+    }
+
+    /// Sentences, split at a full stop, question mark or exclamation mark followed by a space, so "youtube.com"
+    /// stays whole (T-021).
+    static func sentences(of text: String) -> [String] {
+        text.replacingOccurrences(of: #"([.?!])\s+"#, with: "$1\u{1F}", options: .regularExpression)
+            .split(separator: "\u{1F}").map { $0.trimmingCharacters(in: CharacterSet.whitespaces.union(CharacterSet(charactersIn: ".?!"))) }
+            .filter { !$0.isEmpty }
+    }
+
+    /// The last one to three comma-separated parts of a sentence, longest first; none for a sentence of steps.
+    static func lastParts(of sentence: String) -> [String] {
+        let parts = sentence.split(whereSeparator: { ",;".contains($0) })
+            .map { $0.trimmingCharacters(in: CharacterSet.whitespaces.union(.punctuationCharacters)) }
+            .filter { !$0.isEmpty }
+        guard parts.count > 1 else { return [] }
+        if parts.dropFirst().contains(where: { p in ["and", "then", "and then"].contains { p.lowercased().hasPrefix($0 + " ") } }) { return [] }
+        return (1...min(3, parts.count - 1)).reversed().map { parts.suffix($0).joined(separator: " ") }
     }
 
     /// "Open Holiday plans", "go to the Downloads folder": the name after an open-like verb, as said; nil otherwise.
@@ -679,6 +700,7 @@ final class ListenSession {
                 return
             }
             confirmed = true
+            print("  Confirmed (\(usePanel ? NotchPanel.shared.lastAnswer : "Return in the terminal")).")
         }
         let steps = u.steps.map { PlanStep(commandID: $0.commandID, slots: Self.asSaid($0.commandID, $0.slots, in: heard)) }
         // Learned for next time only after a real run (not a dry run).

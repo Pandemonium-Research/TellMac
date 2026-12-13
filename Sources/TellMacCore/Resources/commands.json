@@ -477,7 +477,7 @@
      "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "untested", "sources": [], "note": "Handled by tellmac listen (D-016)."},
     {"id": "keep-listening", "group": "tellmac", "title": "Conversation mode on", "say": ["keep listening", "listen to everything", "stay listening", "(start|turn on) conversation mode", "don't stop listening"],
      "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "verified", "sources": [], "note": "Handled by tellmac listen (D-015): everything heard is a command, no wake word, until turned off or a minute passes with no command."},
-    {"id": "end-conversation", "group": "tellmac", "title": "Conversation mode off", "say": ["that's all", "that's it", "(thanks|thank you) [that's all|that's it]", "we're done", "(stop|end|turn off) conversation mode"],
+    {"id": "end-conversation", "group": "tellmac", "title": "Conversation mode off", "say": ["that's (all|it) [thanks|thank you]", "(thanks|thank you) [that's all|that's it]", "we're done", "(stop|end|turn off) conversation mode"],
      "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "verified", "sources": [], "note": "Handled by tellmac listen (D-015)."},
     {"id": "repeat", "group": "tellmac", "title": "Repeat", "say": ["repeat that", "do that again", "again"],
      "run": {"kind": "builtin", "op": "repeat"}, "safety": "run", "status": "verified", "sources": ["VC"],

@@ -318,6 +318,22 @@ public final class NotchPanel: NSObject {
     /// How long an opened-up pill stays: 2.5 s plus time to read it, at most 6 s (the user found 6–8 s too long).
     static func readingTime(_ text: String) -> Double { min(6, 2.5 + Double(text.count) * 0.045) }
 
+    /// Text without emoji, for the pill. Drawing a colour emoji (a name ending in emoji) crashed TellMac inside
+    /// macOS's own emoji-image code (ImageIO, EXC_ARM_DA_ALIGN; T-021), and the pill is in TellMac's process,
+    /// so names from the screen lose their emoji here. Clicking still uses the full name.
+    public static func displayable(_ text: String) -> String {
+        var out = String.UnicodeScalarView()
+        for s in text.unicodeScalars {
+            let p = s.properties
+            let joiner = s.value == 0x200D || s.value == 0xFE0F || s.value == 0xFE0E || s.value == 0x20E3
+            let tag = (0xE0020...0xE007F).contains(s.value) || (0x1F1E6...0x1F1FF).contains(s.value)
+            if p.isEmojiPresentation || p.isEmojiModifier || joiner || tag || (p.isEmoji && !s.isASCII && s.value >= 0x2000) { continue }
+            out.append(s)
+        }
+        return String(out).replacingOccurrences(of: #"\s{2,}"#, with: " ", options: .regularExpression)
+            .replacingOccurrences(of: " ”", with: "”").trimmingCharacters(in: .whitespaces)
+    }
+
     static func shortReason(heard: String, why: String) -> String {
         if why.count <= 28 { return why }
         for (start, short) in [("No command", "No command for that"), ("Not confirmed", "Not confirmed"),
@@ -347,13 +363,13 @@ public final class NotchPanel: NSObject {
         icon.symbol = look.symbol
         icon.tint = look.tint
         wave.color = look.tint.blended(withFraction: 0.35, of: .white) ?? .white
-        wingLabel.stringValue = look.wingText ?? ""
-        title.stringValue = look.title
-        detail.stringValue = look.detail
+        wingLabel.stringValue = Self.displayable(look.wingText ?? "")
+        title.stringValue = Self.displayable(look.title)
+        detail.stringValue = Self.displayable(look.detail)
         wave.isHidden = !look.wave
         stopButton.isHidden = !look.stop
         wingLabel.isHidden = look.wingText == nil
-        caption.stringValue = look.caption ?? ""
+        caption.stringValue = Self.displayable(look.caption ?? "")
         caption.isHidden = look.caption == nil
         title.isHidden = look.compact
         detail.isHidden = look.compact
@@ -366,7 +382,7 @@ public final class NotchPanel: NSObject {
         if look.compact {
             icon.badge = false
             icon.pointSize = 13
-            let textWidth = ceil((wingLabel.stringValue as NSString).size(withAttributes: [.font: wingLabel.font!]).width)
+            let textWidth = ceil((wingLabel.stringValue as NSString).size(withAttributes: [.font: wingLabel.font!]).width)  // already without emoji
             let rightWidth: CGFloat = look.wave ? WaveView.width + (look.stop ? 8 + 20 : 0) : min(textWidth, 200)
             let row: CGFloat = hasNotch ? g.notchHeight : 32
             // Live words take a line under the top row, at a fixed width so the pill doesn't jump as they come.
@@ -539,7 +555,7 @@ public final class NotchPanel: NSObject {
         if had != (words != nil) {
             transition(to: look(for: state))
         } else if let words {
-            caption.stringValue = words
+            caption.stringValue = Self.displayable(words)
         }
     }
 
@@ -622,7 +638,7 @@ public final class NotchPanel: NSObject {
                 NSApp.sendEvent(event)
             }
             let left = max(0, Int(deadline.timeIntervalSinceNow.rounded(.up)))
-            if left != lastShown { lastShown = left; detail.stringValue = text(left) }
+            if left != lastShown { lastShown = left; detail.stringValue = Self.displayable(text(left)) }
         }
         runButton.isHidden = true
         cancelButton.isHidden = true

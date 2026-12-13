@@ -26,6 +26,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-018 | Badges and clicking in Notes, from the user's tests (D-018) | The user's live log and screenshots + unit tests + read-only checks | 12 Dec 2026 | ⚠️ Fixed and unit-tested; not yet re-run live |
 | T-019 | Clicking, the user's third test (D-018) | The user's live log + unit tests | 12 Dec 2026 | ⚠️ Fixed and unit-tested; not yet re-run live |
 | T-020 | Clicking, the user's fourth test (D-018) | The user's live log + unit tests + read-only checks (Spotify) | 13 Dec 2026 | ⚠️ Fixed and unit-tested; Spotify still to check live |
+| T-021 | A crash and the end of sentences, the user's fifth test | The user's live log + crash report + unit tests + spoken files | 13 Dec 2026 | ⚠️ Fixed and checked off line; not yet re-run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -548,6 +549,24 @@ Recorded without the chat names in the log.
      - Spotify, opened in the background for a read-only count, showed 16–17 items with either switch (F-025).
      - Built: look again after switching on Chrome's accessibility. Not yet checked with Spotify in front.
 - **Unit tests:** 58 pass, including the column test and "Escape".
+
+## T-021 · A crash and the end of sentences, the user's fifth test
+Recorded without the chat name in the log.
+- **Crash:** after "open <a chat whose name ends in emoji>" clicked the chat, TellMac died with a bus error inside macOS's emoji drawing (F-027).
+  - Fixed: the pill leaves emoji out.
+  - Unit tests: a name with emoji, a family emoji made of joined pieces, and text with %, # and accents.
+- **Conversation mode didn't end:** "So, uh, wait, uh, that's it, thank you" (model 36%) and "Wait, thank you" (model, nothing).
+  - Fixed: when the whole sentence doesn't match, its last one to three comma-separated parts are tried, longest first. Not when a part starts with "and" or "then", which means several steps.
+  - "that's it, thank you" was also added as a way to end it.
+  - "Uh", "um", "so", "yeah", "oh" and "wait" are now ignored at the start.
+- **The model ran "Yeah, my laptop, uh, go to youtube.com"** at 82%: it asked on the pill and was confirmed, but the log didn't say so. It now prints "Confirmed (…)".
+- **A bug in the last-sentence fallback (T-015):** it split sentences at every full stop, including the one in "youtube.com". It now splits only at a full stop followed by a space.
+- **Spoken files** (`say -o`, `--dry-run --no-model`):
+  - "Yeah, my laptop. Go to youtube.com" → understood as "go to youtube.com" → open youtube.com;
+  - "So, uh, wait, uh, that's it. Thank you" → end conversation mode;
+  - "Open Safari, then YouTube" → left for the model, not cut to "YouTube";
+  - "Yeah, it's active. Open WhatsApp" → the synthetic voice was heard as "Open *with* WhatsApp", so no match. A transcription difference; the user's own live sentence worked.
+- **Unit tests:** 59 pass.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

@@ -93,6 +93,9 @@ import ApplicationServices
         ("press the escape key", "press-key"),
         ("hit tab", "press-key"),
         ("Escape.", "escape"),
+        // T-021:
+        ("that's it, thank you", "end-conversation"),
+        ("uh, go to youtube.com", "open-site"),
         ("show me number badges", "show-numbers"),
         // Not clicking:
         ("press enter", "press-enter"),
@@ -315,6 +318,16 @@ import ApplicationServices
         let frames = [CGRect(x: 10, y: 40, width: 30, height: 24), CGRect(x: 300, y: 200, width: 90, height: 30),
                       CGRect(x: 50, y: 400, width: 200, height: 60)]
         #expect(Clicking.visualRuns(frames).isEmpty)
+    }
+}
+
+/// The pill shows names without emoji: drawing a colour emoji crashed TellMac inside macOS (T-021).
+@Suite @MainActor struct PillTextTests {
+    @Test func emojiAreLeftOut() {
+        #expect(NotchPanel.displayable("Clicked “Book Club 📚🎉”.") == "Clicked “Book Club”.")
+        #expect(NotchPanel.displayable("Family 👨‍👩‍👧 chat") == "Family chat")
+        #expect(NotchPanel.displayable("Volume 40%, tab #3") == "Volume 40%, tab #3")
+        #expect(NotchPanel.displayable("Café déjà vu") == "Café déjà vu")
     }
 }
 
