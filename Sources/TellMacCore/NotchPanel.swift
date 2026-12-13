@@ -23,6 +23,8 @@ public enum PanelState: Sendable {
     case done(heard: String, did: String, icon: String? = nil)
     case nothing(heard: String, why: String)
     case error(String)
+    /// A plan of several steps, running: step `index` of `count` (D-021).
+    case step(Int, Int, String)
 }
 
 /// A window that never becomes key or main, so it can't take focus from the app in front.
@@ -309,6 +311,8 @@ public final class NotchPanel: NSObject {
             }
             return Look(symbol: "questionmark.circle.fill", tint: .systemGray, compact: true,
                         wingText: Self.shortReason(heard: heard, why: why), autoHide: 2.5)
+        case .step(let i, let n, let title):
+            return Look(symbol: "list.number", tint: .systemBlue, compact: true, wingText: "\(i) of \(n) · \(title)", pulse: true)
         case .error(let text):
             return Look(symbol: "exclamationmark.triangle.fill", tint: .systemRed, compact: false,
                         title: "Something went wrong", detail: text, autoHide: Self.readingTime(text) + 1)

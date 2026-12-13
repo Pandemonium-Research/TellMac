@@ -29,6 +29,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-021 | A crash and the end of sentences, the user's fifth test | The user's live log + crash report + unit tests + spoken files | 13 Dec 2026 | ⚠️ Fixed and checked off line; not yet re-run live |
 | T-022 | Apps, search, windows and Finder, the user's sixth test | The user's live log + unit tests + spoken files + a read-only Finder check | 13 Dec 2026 | ⚠️ Fixed and checked off line; scrolling not yet run live |
 | T-023 | The browser in front, Enter, and web addresses: the user's seventh test | The user's live log + unit tests + a spoken file | 13 Dec 2026 | ⚠️ Fixed and checked off line; not yet re-run live |
+| T-024 | Running multi-step plans reliably (D-021 part A) | Unit tests + a live command-line run | 13 Dec 2026 | ⚠️ The safety stop works; waiting for an app still to check in `tellmac listen` |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -621,6 +622,19 @@ Recorded without the names in the log.
   - every sentence above, with `tellmac match`;
   - a spoken file "Type github dot com and enter" → typed, then pressed Return (dry run);
   - unit tests: 59 pass.
+
+## T-024 · Running multi-step plans reliably (D-021 part A)
+- **Unit tests:** 60 pass, including knowing an app by its name or its bundle's name.
+- **Live, from the terminal** (`tellmac model "open calculator and press escape" --run`; Calculator wasn't running, and was quit afterwards):
+  - plan: open Calculator, then press Escape, found without the model (by parts, 100%);
+  - step 1 opened Calculator, but it didn't come to the front, and after 8 s the rest was skipped: "Step 1 of 2 (Open an app): Calculator didn't come to the front within 8 s";
+  - **so Escape was not pressed in the app that was in front (VS Code).** With the old fixed 0.6 s pause it would have been.
+  - Why Calculator stayed behind: macOS doesn't let a command-line program bring another app forward (F-029). In the user's `tellmac listen` sessions apps do come forward (their logs: "open WhatsApp", then clicks in WhatsApp).
+- **Changed after the test:** the wait is now 12 s, for slow-starting apps.
+- **Still to check, by the user with `tellmac listen`:**
+  - "open Calculator and press escape";
+  - "open WhatsApp and click on the first chat";
+  - "open YouTube and play the first video": the page has to load first.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

@@ -751,14 +751,19 @@ final class ListenSession {
     @discardableResult
     func runPlan(_ steps: [PlanStep], heard: String) -> Bool {
         lastSaid = ""
-        let ok = PlanCommand.run(steps, catalog: catalog, runner: runner, say: { print("  " + $0) })
+        // Several steps: the pill shows which one is running (D-021).
+        let failure = PlanCommand.run(steps, catalog: catalog, runner: runner, say: { print("  " + $0) },
+                                      onStep: steps.count > 1 ? { [weak self] i, n, command in self?.panel(.step(i, n, command.title)) } : nil)
+        let ok = failure == nil
         if ok {
             let titles = steps.compactMap { catalog.command($0.commandID)?.title }.joined(separator: ", then ")
             let last = steps.last.flatMap { catalog.command($0.commandID) }
             panel(.done(heard: heard, did: lastSaid.isEmpty ? titles : lastSaid.components(separatedBy: "\n")[0],
                         icon: last.map { NotchPanel.symbol(commandID: $0.id, group: $0.group) }))
+        } else if let failure, !failure.hasPrefix("Not confirmed"), !failure.contains("wasn't confirmed") {
+            panel(.error(failure))
         } else {
-            panel(.nothing(heard: heard, why: "Stopped before finishing"))
+            panel(.nothing(heard: heard, why: "Not confirmed, so nothing more was done"))
         }
         return ok
     }

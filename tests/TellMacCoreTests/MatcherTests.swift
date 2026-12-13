@@ -3,6 +3,7 @@
 import Testing
 @testable import TellMacCore
 import ApplicationServices
+import AppKit
 
 @Suite struct MatcherTests {
     static let catalog = try! Catalog.bundled()
@@ -349,6 +350,17 @@ import ApplicationServices
         #expect(NotchPanel.displayable("Family 👨‍👩‍👧 chat") == "Family chat")
         #expect(NotchPanel.displayable("Volume 40%, tab #3") == "Volume 40%, tab #3")
         #expect(NotchPanel.displayable("Café déjà vu") == "Café déjà vu")
+    }
+}
+
+/// Waiting between plan steps (D-021): knowing an app by its name or its bundle's name.
+@Suite struct ReadinessTests {
+    @Test func appByName() {
+        let finder = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first
+        guard let finder else { return }  // Finder always runs on a Mac with a desktop
+        #expect(Readiness.isApp(finder, named: "Finder"))
+        #expect(Readiness.isApp(finder, named: "finder"))
+        #expect(!Readiness.isApp(finder, named: "Safari"))
     }
 }
 

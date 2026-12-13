@@ -50,8 +50,9 @@ enum ModelCommand {
     }
 
     static func main(_ catalog: Catalog, _ args: [String]) -> Never {
-        let sentence = args.joined(separator: " ")
-        guard !sentence.isEmpty else { TellMac.fail("Usage: tellmac model \"<sentence>\"") }
+        let run = args.contains("--run")
+        let sentence = args.filter { $0 != "--run" }.joined(separator: " ")
+        guard !sentence.isEmpty else { TellMac.fail("Usage: tellmac model \"<sentence>\" [--run]") }
         Task { @MainActor in
             let (model, values, loadMs) = await loadModel(catalog)
             let matcher = Matcher(catalog: catalog)
@@ -61,6 +62,18 @@ enum ModelCommand {
             print(u.steps.isEmpty ? "No plan." : "Plan: " + plan.joined(separator: "  →  "))
             print(String(format: "how: %@; confidence %.2f%@; model %.0f ms; loading %.0f ms", u.how, u.confidence,
                          u.confidence >= 0.95 ? " (would run)" : " (would ask first)", u.modelMs, loadMs))
+            // --run: run the plan as listen would, with the waits between steps (D-021); asks on the terminal
+            // for confirm-level steps, and for a plan under 95%.
+            if run, !u.steps.isEmpty, #available(macOS 26.0, *) {
+                if u.confidence < 0.95, Confirmation.askOnTerminal(commandID: "model-plan", prompt: "Run this plan?") == nil { exit(3) }
+                let runner = Runner(catalog: catalog, say: { print("  " + $0) }, confirm: { command, p in
+                    Confirmation.askOnTerminal(commandID: command.id, prompt: "TellMac is about to: \(command.title). It will \(p).")
+                })
+                let start = Date()
+                let failure = PlanCommand.run(u.steps, catalog: catalog, runner: runner, say: { print("  " + $0) },
+                                              onStep: { i, n, c in print(String(format: "  [%.1f s] step %d of %d: %@", Date().timeIntervalSince(start), i, n, c.title)) })
+                print(String(format: "  %@ (%.1f s)", failure == nil ? "Done" : "Stopped", Date().timeIntervalSince(start)))
+            }
             exit(u.steps.isEmpty ? 1 : 0)
         }
         RunLoop.main.run()

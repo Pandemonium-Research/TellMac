@@ -635,3 +635,10 @@ Test T-022.
 - **Finder isn't in /Applications** (it's in /System/Library/CoreServices), so a list of installed apps misses it. Running apps fill the gap.
 - **Scrolling without moving the pointer:** Accessibility scroll areas may offer `AXScrollDownByPage` / `AXScrollUpByPage`, and their vertical scroll bar's value runs from 0 (top) to 1 (bottom). A scroll-wheel event goes to whatever window is under its location, so TellMac checks the window list first, to avoid scrolling another app.
 
+## F-029 · Plans that open apps: bringing them forward, and knowing a page has loaded (13 Dec 2026)
+Test T-024.
+- **A command-line program can't bring another app forward.** `open -a Calculator` from TellMac in a terminal launched Calculator, but it stayed behind the app in front (VS Code) for 8+ s. This is macOS's cooperative activation: only the active app can hand over the front. `tellmac listen` does bring apps forward (the user's logs).
+- **Knowing an app is ready:** it is in front (`kAXFocusedApplicationAttribute`) and has a front window.
+- **Knowing a page has loaded:** WebKit and Chromium web areas report an `AXLoaded` value. Where it isn't readable (a Chrome page not yet shown to Accessibility, F-025), the window title staying the same for 0.8 s is used instead. Not yet checked live.
+- **The command model's training data (version 2):** 8,772 examples (7,894 to train, 878 to check), 1,500 steps of 8 (about 1.5 passes over the data), LoRA on 18 layers, about 10 minutes on the M3.
+

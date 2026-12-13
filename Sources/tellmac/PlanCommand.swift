@@ -13,22 +13,41 @@ enum PlanCommand {
         }.joined(separator: "  →  ")
     }
 
-    /// Runs a plan's steps in order with their safety levels; returns whether every step ran.
-    static func run(_ steps: [PlanStep], catalog: Catalog, runner: Runner, say: (String) -> Void) -> Bool {
+    /// Runs a plan's steps in order with their safety levels; nil when every step ran, else what stopped it.
+    /// Between steps it waits until what a step started is ready (D-021), and steps that act on the app in front
+    /// run only if the app the plan meant is still in front. `onStep` hears "step i of n" as each starts.
+    static func run(_ steps: [PlanStep], catalog: Catalog, runner: Runner, say: (String) -> Void,
+                    onStep: ((Int, Int, Command) -> Void)? = nil) -> String? {
+        let saved = runner.expectFront
+        defer { runner.expectFront = saved }
         for (i, step) in steps.enumerated() {
-            guard let command = catalog.command(step.commandID) else { return false }
-            if i > 0 { RunLoop.current.run(until: Date().addingTimeInterval(0.6)) }  // let an app open or come forward
+            guard let command = catalog.command(step.commandID) else { return "unknown command \(step.commandID)" }
+            let where_ = steps.count > 1 ? "Step \(i + 1) of \(steps.count) (\(command.title))" : command.title
+            onStep?(i + 1, steps.count, command)
             do {
                 try runner.run(command, slots: step.slots)
             } catch RunError.notConfirmed(_) {
-                say("Not confirmed, so the rest of the plan was skipped.")
-                return false
+                let why = steps.count > 1 ? "\(where_) wasn't confirmed, so the rest was skipped" : "Not confirmed"
+                say(why + ".")
+                return why
             } catch {
-                say("\(command.id): \(error). The rest of the plan was skipped.")
-                return false
+                let why = "\(where_): \(error)" + (i < steps.count - 1 ? ". The rest was skipped" : "")
+                say(why + ".")
+                return why
+            }
+            // Before the next step: wait for what this one started; the next steps are meant for that app.
+            if i < steps.count - 1, !runner.dryRun {
+                switch Readiness.wait(after: command, slots: step.slots) {
+                case .ready(let app):
+                    if let app { runner.expectFront = app.processIdentifier }
+                case .notReady(let reason):
+                    let why = "\(where_): \(reason). The rest was skipped"
+                    say(why + ".")
+                    return why
+                }
             }
         }
-        return true
+        return nil
     }
 
     static func main(_ catalog: Catalog, _ args: [String]) -> Never {
@@ -50,7 +69,7 @@ enum PlanCommand {
                     let runner = Runner(catalog: catalog, say: { print("  " + $0) }, confirm: { command, p in
                         Confirmation.askOnTerminal(commandID: command.id, prompt: "TellMac is about to: \(command.title). It will \(p).")
                     })
-                    if PlanCommand.run(plan.steps, catalog: catalog, runner: runner, say: { print("  " + $0) }) {
+                    if PlanCommand.run(plan.steps, catalog: catalog, runner: runner, say: { print("  " + $0) }) == nil {
                         Learned.save(text, plan.steps)
                         print("  Learned: next time \"\(text)\" runs without the model.")
                     }

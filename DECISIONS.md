@@ -323,6 +323,26 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Screen Recording** is asked only when a screenshot command is first used.
 - **Built so far:** only the screens as pictures (`Sources/TellMacCore/SetupViews.swift`, drawn with shapes so pictures and app match). They become the real window in TellMac.app.
 
+## D-021 · Multi-step tasks (13 Dec 2026)
+- **Decided by the user:** "the planner need to be made better for compound and sequential tasks?". Of four parts proposed, the user chose A, B and C, in that order. D (open-ended goals that look at the screen between steps) is later.
+- **A. Run steps reliably (built 13 Dec 2026, T-024):**
+  - **Wait for the real state** instead of a fixed 0.6 s pause between steps (`Readiness`):
+    - after opening or switching to an app: until it's in front with a window;
+    - after opening a site or a search: until the browser is in front and the page says it has loaded, or its title stops changing;
+    - after opening a folder: until Finder is in front;
+    - otherwise 0.3 s;
+    - at most 12 s, then the rest of the plan is skipped, with the reason.
+  - **Pinned to the plan's app:** after a step brings an app forward, later steps that act on "the app in front" run only if that app is still in front, never whichever app happens to be there.
+  - **On the pill:** "2 of 3 · Click the first chat" while a plan runs; a failure says which step stopped it and why.
+  - **`tellmac model "<sentence>" --run`** runs a plan from the terminal with the same waits.
+- **B. Understand compound sentences better:** next. Split on more joins, resolve "it / this / there" to the previous step's app, give the model the previous step, and a new multi-step test set. Also: split sentences into steps even without the model loaded (in a file test, "open Calculator and press escape" found no command).
+- **C. Retrain the model (version 3):** after B. Version 2 had 8,772 examples:
+  - about 22 sentences per command;
+  - 891 two-step requests and no longer ones;
+  - none of the commands added since (typing, clicking, scrolling, keys, settings pages);
+  - 270 real-speech sentences.
+  Version 3 aims for 60–100 varied sentences per command, a few thousand two- to four-step requests, versions with fillers and restarts, and about a quarter "nothing fits". Roughly 20–30k examples, judged on the held-back test sets.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

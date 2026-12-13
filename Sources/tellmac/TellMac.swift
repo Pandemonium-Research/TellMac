@@ -25,7 +25,7 @@ struct TellMac {
           tellmac settings [<name> <value>]                    TellMac's settings (caption: words|intent)
           tellmac plan "<sentence>" [--run]                    free-form sentence → commands, via Apple's on-device model
           tellmac learned | forget "<sentence>"                sentences learned from the model
-          tellmac model "<sentence>"                           the trained command model (D-013): plan and confidence
+          tellmac model "<sentence>" [--run]                           the trained command model (D-013): plan and confidence
           tellmac model-test <file.tsv>                        score it on a test set (tests/planner/)
 
         run:
