@@ -642,3 +642,30 @@ Test T-024.
 - **Knowing a page has loaded:** WebKit and Chromium web areas report an `AXLoaded` value. Where it isn't readable (a Chrome page not yet shown to Accessibility, F-025), the window title staying the same for 0.8 s is used instead. Not yet checked live.
 - **The command model's training data (version 2):** 8,772 examples (7,894 to train, 878 to check), 1,500 steps of 8 (about 1.5 passes over the data), LoRA on 18 layers, about 10 minutes on the M3.
 
+## F-031 · Training data for model version 3: sources, licences, and where to train (14–15 Dec 2026)
+Decision D-021 part C. Researched from dataset cards, LICENSE files and papers.
+- **Usable** (licence allows a public, possibly paid model, with credit):
+  - **OmniACT:** MIT. 9.8k short desktop and web commands, 4.3k in macOS apps. Each has a PyAutoGUI script, which gives click, type, key and scroll labels.
+  - **AndroidControl** (Google): Apache 2.0, stated in the dataset's README.
+    - 15,283 episodes, about 75k human-written step commands ("Click on the search bar", "Enter … in the search bar").
+    - Phone wording. About 50 GB of TFRecord files with screenshots, and no text-only file.
+  - **MASSIVE** (Amazon): CC BY 4.0. 16.5k English voice-assistant requests: volume and brightness wording, questions (which can become web searches), and about 85% things TellMac can't do.
+  - **OVOS intents-for-eval:** Apache 2.0. 2.8k English, on target ("dim the screen to 30", "mute the system").
+  - **google/mobile-actions:** CC BY 4.0. 9.7k rows, 1.2k of them "open Wi-Fi settings"; FunctionGemma's own training format.
+- **Not usable:**
+  - **Android in the Wild:** the best fit ("Go to Reddit.com", "turn on wifi"), but no licence for the data.
+    - Checked: its paper ([arXiv 2307.10088](https://arxiv.org/abs/2307.10088)) has no licence wording on any of its 20 pages; the arXiv CC BY 4.0 covers the paper, not the data.
+    - The dataset README states none either.
+  - **Research-only or unclear:** Mind2Web; Salesforce xLAM function-calling.
+  - **Non-commercial:** Snips SLU, Fluent Speech Commands, macOSWorld, the SLURP audio.
+- **The problem is skew, not size.** The real data is mostly click, type, scroll and open-app, with little on windows, desktops, screenshots or settings. So each command gets a cap, and the rare ones are filled from patterns and paraphrases.
+- **Paraphrases from FreeInference** (OpenAI-style API at freeinference.org/v1; terms dated 7 Dec 2026):
+  - **Models:** qwen4-35b-a3b and deepseek-v4-flash answered in about 2 s; DeepSeek's lines were more like speech. Its docs also list glm-5.3-flash, qwen3.6-35b and the bge-m3 embedding model.
+  - **Limits:** a daily quota counted in dollars, resetting at 00:00 UTC; no stated number of requests at once (a 429 means wait); no batch service for free accounts; "high-volume, automated" use may be limited or blocked.
+  - **Using outputs for training:** not mentioned in the terms.
+  - **Privacy:** all prompts and responses are logged "for research", and anonymised data may be published, so nothing personal is ever sent.
+  - **Two practical notes:** the August keys had expired; and Python's default user agent got 403 while curl worked.
+- **Colab** (Google's official `colab` command, version 0.8.1, `uv tool install google-colab-cli`):
+  - sign-in is through the browser, once, by the user;
+  - the free account (0 compute units) got a **Tesla T4 (15 GB)**, with Python 3.13, PyTorch 2.14 + CUDA and 120 GB of disk, then was stopped;
+  - the 120 GB of disk is room to unpack AndroidControl there and bring back only its text.

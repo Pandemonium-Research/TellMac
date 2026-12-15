@@ -342,6 +342,14 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - none of the commands added since (typing, clicking, scrolling, keys, settings pages);
   - 270 real-speech sentences.
   Version 3 aims for 60–100 varied sentences per command, a few thousand two- to four-step requests, versions with fillers and restarts, and about a quarter "nothing fits". Roughly 20–30k examples, judged on the held-back test sets.
+  - **Updated after the user's questions (14–15 Dec 2026):**
+    - Build the full pool from real public commands (F-031), then train two sets and keep the better:
+      - **balanced:** ~30k examples, about 150 per command, on the Mac;
+      - **large:** ~70–80k examples, about 500 per command, on a free Colab T4.
+    - Both are judged on the held-back test sets and the part-B multi-step set.
+    - Sources: OmniACT, AndroidControl, MASSIVE, OVOS intents and mobile-actions; not Android in the Wild, which has no licence.
+    - Paraphrases from FreeInference (DeepSeek and Qwen), one request at a time, nothing personal sent.
+    - The user's own logs are never used.
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
