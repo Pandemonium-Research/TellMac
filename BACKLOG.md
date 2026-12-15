@@ -63,6 +63,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 
 ## Candidates
 - **Customizable hotkeys** (user, 12 Dec 2026): let the user choose the talk key and the confirm/cancel keys.
+  - **Sooner than planned:** Raycast's default hotkey is ⌥Space (F-026), and the marketing session recalls ChatGPT's Mac app using ⌥Space for its chat bar (not yet checked). Either installed would clash with TellMac's talk key. The setup's "press it to test" step (D-019) should notice a clash and offer another key.
 - **Configurable wake words** (D-014): "TellMac" and "Hey Mac" first.
 - **Fewer wrong actions when nothing fits** (F-015, public set): more varied "no command" training (music and Mac-info questions, Voice Control commands), then test on a new unseen set. Also two matcher rules: "show {app}" shouldn't take Voice Control's "show numbers"; "find {text}" shouldn't take requests like "find me a good restaurant".
 - **TellMac.app and a .dmg** (D-014): menu-bar app with its own permissions; signing (a stable self-signed identity for this Mac; Developer ID and notarization to share it).
