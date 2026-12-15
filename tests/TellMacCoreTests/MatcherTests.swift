@@ -396,6 +396,13 @@ import AppKit
         #expect(plan("Scroll down and then scroll down again") == ["scroll-down", "scroll-down"])
     }
 
+    @Test func plansNeedTheirValues() {
+        // "Open a new tab in Safari and search": the model planned a site search with no site or words (T-027).
+        #expect(MatcherTests.matcher.missingSlots("search-site", [:]) == ["engine", "text"])
+        #expect(MatcherTests.matcher.missingSlots("search-site", ["engine": "youtube", "text": "cats"]).isEmpty)
+        #expect(MatcherTests.matcher.missingSlots("new-tab", [:]).isEmpty)
+    }
+
     @Test func notSplit() {
         #expect(!MatcherTests.matcher.splitsCleanly("Search for salt and pepper shakers", values: values))
         #expect(!MatcherTests.matcher.splitsCleanly("Type rock and roll", values: values))

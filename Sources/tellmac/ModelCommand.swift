@@ -37,10 +37,16 @@ enum ModelCommand {
                 steps += a.steps
                 confidence = min(confidence, a.confidence)
             }
-            if ok, !steps.isEmpty { return (steps, confidence, "parts", ms) }
+            if ok, !steps.isEmpty, complete(steps, matcher) { return (steps, confidence, "parts", ms) }
         }
         let a = try await model.ask(text)
+        // A plan missing a value its command needs can't run, so it isn't offered (T-027).
+        guard complete(a.steps, matcher) else { return ([], a.confidence, "model, incomplete", a.milliseconds) }
         return (a.steps, a.confidence, "model", a.milliseconds)
+    }
+
+    static func complete(_ steps: [PlanStep], _ matcher: Matcher) -> Bool {
+        steps.allSatisfy { matcher.missingSlots($0.commandID, $0.slots).isEmpty }
     }
 
     static func loadModel(_ catalog: Catalog) async -> (CommandModel, SlotValues, Double) {

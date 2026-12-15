@@ -673,6 +673,17 @@ Recorded without the names in the log.
 - **"Go to desktop"** went to the model (Desktop folder, 57%) and wasn't confirmed. The user meant the main desktop, so "go / switch / move / take me (back) to the (main / first / home) desktop" now goes to Desktop 1. "Show desktop" and "open desktop" (the folder) are unchanged.
 - **Unit tests:** 64 pass; the compound set stays 51 of 51.
 
+## T-027 · Parts A and B live again, the user's ninth test
+- **Worked:**
+  - "Go to desktop" → Desktop 1 (the T-026 change);
+  - "Open Notes app and put it to the left" → opened, waited, snapped (5.5 s);
+  - "Open Safari and put it to the right" → worked this time: the greyed-out retry from T-026 did its job (7.3 s);
+  - "That's it, thank you" → ended conversation mode.
+- **Problem: "Open a new tab in Safari and search."** The model planned new tab, then "search a site" with no site and no words (67%). It was asked about and confirmed, then step 2 failed ("say which engine").
+  - **Fixed:** a model plan in which a step lacks a value its command can't do without (the values every way of saying it has) is not offered. That sentence now gives "no plan" instead of a question that can't succeed.
+- **Unit tests:** 65 pass, including the values each command needs.
+- **Building the version-3 data:** bulk labelling with the debug build of `tellmac match-file` was about 10× too slow (one batch still unfinished after 10 minutes). It was stopped and rerun with the release build.
+
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.
 - **Electron apps:** only VS Code so far.

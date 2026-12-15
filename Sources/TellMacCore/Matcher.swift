@@ -330,6 +330,17 @@ public final class Matcher: Sendable {
         return out.count > 1 ? out : nil
     }
 
+    /// The values a command can't do without: the slots every way of saying it has. A model plan missing one ("search a
+    /// site" with no site or words) can't run, so it isn't offered (T-027).
+    public func missingSlots(_ commandID: String, _ slots: [String: String]) -> [String] {
+        let sets = patterns.filter { commands[$0.command].id == commandID }.map { p in
+            Set(p.tokens.compactMap { if case .slot(let s) = $0 { return s } else { return nil } })
+        }
+        guard var required = sets.first else { return [] }
+        for s in sets.dropFirst() { required.formIntersection(s) }
+        return required.filter { (slots[$0] ?? "").trimmingCharacters(in: .whitespaces).isEmpty }.sorted()
+    }
+
     /// Commands that make sense twice in a row.
     public static let repeatable: Set<String> = ["next-desktop", "previous-desktop", "next-tab", "previous-tab", "volume-up", "volume-down",
                                                  "brightness-up", "brightness-down", "scroll-down", "scroll-up", "undo", "redo",
