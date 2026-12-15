@@ -333,7 +333,8 @@ final class ListenSession {
         }
         // Several steps in one sentence (D-021 part B): known commands, run in order, without the model.
         let stepText = Self.afterWakeWord(heard.best).map { $0.joined(separator: " ") }.flatMap { $0.isEmpty ? nil : $0 } ?? heard.best
-        if let plan = matcher.compoundPlan(stepText, values: values), found == nil || matcher.splitsCleanly(stepText, values: values) {
+        if let plan = matcher.compoundPlan(stepText, values: values), found == nil || matcher.splitsCleanly(stepText, values: values),
+           !plan.contains(where: { Self.handledHere.contains($0.command.id) }) {
             let steps = plan.map { PlanStep(commandID: $0.command.id, slots: Self.asSaid($0.command.id, $0.slots, in: stepText)) }
             print("  Heard \"\(heard.best)\" → steps: \(PlanCommand.describe(steps))")
             record(heard.best, steps.map(\.commandID).joined(separator: ">"), releasedAt, transcribed)
@@ -609,6 +610,10 @@ final class ListenSession {
     }
 
     // MARK: Typing (D-016)
+
+    /// Commands listen handles itself (modes, listening on/off): never part of a plan, which the Runner runs (T-026).
+    static let handledHere: Set<String> = ["keep-listening", "end-conversation", "start-listening", "stop-listening", "start-typing",
+                                           "stop-typing", "cancel"]
 
     /// Commands whose {text} is typed or sent: the words keep the case and punctuation they were said with.
     static let typingCommands: Set<String> = ["type-text", "type-in-field", "ask-ai"]

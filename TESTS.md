@@ -31,6 +31,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-023 | The browser in front, Enter, and web addresses: the user's seventh test | The user's live log + unit tests + a spoken file | 13 Dec 2026 | ⚠️ Fixed and checked off line; not yet re-run live |
 | T-024 | Running multi-step plans reliably (D-021 part A) | Unit tests + a live command-line run | 13 Dec 2026 | ⚠️ The safety stop works; waiting for an app still to check in `tellmac listen` |
 | T-025 | Compound sentences (D-021 part B) | A new multi-step test set + unit tests | 15 Dec 2026 | ✅ 51 of 51 on the new set (from 34); other sets unchanged. Not yet run live |
+| T-026 | Parts A and B live, the user's eighth test | The user's live log + unit tests + a spoken file | 15 Dec 2026 | ⚠️ Two bugs fixed off line; not yet re-run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -654,6 +655,23 @@ Recorded without the names in the log.
 - **The other sets, unchanged:** fresh 54/58, cases 24/29, held-out 26/32, public 152/182. No public miss comes from the new step planner.
 - **A caution:** the compound set was written before running, but fixes were made against it. A second set, written and run only once, will judge model version 3.
 - **Unit tests:** 63 pass. New: splitting, plans with "it" / "a new one" / "on the left", sentences not to split, and "open desktop".
+
+## T-026 · Parts A and B live, the user's eighth test
+- **Worked:**
+  - "Open WhatsApp and put it on the left": the step plan waited for WhatsApp to open (10.9 s from the wake word), then snapped it;
+  - Mission Control in and out; quitting apps;
+  - median 79 ms from letting go to the command starting.
+- **Bug 1, from part B: "That's it, thank you" stopped ending conversation mode.**
+  - The step planner split it at the comma into "end conversation" twice and sent that to the plan runner. Conversation mode is handled by `listen` itself, so the plan failed ("not built yet") and the mode stayed on (twice in the log).
+  - Fixed:
+    - commands `listen` handles itself (conversation and typing modes, listening on/off, cancel) never go into a plan;
+    - the same command twice in a row is merged, unless it makes sense twice;
+    - a whole-sentence match gives way only to 2+ different commands.
+  - Checked: a spoken "That's it, thank you" → one "end conversation"; "scroll down and then scroll down again" still gives two scrolls.
+- **Bug 2: "Open Safari and put it on the right"** opened Safari, then failed: "Right is greyed out in Safari right now". Its window was there, but the menu wasn't ready yet.
+  - Fixed: right after an app has opened, a step that finds its menu item greyed out waits 0.5 s and tries again, up to four times.
+- **Not changed:** "Go to desktop" went to the model (Desktop folder, 57%) and wasn't confirmed. Whether it means the Desktop folder, showing the desktop or another desktop is for the user to say.
+- **Unit tests:** 64 pass; the compound set stays 51 of 51.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

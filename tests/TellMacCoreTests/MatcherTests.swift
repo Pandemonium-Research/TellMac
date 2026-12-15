@@ -385,6 +385,13 @@ import AppKit
         #expect(MatcherTests.matcher.compoundPlan("Open Notes and quit it", values: values)?.last?.slots["app"] == "Notes")
     }
 
+    @Test func sameCommandTwiceIsOne() {
+        // "That's it, thank you" stayed in conversation mode in the user's live test (T-026).
+        #expect(MatcherTests.matcher.compoundPlan("That's it, thank you.", values: values) == nil)
+        #expect(!MatcherTests.matcher.splitsCleanly("That's it, thank you.", values: values))
+        #expect(plan("Scroll down and then scroll down again") == ["scroll-down", "scroll-down"])
+    }
+
     @Test func notSplit() {
         #expect(!MatcherTests.matcher.splitsCleanly("Search for salt and pepper shakers", values: values))
         #expect(!MatcherTests.matcher.splitsCleanly("Type rock and roll", values: values))

@@ -25,7 +25,17 @@ enum PlanCommand {
             let where_ = steps.count > 1 ? "Step \(i + 1) of \(steps.count) (\(command.title))" : command.title
             onStep?(i + 1, steps.count, command)
             do {
-                try runner.run(command, slots: step.slots)
+                // Right after an app opens, its menus can still be greyed out for a moment (T-026): try again, up to ~2 s.
+                var tries = 0
+                while true {
+                    do {
+                        try runner.run(command, slots: step.slots)
+                        break
+                    } catch let error where i > 0 && tries < 4 && "\(error)".contains("greyed out") {
+                        tries += 1
+                        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
+                    }
+                }
             } catch RunError.notConfirmed(_) {
                 let why = steps.count > 1 ? "\(where_) wasn't confirmed, so the rest was skipped" : "Not confirmed"
                 say(why + ".")

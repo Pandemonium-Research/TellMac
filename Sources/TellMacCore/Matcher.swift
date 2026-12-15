@@ -319,18 +319,32 @@ public final class Matcher: Sendable {
         var previousPart: String?
         for part in parts {
             guard let ms = matchStep(part, after: previousPart, previous: out.last, values: values) else { return nil }
-            out += ms
+            for m in ms {
+                // "That's it, thank you": the same command twice is one, unless it makes sense twice ("scroll down and
+                // scroll down again") (T-026).
+                if let last = out.last, last.command.id == m.command.id, last.slots == m.slots, !Self.repeatable.contains(m.command.id) { continue }
+                out.append(m)
+            }
             previousPart = part
         }
-        return out
+        return out.count > 1 ? out : nil
     }
+
+    /// Commands that make sense twice in a row.
+    public static let repeatable: Set<String> = ["next-desktop", "previous-desktop", "next-tab", "previous-tab", "volume-up", "volume-down",
+                                                 "brightness-up", "brightness-down", "scroll-down", "scroll-up", "undo", "redo",
+                                                 "press-key", "escape", "close-tab", "reopen-tab", "press-enter", "window-bigger", "window-smaller"]
 
     /// Whether every step of the sentence is a command on its own, without borrowing a verb from the step before.
     /// Then a whole-sentence match that swallowed the second command ("click the search bar and type cats") gives
     /// way to the steps, while "search for salt and pepper shakers" stays one search.
     public func splitsCleanly(_ text: String, values: SlotValues) -> Bool {
         let parts = Self.steps(of: text)
-        return parts.count > 1 && parts.allSatisfy { match($0, values: values) != nil }
+        guard parts.count > 1 else { return false }
+        let matches = parts.map { match($0, values: values) }
+        guard matches.allSatisfy({ $0 != nil }) else { return false }
+        // Two or more different commands: "that's it, thank you" is one command said twice, not two steps.
+        return Set(matches.map { $0!.command.id }).count > 1
     }
 
     func matchStep(_ part: String, after previousPart: String?, previous: Match?, values: SlotValues) -> [Match]? {
