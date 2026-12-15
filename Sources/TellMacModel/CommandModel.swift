@@ -69,8 +69,9 @@ public struct ModelAnswer: Sendable {
 }
 
 public final class CommandModel: @unchecked Sendable {
-    public static let defaultFolder = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Caches/TellMac/models/tellmac-functiongemma-v2-8bit")  // version 2 (D-015, T-014)
+    /// Version 2 (D-015, T-014). `TELLMAC_MODEL=<folder>` loads another, for comparing trained models (D-021 part C).
+    public static let defaultFolder = ProcessInfo.processInfo.environment["TELLMAC_MODEL"].map { URL(fileURLWithPath: $0) }
+        ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/TellMac/models/tellmac-functiongemma-v2-8bit")
     static let system = "You are a model that can do function calling with the following functions"
 
     let container: ModelContainer

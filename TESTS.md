@@ -684,6 +684,13 @@ Recorded without the names in the log.
 - **Unit tests:** 65 pass, including the values each command needs.
 - **Building the version-3 data:** bulk labelling with the debug build of `tellmac match-file` was about 10× too slow (one batch still unfinished after 10 minutes). It was stopped and rerun with the release build.
 
+## T-028 · Version-3 data and the Colab training, checked before the real runs (D-021 part C)
+- **Labels:** the first labelling run had MASSIVE's labels shifted one place ("explain" → a search for "what happened to katy perry"). `match-file` skips empty lines, and a request that was only a wake word became empty. The labeller now pairs results by the sentence `match-file` echoes. Second run: **0** labels whose words aren't in their sentence (all 41,000 rows checked).
+- **Label samples read by eye:** click labels without purposes or positions, typed and searched text without places, no clicks from MASSIVE. Rare misreadings remain ("the last name field" as "the last *name field*"), the same as the matcher at runtime.
+- **Leaks:** **0** sentences of compound, compound2, heldout, fresh and public appear in either training set (after normalising). No personal data in either set (grep).
+- **Trial run 1** (400 version-2 examples on a T4, 100 steps): upload, training, merge, download, 8-bit conversion and `TELLMAC_MODEL=<folder> tellmac model` all worked. The model wrote every value name in the data into each call (`force_quit_app{app:whatsapp,app1:None,…}`): Hugging Face's JSON loader gives all examples the same columns. **Fixed:** examples are rendered and tokenized from the JSON by the script, which stops on any "None".
+- **Trial run 2:** the learned part of each example is only the answer (`call:open_trash{}`, `No TellMac command does that.`). Batch 32 trains 28.5 examples a second against 14.3 at batch 8, so the real runs use batch 32.
+
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.
 - **Electron apps:** only VS Code so far.

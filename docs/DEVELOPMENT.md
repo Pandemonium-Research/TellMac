@@ -55,6 +55,7 @@ tellmac check                               # check the command list for mistake
 # Sentences in your own words
 tellmac model "make it louder"              # the command model's plan, and how sure it is
 tellmac model-test tests/planner/fresh.tsv  # score the model on a test set
+TELLMAC_MODEL=<folder> tellmac model-test tests/planner/compound2.tsv  # score another trained model (training/README.md)
 tellmac learned                             # sentences learned from the model
 tellmac forget "<sentence>"                 # forget one
 tellmac plan "<sentence>" [--run]           # the same with Apple's on-device model, the earlier approach (D-011)

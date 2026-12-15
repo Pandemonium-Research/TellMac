@@ -1,6 +1,6 @@
 # Training a small model on TellMac's commands (D-012)
 
-Fine-tunes Google's FunctionGemma (270M parameters, built for turning sentences into function calls) so it turns a spoken request into TellMac commands. It's used when TellMac's fast phrase matcher doesn't recognise the sentence. Everything runs on this Mac with Apple's MLX; nothing leaves the machine.
+Fine-tunes Google's FunctionGemma (270M parameters, built for turning sentences into function calls) so it turns a spoken request into TellMac commands. It's used when TellMac's fast phrase matcher doesn't recognise the sentence. Versions 1 and 2 were trained on this Mac with Apple's MLX. Version 3 is trained on a free Colab GPU, and some of its sentences are written by open models on FreeInference (only TellMac's command list is sent); TellMac itself still runs the model on the Mac.
 
 ## What's here
 
@@ -47,16 +47,31 @@ The last build had 6,790 examples:
 - **A fresh test:** `massive_test.py` writes MASSIVE's held-back test part as a "nothing fits" test.
 - **Results:** in FINDINGS.md F-019.
 
-## Version 3 (D-021 part C, in progress)
+## Version 3 (D-021 part C, training)
 - **Sources** (F-031). They're fetched into `~/Library/Caches/TellMac/datasets/` and never into the repo:
   - **AndroidControl** (Google, Apache 2.0): `training/sources/android_control.py`, run on a free Colab CPU machine. It streams the 20 gzip-compressed TFRecord files (49.9 GB, mostly screenshots) and keeps only the text: 15,283 episodes, 11.7 MB, in about 9 minutes.
   - **OmniACT** (MIT) and **OVOS intents** (Apache 2.0): `training/sources/small_sets.py`. OmniACT's 9,802 task texts are read out of its zip with range requests. OVOS's test file is kept for testing only.
   - **MASSIVE** and **google/mobile-actions**, as for version 2.
-- **Labels:**
+- **Labels** (`training/v3/label_sources.py`, about 25 minutes on one core with the release build):
   - TellMac's own matcher, with a fixed list of common Mac apps (`training/apps.txt`, `tellmac match-file <file> training/apps.txt`), so labels never depend on the apps of the Mac that builds the data;
-  - the sources' own action types (click, type, scroll, open app);
-  - simple rules.
-- **Plan:** two training sets from one pool (balanced ~30k, large ~70–80k), both trained on Colab with the same settings and compared on the held-back test sets.
+  - the sources' own action types (click, type, scroll, open app), and simple rules;
+  - checks: every value read from a sentence (click label, typed text, search words, field) must be in that sentence; click labels lose their purpose ("July calendar ~~to view the events~~"); labels with positions, text that swallowed a place ("… in the current document"), and app names not in the sentence are dropped; MASSIVE gives only volume, media, apps, searches and settings, never clicks;
+  - results are paired with sentences by the sentence `match-file` echoes, never by position (it skips empty lines; one empty MASSIVE request once shifted every later label);
+  - yield: AndroidControl 20,612 of 33,692 step sentences, OmniACT 382, MASSIVE 331 (plus 11,980 "nothing fits"), mobile-actions 742 (plus 3,510). Real wording covers 37 commands, mostly clicks, typing, searches and scrolling.
+- **Paraphrases** (`training/v3/paraphrase.py`): 2,566 spoken ways to say all 173 commands, with placeholders for values, from open models on FreeInference (two thirds DeepSeek V4 Flash, one third Qwen 4), one request at a time, about 175 requests. The prompts hold only TellMac's command list. The key goes to curl in a private file, never on a command line.
+- **The two sets** (`training/v3/build_data_v3.py`, 2½ minutes): real sentences first, then paraphrases, then catalog and template patterns; spoken style on a third (fillers, wake words, a mishearing); multi-step requests of 2–4 steps (commas, "then", "after that", "it", "X after doing Y"); "no wait" restarts; a quarter "nothing fits". A generated sentence TellMac's matcher reads as another command is dropped (817), every call goes through `tellmac validate`, and nothing close to a test sentence (all of `tests/planner/`, including `compound2.tsv`, and OVOS's test file) is kept.
+
+  | | Balanced | Large |
+  |---|---|---|
+  | Examples | 35,396 | 55,569 |
+  | Single commands | 22,227 (up to 150 each) | 30,877 (up to 500 each) |
+  | Multi-step | 4,000 | 10,000 |
+  | Restarts | 320 | 800 |
+  | "Nothing fits" | 8,849 | 13,892 |
+
+  166 commands in both (all but run-shortcut, whose values are the user's own Shortcuts). The large set is smaller than the planned 70–80k: commands like "redo" have fewer than 100 genuinely different ways to say them, and copies would teach nothing.
+- **Training on Colab** (`training/v3/train_colab.py`, driven from the Mac by `training/v3/colab_train.sh start|status|fetch balanced|large`): the same code and settings for both sets. LoRA rank 8, scale 20, on every linear layer; learning rate 2e-4, constant; batch 32; 2 epochs; 32-bit on a T4. Only the answer is learned. Each chat is rendered with FunctionGemma's template straight from the JSON and tokenized by the script: Hugging Face's JSON loader gives every example's arguments the same columns and fills the missing ones with None, which the first trial run learned (`{app:whatsapp,app1:None,…}`). Needs `HF_TOKEN` in `.env`: a Read token from huggingface.co/settings/tokens, after accepting the Gemma terms at huggingface.co/google/functiongemma-270m-it. The token reaches Colab inside the code sent on stdin.
+- **Using a trained model:** `fetch` downloads the merged model to `~/Library/Caches/TellMac/models/tellmac-functiongemma-v3-<set>-bf16`; `mlx_lm.convert … -q --q-bits 8` makes TellMac's copy, and `TELLMAC_MODEL=<folder> tellmac model-test <file>` scores it without changing what TellMac loads.
 
 ## Not learned yet (for the next training)
 - **Commands added after version 2:** typing (D-016) and clicking (D-018). These are handled by the fast matcher, so the model never plans them yet.

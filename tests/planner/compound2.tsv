@@ -1,0 +1,45 @@
+# D-021 part C second compound set: multi-step and "and"-containing requests, written 15 Dec 2026 before any version-3 data was
+# built and labelled before anything ran on them. To be run once per model, never tuned against. Same columns and notation as
+# compound.tsv. Kept out of the version-3 training data by build_data_v3.py.
+Open Mail and then minimize it	open-app{app=Mail} > minimize-window	two steps, it
+Switch to Safari, then go back	switch-to-app{app=Safari} > go-back	comma then
+Turn the volume down and pause the music	volume-down > play-pause	two steps
+Open Discord and make it bigger	open-app{app=Discord} > window-bigger	it
+Close the window, then open Finder	close-window > open-app{app=Finder}	comma then
+Mute, then take a screenshot of this window	mute > screenshot-window	comma then
+Open Calendar and then full screen	open-app{app=Calendar} > full-screen	and then
+Take a screenshot after muting	mute > screenshot	after (order reversed)
+Go to desktop two and open Terminal	go-to-desktop{n=2} > open-app{app=Terminal}	two steps
+Open Spotify then skip this song	open-app{app=Spotify} > next-track	then
+Open Notes and type buy milk	open-app{app=Notes} > type-text{text=buy milk}	typing
+New tab, then type the weather in the address bar	new-tab > type-in-field{field=address bar}	typing
+Copy that and then paste	copy > paste	two steps
+Select all and copy	select-all > copy	two steps
+Open Messages, then put it on the right side	open-app{app=Messages} > right-half	it
+Lower the brightness and turn on night shift	brightness-down > night-shift-on	two steps
+Switch to Chrome and open a new tab	switch-to-app{app=Google Chrome} > new-tab	two steps
+Open github.com and scroll to the bottom	open-site{site=github.com} > scroll-bottom	two steps
+Scroll down, then scroll down again	scroll-down > scroll-down	repeat
+Show numbers, then click 12	show-numbers > click-number{n=12}	clicking
+Open Finder and go to the downloads folder	open-app{app=Finder} > open-downloads	two steps
+Lock my screen after turning on do not disturb	dnd-on > lock-screen	after (order reversed)
+Turn bluetooth on and wifi off	bluetooth-on > wifi-off	two steps
+Open Terminal and maximize it	open-app{app=Terminal} > fill-screen|full-screen	it
+Go back and reload the page	go-back > reload	two steps
+Quit Music and open Spotify	quit-app{app=Music} > open-app{app=Spotify}	two steps
+Close the tab, then reopen it	close-tab > reopen-tab	it
+Open YouTube and search for piano lessons there	search-site{engine=youtube} || open-site{site=youtube} > search-site{engine=youtube}	there
+Open Safari on the right	open-app{app=Safari} > right-half	two in one
+Uh, mute, and, um, lock the screen	mute > lock-screen	fillers
+Okay open Notes then make it full screen please	open-app{app=Notes} > full-screen	fillers, it
+Type see you soon and send it	type-text{text=see you soon} > press-enter	typing
+Click the search box and type running shoes	click-named > type-text{text=running shoes} || type-in-field{text=running shoes}	typing
+Turn up the volume and go to the next tab	volume-up > next-tab	two steps
+Next desktop, then Mission Control	next-desktop > mission-control	comma then
+Open Calculator and quit it	open-app{app=Calculator} > quit-app{app=Calculator}|quit-front-app	it
+Search for rock and roll history	web-search{text=rock and roll history}	must not split
+Type fish and chips	type-text{text=fish and chips}	must not split
+Search Amazon for salt and pepper grinders	search-site{engine=amazon}	must not split
+Click Save and Exit	click-named{label=save and exit}	must not split
+Open Mail and write an email to my boss	none || open-app{app=Mail}	can't do part
+Order a pizza and open Safari	none || open-app{app=Safari}	can't do part
