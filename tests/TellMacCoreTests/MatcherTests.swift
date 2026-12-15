@@ -94,6 +94,10 @@ import AppKit
         ("press the escape key", "press-key"),
         ("hit tab", "press-key"),
         ("open desktop", "open-desktop-folder"),
+        ("Go to desktop.", "go-to-desktop"),
+        ("go to the main desktop", "go-to-desktop"),
+        ("take me back to the first desktop", "go-to-desktop"),
+        ("show desktop", "show-desktop"),
         ("Escape.", "escape"),
         // T-021:
         ("that's it, thank you", "end-conversation"),

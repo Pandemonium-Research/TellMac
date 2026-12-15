@@ -670,7 +670,7 @@ Recorded without the names in the log.
   - Checked: a spoken "That's it, thank you" → one "end conversation"; "scroll down and then scroll down again" still gives two scrolls.
 - **Bug 2: "Open Safari and put it on the right"** opened Safari, then failed: "Right is greyed out in Safari right now". Its window was there, but the menu wasn't ready yet.
   - Fixed: right after an app has opened, a step that finds its menu item greyed out waits 0.5 s and tries again, up to four times.
-- **Not changed:** "Go to desktop" went to the model (Desktop folder, 57%) and wasn't confirmed. Whether it means the Desktop folder, showing the desktop or another desktop is for the user to say.
+- **"Go to desktop"** went to the model (Desktop folder, 57%) and wasn't confirmed. The user meant the main desktop, so "go / switch / move / take me (back) to the (main / first / home) desktop" now goes to Desktop 1. "Show desktop" and "open desktop" (the folder) are unchanged.
 - **Unit tests:** 64 pass; the compound set stays 51 of 51.
 
 ## Not covered yet

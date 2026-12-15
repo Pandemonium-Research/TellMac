@@ -155,7 +155,8 @@ enum Builtins {
 
         // MARK: Desktops
         case "next-desktop", "previous-desktop", "go-to-desktop":
-            try Desktops.go(op, n: slots["n"].flatMap { Int($0) }, say: say)
+            // "go to the main desktop" names no number: Desktop 1 (the user, T-026).
+            try Desktops.go(op, n: slots["n"].flatMap { Int($0) } ?? (op == "go-to-desktop" ? 1 : nil), say: say)
 
         // MARK: Web, Settings, Shortcuts
         case "open-site":

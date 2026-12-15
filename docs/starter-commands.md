@@ -271,6 +271,7 @@ Where `commands.json` differs from the approved tables above, and why:
   - two listening commands for typing mode ("start typing" / "stop typing");
   - tab phrasings "move/go/switch to the left/right tab";
   - "again" at the end of a command is ignored.
+- **"Go to the (main) desktop" (15 Dec 2026, T-026):** Desktop 1.
 - **Several steps in one sentence (15 Dec 2026, D-021 part B):**
   - commas and "after that" / "also" split steps;
   - "X after doing Y" runs Y first;
