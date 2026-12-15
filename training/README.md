@@ -47,6 +47,17 @@ The last build had 6,790 examples:
 - **A fresh test:** `massive_test.py` writes MASSIVE's held-back test part as a "nothing fits" test.
 - **Results:** in FINDINGS.md F-019.
 
+## Version 3 (D-021 part C, in progress)
+- **Sources** (F-031). They're fetched into `~/Library/Caches/TellMac/datasets/` and never into the repo:
+  - **AndroidControl** (Google, Apache 2.0): `training/sources/android_control.py`, run on a free Colab CPU machine. It streams the 20 gzip-compressed TFRecord files (49.9 GB, mostly screenshots) and keeps only the text: 15,283 episodes, 11.7 MB, in about 9 minutes.
+  - **OmniACT** (MIT) and **OVOS intents** (Apache 2.0): `training/sources/small_sets.py`. OmniACT's 9,802 task texts are read out of its zip with range requests. OVOS's test file is kept for testing only.
+  - **MASSIVE** and **google/mobile-actions**, as for version 2.
+- **Labels:**
+  - TellMac's own matcher, with a fixed list of common Mac apps (`training/apps.txt`, `tellmac match-file <file> training/apps.txt`), so labels never depend on the apps of the Mac that builds the data;
+  - the sources' own action types (click, type, scroll, open app);
+  - simple rules.
+- **Plan:** two training sets from one pool (balanced ~30k, large ~70–80k), both trained on Colab with the same settings and compared on the held-back test sets.
+
 ## Not learned yet (for the next training)
 - **Commands added after version 2:** typing (D-016) and clicking (D-018). These are handled by the fast matcher, so the model never plans them yet.
 - **`templates/5-nothing-fits.tsv`** no longer has "type hello world", which is now a command.
@@ -90,5 +101,8 @@ $V/mlx_lm.convert --hf-path $C/models/tellmac-functiongemma-bf16 --mlx-path $C/m
 - **FunctionGemma:** Gemma terms of use.
 - **MASSIVE:** CC BY 4.0, © Amazon.com, Inc. or its affiliates.
 - **mobile-actions:** CC BY 4.0, © Google.
+- **AndroidControl:** Apache 2.0, © Google (version 3).
+- **OmniACT:** MIT, © Writer, Inc. (version 3).
+- **OVOS intents-for-eval:** Apache 2.0, © OpenVoiceOS (version 3, testing only).
 
 The datasets and models are not in this repo.

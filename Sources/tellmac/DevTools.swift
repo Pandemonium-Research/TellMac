@@ -115,9 +115,12 @@ enum DevTools {
     }
 
     /// For each sentence (one per line), what the fast matcher makes of it (JSON lines).
-    static func matchFile(_ catalog: Catalog, _ path: String) {
+    /// `apps`: a fixed app list (training data, D-021 part C), so labels never depend on this Mac's apps or Shortcuts.
+    static func matchFile(_ catalog: Catalog, _ path: String, apps: [String] = []) {
         let matcher = Matcher(catalog: catalog)
-        let values = SlotValues.onThisMac(catalog: catalog)
+        let values = apps.isEmpty ? SlotValues.onThisMac(catalog: catalog)
+            : SlotValues(apps: apps, websites: Set(catalog.websites.keys), searchEngines: Set(catalog.searchEngines.keys),
+                         panes: Discovery.settingsPanes().map(\.name), shortcuts: [])
         for line in lines(path) {
             if let m = matcher.match(line, values: values) {
                 printJSON(["sentence": line, "command": m.command.id, "slots": m.slots])

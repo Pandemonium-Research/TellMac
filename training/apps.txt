@@ -1,0 +1,118 @@
+# Common Mac apps, for labelling and checking training data (D-021 part C): a fixed list, so the data never
+# depends on which apps are installed on the Mac that builds it.
+Safari
+Google Chrome
+Firefox
+Microsoft Edge
+Arc
+Brave Browser
+Opera
+Mail
+Messages
+FaceTime
+Notes
+Reminders
+Calendar
+Contacts
+Maps
+Photos
+Preview
+Music
+Podcasts
+TV
+Books
+News
+Stocks
+Weather
+Clock
+Calculator
+Freeform
+Pages
+Numbers
+Keynote
+TextEdit
+Terminal
+Finder
+System Settings
+App Store
+Activity Monitor
+Disk Utility
+Console
+Font Book
+Photo Booth
+QuickTime Player
+Screenshot
+Shortcuts
+Home
+Voice Memos
+Image Playground
+Passwords
+iPhone Mirroring
+Xcode
+Visual Studio Code
+Cursor
+Sublime Text
+iTerm
+Warp
+Docker
+Postman
+GitHub Desktop
+Slack
+Discord
+WhatsApp
+Telegram
+Signal
+zoom.us
+Microsoft Teams
+Microsoft Word
+Microsoft Excel
+Microsoft PowerPoint
+Microsoft Outlook
+OneNote
+Spotify
+VLC
+Notion
+Obsidian
+Todoist
+Things 3
+Figma
+Sketch
+Adobe Photoshop
+Adobe Illustrator
+Adobe Lightroom
+Final Cut Pro
+Logic Pro
+GarageBand
+iMovie
+Blender
+Raycast
+Alfred
+1Password
+Bitwarden
+Dropbox
+Google Drive
+OneDrive
+Evernote
+Trello
+Asana
+Linear
+ChatGPT
+Claude
+Perplexity
+Kindle
+Audible
+Steam
+Skype
+Webex
+Zotero
+Anki
+Calibre
+Transmit
+Cyberduck
+The Unarchiver
+AppCleaner
+Rectangle
+Magnet
+CleanMyMac
+Amphetamine
+Bartender

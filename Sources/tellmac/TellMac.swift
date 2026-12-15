@@ -81,7 +81,7 @@ struct TellMac {
             if #available(macOS 26.0, *) {
                 switch verb {
                 case "functions": DevTools.functions(catalog)
-                case "match-file": DevTools.matchFile(catalog, args.first ?? "")
+                case "match-file": DevTools.matchFile(catalog, args.first ?? "", apps: args.dropFirst().first.map { DevTools.lines($0) } ?? [])
                 case "candidates": DevTools.candidates(catalog, args.first ?? "")
                 default:
                     let apps = args.dropFirst().first.map { DevTools.lines($0) } ?? []
