@@ -6,3 +6,8 @@
 
 # Compiled benchmark programs
 tests/language-benchmark/build/
+
+# Secrets (API keys): never committed
+.env
+.env.*
+!.env.example
