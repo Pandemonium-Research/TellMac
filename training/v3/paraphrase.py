@@ -59,7 +59,12 @@ def ask(headers, model, prompt):
                                capture_output=True, text=True)
             text, _, code = r.stdout.rpartition("\n")
             if code == "200":
-                return json.loads(text)["choices"][0]["message"]["content"] or ""
+                try:
+                    return json.loads(text)["choices"][0]["message"]["content"] or ""
+                except (ValueError, KeyError, IndexError, TypeError):  # an "OK" that isn't an answer: try again
+                    print(f"  unreadable answer: {text[:80]!r}", flush=True)
+                    time.sleep(5)
+                    continue
             if code == "429":
                 time.sleep(20 * (attempt + 1))  # busy, or the daily quota: wait, then try again
                 continue
@@ -72,6 +77,14 @@ def ask(headers, model, prompt):
 
 def main():
     headers = header_file(key())
+    try:
+        run(headers)
+    finally:
+        if os.path.exists(headers):
+            os.unlink(headers)  # the key file goes even if something fails
+
+
+def run(headers):
     functions = json.loads(subprocess.run([TELLMAC, "functions"], capture_output=True, text=True, check=True).stdout)
     catalog = {c["id"]: c for c in json.load(open(CATALOG, encoding="utf-8"))["commands"]}
     done = set()
@@ -111,7 +124,6 @@ def main():
                 kept += 1
             out.flush()
             print(f"[{n + 1}/{len(todo)}] {f['id']}: {kept} kept ({model})", flush=True)
-    os.unlink(headers)
 
 
 if __name__ == "__main__":

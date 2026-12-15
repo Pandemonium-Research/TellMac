@@ -13,13 +13,11 @@ none	tell me my computer's name
 none	what graphics card does this mac have
 none	is my mac up to date
 none	when did my mac last restart
-none	is wifi on right now
 none	is bluetooth turned on
 none	is dark mode enabled
 none	is do not disturb on
 none	is my microphone muted
 none	are my airpods connected
-none	what wifi network am i on
 none	what's my screen resolution
 none	which apps are using the most battery
 none	how hot is my cpu
@@ -98,18 +96,15 @@ none	what's the news today
 none	how are the stock markets doing
 none	who is the president of france
 none	what's the meaning of life
-# Clicking, scrolling and typing on screen (TellMac doesn't move the pointer)
-none	scroll down a bit
-none	scroll to the top of the page
-none	click the blue button
-none	press the ok button
+# Pointer actions TellMac doesn't do (it clicks, scrolls and types since D-016 and D-018, but doesn't drag, zoom, double-click or move the mouse)
 none	double click on that file
 none	move the mouse to the left
 none	drag this into the folder
 none	zoom in on the page
-none	select the second paragraph
 none	show me the grid
 none	highlight the links
+none	right click on the desktop
+none	drag the window to the other screen
 # Small talk
 none	hello there
 none	thank you

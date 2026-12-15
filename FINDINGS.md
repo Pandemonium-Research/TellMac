@@ -669,3 +669,21 @@ Decision D-021 part C. Researched from dataset cards, LICENSE files and papers.
   - sign-in is through the browser, once, by the user;
   - the free account (0 compute units) got a **Tesla T4 (15 GB)**, with Python 3.13, PyTorch 2.14 + CUDA and 120 GB of disk, then was stopped;
   - the 120 GB of disk is room to unpack AndroidControl there and bring back only its text.
+
+## F-032 · Version 3, first balanced model: better at commands, worse at "nothing fits" near misses (15 Dec 2026)
+- **What:** the first balanced version-3 model (35,396 examples, D-021 part C) against version 2, with the same code, on every test set (`TELLMAC_MODEL=<folder> tellmac model-test`):
+
+  | Set | v2 | v3 balanced, first run |
+  |---|---|---|
+  | held-out | 26 / 32 | 27 |
+  | cases | 24 / 29 | 25 |
+  | fresh | 54 / 58 | 46 |
+  | public | 152 / 182 | 136 |
+  | compound | 51 / 51 | 51 |
+  | compound2 (blind) | 36 / 42 | 38 |
+  | MASSIVE test | 2,570 / 2,655 | 2,570 |
+- **Gained:** "turn Bluetooth on" (v2 turned it off), "turn down the brightness" (v2: volume), "show me privacy / network settings" (the right panes), "throw this file away", two compound2 sentences.
+- **Lost:** Mac-like requests TellMac can't do now get a command: "how much storage / memory / RAM do I have" → battery, "show me files from last week" → open last download, "FaceTime mom" → open FaceTime, "close the garage" → quit app, "set the temperature to 72" → volume 72. And "save my work" → the VPN named "work", one of the made-up VPN names in the data.
+- **Why:** version 2 repeated its 116 hand-written near misses three times, 4% of its data (7% against its command examples). In the first version-3 sets they were 0.3%, among "nothing fits" examples that were mostly weather and alarms from MASSIVE, which are easy to tell apart; with 150 examples per command, the model maps anything Mac-sounding to a command.
+- **Also found:** the near-miss file still had a "clicking, scrolling and typing" category from before TellMac could click (D-018): "scroll down a bit" and "click the blue button" were in the data as "nothing fits". And two lines were questions network-info answers.
+- **Fix:** 1,526 near misses written by open models on FreeInference in 9 categories (`training/v3/near_misses.py`), 4.1% of the balanced set; the outdated lines removed; any "nothing fits" sentence TellMac's matcher reads as a command dropped automatically; VPN names that aren't everyday words. The large run was stopped at 18% (it had the same data) and the balanced set retrained.

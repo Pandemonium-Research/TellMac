@@ -58,24 +58,25 @@ The last build had 6,790 examples:
   - checks: every value read from a sentence (click label, typed text, search words, field) must be in that sentence; click labels lose their purpose ("July calendar ~~to view the events~~"); labels with positions, text that swallowed a place ("… in the current document"), and app names not in the sentence are dropped; MASSIVE gives only volume, media, apps, searches and settings, never clicks;
   - results are paired with sentences by the sentence `match-file` echoes, never by position (it skips empty lines; one empty MASSIVE request once shifted every later label);
   - yield: AndroidControl 20,612 of 33,692 step sentences, OmniACT 382, MASSIVE 331 (plus 11,980 "nothing fits"), mobile-actions 742 (plus 3,510). Real wording covers 37 commands, mostly clicks, typing, searches and scrolling.
-- **Paraphrases** (`training/v3/paraphrase.py`): 2,566 spoken ways to say all 173 commands, with placeholders for values, from open models on FreeInference (two thirds DeepSeek V4 Flash, one third Qwen 4), one request at a time, about 175 requests. The prompts hold only TellMac's command list. The key goes to curl in a private file, never on a command line.
-- **The two sets** (`training/v3/build_data_v3.py`, 2½ minutes): real sentences first, then paraphrases, then catalog and template patterns; spoken style on a third (fillers, wake words, a mishearing); multi-step requests of 2–4 steps (commas, "then", "after that", "it", "X after doing Y"); "no wait" restarts; a quarter "nothing fits". A generated sentence TellMac's matcher reads as another command is dropped (817), every call goes through `tellmac validate`, and nothing close to a test sentence (all of `tests/planner/`, including `compound2.tsv`, and OVOS's test file) is kept.
+- **Paraphrases** (`training/v3/paraphrase.py`): 2,566 spoken ways to say all 173 commands, with placeholders for values, from open models on FreeInference (two thirds DeepSeek V4 Flash, one third Qwen 4), one request at a time, about 175 requests. The prompts hold only TellMac's command list. The key goes to curl in a private file, never on a command line, and is deleted even if the script fails.
+- **Near misses** (`training/v3/near_misses.py`): 1,526 Mac-like requests TellMac has no command for, in 9 categories (questions about the Mac, media, people, smart home, actions inside apps, file searches, pointer gestures, general knowledge, chatter), from the same models, given TellMac's full command list. Added after the first balanced model (F-032): it was better than version 2 at commands but worse at saying "nothing fits" to requests like "how much storage do I have" (→ battery) or "close the garage" (→ quit app), because near misses were 0.3% of its data against version 2's 4%. Questions TellMac's info commands answer (battery, network) are left out.
+- **The two sets** (`training/v3/build_data_v3.py`, about 12 minutes): real sentences first, then paraphrases, then catalog and template patterns; spoken style on a third (fillers, wake words, a mishearing); multi-step requests of 2–4 steps (commas, "then", "after that", "it", "X after doing Y"); "no wait" restarts; a quarter "nothing fits", near misses first (once in the balanced set, in two spoken forms in the large one). A generated sentence TellMac's matcher reads as another command is dropped (873), and so is a "nothing fits" sentence it reads as a command, every call goes through `tellmac validate`, and nothing close to a test sentence (all of `tests/planner/`, including `compound2.tsv`, and OVOS's test file) is kept.
 
   | | Balanced | Large |
   |---|---|---|
-  | Examples | 35,396 | 55,569 |
-  | Single commands | 22,227 (up to 150 each) | 30,877 (up to 500 each) |
+  | Examples | 35,304 | 55,569 |
+  | Single commands | 22,158 (up to 150 each) | 30,877 (up to 500 each) |
   | Multi-step | 4,000 | 10,000 |
   | Restarts | 320 | 800 |
-  | "Nothing fits" | 8,849 | 13,892 |
+  | "Nothing fits" | 8,826, of which 1,457 near misses | 13,892, of which 2,656 near misses |
 
   166 commands in both (all but run-shortcut, whose values are the user's own Shortcuts). The large set is smaller than the planned 70–80k: commands like "redo" have fewer than 100 genuinely different ways to say them, and copies would teach nothing.
 - **Training on Colab** (`training/v3/train_colab.py`, driven from the Mac by `training/v3/colab_train.sh start|status|fetch balanced|large`): the same code and settings for both sets. LoRA rank 8, scale 20, on every linear layer; learning rate 2e-4, constant; batch 32; 2 epochs; 32-bit on a T4. Only the answer is learned. Each chat is rendered with FunctionGemma's template straight from the JSON and tokenized by the script: Hugging Face's JSON loader gives every example's arguments the same columns and fills the missing ones with None, which the first trial run learned (`{app:whatsapp,app1:None,…}`). Needs `HF_TOKEN` in `.env`: a Read token from huggingface.co/settings/tokens, after accepting the Gemma terms at huggingface.co/google/functiongemma-270m-it. The token reaches Colab inside the code sent on stdin.
 - **Using a trained model:** `fetch` downloads the merged model to `~/Library/Caches/TellMac/models/tellmac-functiongemma-v3-<set>-bf16`; `mlx_lm.convert … -q --q-bits 8` makes TellMac's copy, and `TELLMAC_MODEL=<folder> tellmac model-test <file>` scores it without changing what TellMac loads.
 
-## Not learned yet (for the next training)
-- **Commands added after version 2:** typing (D-016) and clicking (D-018). These are handled by the fast matcher, so the model never plans them yet.
-- **`templates/5-nothing-fits.tsv`** no longer has "type hello world", which is now a command.
+## Not learned by version 2
+- **Commands added after version 2:** typing (D-016) and clicking (D-018). Only the fast matcher handles them; version 3 learns them.
+- **`templates/5-nothing-fits.tsv`** has changed since: "type hello world" went when typing came, and on 15 Dec 2026 the scrolling and clicking lines TellMac can now do, and two questions network-info answers ("is wifi on right now", "what wifi network am i on").
 
 ## Repeat
 

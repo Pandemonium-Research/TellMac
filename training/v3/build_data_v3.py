@@ -45,7 +45,7 @@ TEXTS = ["cheap flights to lisbon", "how to bake bread", "swift concurrency tuto
          "how tall is everest", "the latest space news", "a good sci fi book", "used bikes", "jazz for studying", "hello world",
          "meeting notes for tuesday", "thanks, see you tomorrow", "running shoes", "how to tie a tie"]
 DEVICES = ["airpods", "airpods pro", "my headphones", "macbook pro speakers", "the external speakers", "hdmi", "the tv", "studio display"]
-VPNS = ["office", "work", "home vpn", "corporate"]
+VPNS = ["office vpn", "corp vpn", "acme vpn", "wireguard", "nordvpn"]  # not everyday words: "work" taught "save my work" → VPN
 SHORTCUTS = ["morning routine", "start work", "night mode", "log water"]
 FILES = ["project report", "tax return", "resume", "invoice", "meeting notes", "thesis draft", "budget", "vacation photos"]
 FOLDERS = ["downloads", "documents", "desktop", "icloud drive"]
@@ -201,7 +201,7 @@ def main():
             if line.strip() and not line.startswith("#"):
                 cid, text = line.rstrip("\n").split("\t")
                 if cid == "none":
-                    negatives.append((text, "written"))
+                    negatives.append((text, "near-miss"))
                 else:
                     templates[cid].append(text)
     for cid in usable:
@@ -214,6 +214,21 @@ def main():
             if s:
                 pool[cid]["pattern"].append((s, slots))
     negatives += [(c, "chatter") for c in CHATTER for _ in range(3)]
+    near_file = os.path.join(V3, "near-misses.jsonl")
+    if os.path.exists(near_file):  # near_misses.py: Mac-like requests TellMac can't do
+        negatives += [(json.loads(l)["text"], "near-miss") for l in open(near_file, encoding="utf-8")]
+    # Questions TellMac's info commands answer aren't near misses: "battery" reads pmset (charge and time left),
+    # "network-info" the Wi-Fi network and IP address.
+    answered = re.compile(r"\b(battery|batteries|charge left|wi-?fi network|which network|what network|ip address)\b", re.I)
+    negatives = [(t, src) for t, src in negatives if not (src == "near-miss" and answered.search(t))]
+    # A "nothing fits" sentence TellMac's matcher reads as a command can't be "nothing" ("scroll down a bit" once was).
+    # Listen's own words ("thank you", "never mind") are fine: listen handles them before the model runs.
+    asked = list(dict.fromkeys(" ".join(t.split()) for t, _ in negatives))
+    readings = {r["sentence"]: r["command"] for r in run_tellmac(["match-file", APPS_FILE], asked)}
+    before = len(negatives)
+    negatives = [(t, src) for t, src in negatives if readings.get(" ".join(t.split())) in (None, *LISTEN_ONLY)]
+    print(f"\"nothing fits\" candidates: {before}, read by TellMac as a command (dropped): {before - len(negatives)}, "
+          f"near misses: {sum(1 for _, src in negatives if src == 'near-miss')}")
 
     # ---- test sentences, to keep out ----
     tests = []
@@ -274,7 +289,7 @@ def main():
             refused[v.get("error", "")[:50]] += 1
     print(f"single-step candidates: {len(flat)}, refused by the validator: {sum(refused.values())} {refused.most_common(3)}")
 
-    def build(cap, multi_count, label):
+    def build(cap, multi_count, label, near_copies):
         out = []  # (sentence, [(cid, slots)] or None, kind)
         seen = set()
         def add(sentence, calls, kind):
@@ -337,12 +352,19 @@ def main():
                     text += rng.choice(joins) + step_text(s, False)
                 ok = add(speechify(text) if rng.random() < 0.3 else text, [(c, v) for c, (_, v) in zip(chosen, steps)], f"multi-{k}")
             made += 1 if ok else 0
-        # "Nothing fits": about a quarter of everything.
+        # "Nothing fits": about a quarter of everything. Near misses first, each in `near_copies` spoken forms (they
+        # teach where TellMac's commands end, F-032); then real requests from MASSIVE and mobile-actions, and chatter.
         positives = len(out)
         want = int(positives / 3)
-        rng.shuffle(negatives)
+        near = [s for s, src in negatives if src == "near-miss"]
+        rest = [s for s, src in negatives if src != "near-miss"]
+        rng.shuffle(near); rng.shuffle(rest)
         n = 0
-        for s, _ in negatives:
+        for copy in range(near_copies):
+            for s in near:
+                if add(s if copy == 0 and rng.random() < 0.7 else speechify(s), None, "near-miss"):
+                    n += 1
+        for s in rest:
             if n >= want:
                 break
             if add(speechify(s) if rng.random() < 0.25 else s, None, "none"):
@@ -370,8 +392,8 @@ def main():
         json.dump(summary, open(os.path.join(folder, "summary.json"), "w"), indent=1)
         print(label, json.dumps(summary))
 
-    build(150, 4000, "balanced")
-    build(500, 10000, "large")
+    build(150, 4000, "balanced", 1)
+    build(500, 10000, "large", 2)
 
 
 if __name__ == "__main__":
