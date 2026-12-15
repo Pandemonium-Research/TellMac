@@ -30,6 +30,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-022 | Apps, search, windows and Finder, the user's sixth test | The user's live log + unit tests + spoken files + a read-only Finder check | 13 Dec 2026 | ⚠️ Fixed and checked off line; scrolling not yet run live |
 | T-023 | The browser in front, Enter, and web addresses: the user's seventh test | The user's live log + unit tests + a spoken file | 13 Dec 2026 | ⚠️ Fixed and checked off line; not yet re-run live |
 | T-024 | Running multi-step plans reliably (D-021 part A) | Unit tests + a live command-line run | 13 Dec 2026 | ⚠️ The safety stop works; waiting for an app still to check in `tellmac listen` |
+| T-025 | Compound sentences (D-021 part B) | A new multi-step test set + unit tests | 15 Dec 2026 | ✅ 51 of 51 on the new set (from 34); other sets unchanged. Not yet run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -635,6 +636,24 @@ Recorded without the names in the log.
   - "open Calculator and press escape";
   - "open WhatsApp and click on the first chat";
   - "open YouTube and play the first video": the page has to load first.
+
+## T-025 · Compound sentences (D-021 part B)
+- **New test set:** `tests/planner/compound.tsv`, 51 sentences written and labelled on 15 Dec 2026 before anything ran on them:
+  - two-step requests with "and", "then", "after that", "also" and commas;
+  - "it / there" pronouns;
+  - three- and four-step requests;
+  - fillers and restarts;
+  - typing and clicking chains;
+  - 6 sentences with "and" that must not be split;
+  - one with a part TellMac can't do.
+- **Scoring:** expected plans can now name values ({app=Safari}) and give whole alternative plans (`||`). Rows meaning "this, or nothing" still score as before; the fresh set stayed at 54/58.
+- **Results** (`tests/planner/results/2026-12-15-compound.txt`):
+  - before part B: 34 of 51 right, 15 wrong (6 would have run without asking), 2 no plan;
+  - after the first pass: 49 of 51. Both misses came from "next" splitting "next desktop", and "the" matching an app named "The …";
+  - final: **51 of 51**, none wrong.
+- **The other sets, unchanged:** fresh 54/58, cases 24/29, held-out 26/32, public 152/182. No public miss comes from the new step planner.
+- **A caution:** the compound set was written before running, but fixes were made against it. A second set, written and run only once, will judge model version 3.
+- **Unit tests:** 63 pass. New: splitting, plans with "it" / "a new one" / "on the left", sentences not to split, and "open desktop".
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

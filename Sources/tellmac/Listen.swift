@@ -331,6 +331,15 @@ final class ListenSession {
         for candidate in candidates {
             if let m = matcher.match(candidate, values: values) { found = (m, candidate); break }
         }
+        // Several steps in one sentence (D-021 part B): known commands, run in order, without the model.
+        let stepText = Self.afterWakeWord(heard.best).map { $0.joined(separator: " ") }.flatMap { $0.isEmpty ? nil : $0 } ?? heard.best
+        if let plan = matcher.compoundPlan(stepText, values: values), found == nil || matcher.splitsCleanly(stepText, values: values) {
+            let steps = plan.map { PlanStep(commandID: $0.command.id, slots: Self.asSaid($0.command.id, $0.slots, in: stepText)) }
+            print("  Heard \"\(heard.best)\" → steps: \(PlanCommand.describe(steps))")
+            record(heard.best, steps.map(\.commandID).joined(separator: ">"), releasedAt, transcribed)
+            runPlan(steps, heard: heard.best)
+            return true
+        }
         guard let (match, used) = found else {
             // Not a phrase TellMac knows: a sentence learned earlier, or the trained command model (D-013).
             let text = Self.afterWakeWord(heard.best).map { $0.joined(separator: " ") }.flatMap { $0.isEmpty ? nil : $0 } ?? heard.best

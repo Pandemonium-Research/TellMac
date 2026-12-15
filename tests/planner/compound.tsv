@@ -1,0 +1,55 @@
+# D-021 part B compound set: multi-step and "and"-containing requests, written 15 Dec 2026 and labelled before anything ran on them.
+# Columns: sentence, expected plan, kind. Expected plan: steps joined by " > "; "a|b" = either command for that step; "{key=value,...}" =
+# values that step must have (compared ignoring case); " || " = whole alternative plans; "none" = nothing should run.
+# Apps named here are ones installed on most Macs or on the test Mac; no personal names, files or accounts.
+Open Safari and go to github.com	open-app{app=Safari} > open-site{site=github.com}	two steps
+Open Notes and make it full screen	open-app{app=Notes} > full-screen|fill-screen	two steps, it
+Open Spotify and turn the volume up	open-app{app=Spotify} > volume-up	two steps
+Mute the sound and turn on do not disturb	mute > dnd-on	two steps
+Turn off wifi and bluetooth	wifi-off > bluetooth-off	two steps, shared verb
+Take a screenshot and open the downloads folder	screenshot > open-downloads	two steps
+Open a new tab and search for lofi beats	new-tab > web-search{text=lofi beats}	two steps
+Open Finder and go to documents	open-app{app=Finder} > open-documents	two steps
+Close this tab and open a new one	close-tab > new-tab	two steps, one
+Quit Safari and open Chrome	quit-app{app=Safari} > open-app{app=Google Chrome}	two steps
+Open YouTube, then search for cooking videos there	search-site{engine=youtube} || open-site{site=youtube} > search-site{engine=youtube}	then, there
+Go to the next desktop and then open Mission Control	next-desktop > mission-control	and then
+Open Calculator, after that put it on the right	open-app{app=Calculator} > right-half	after that, it
+Turn the brightness up and also turn on night shift	brightness-up > night-shift-on	and also
+Open Messages then hide the other apps	open-app{app=Messages} > hide-other-apps	then
+Lock the screen after turning off bluetooth	bluetooth-off > lock-screen	after (order reversed)
+Next tab, then reload	next-tab > reload	comma then
+Scroll down and then scroll down again	scroll-down > scroll-down	repeat
+Open Safari, new tab, go to reddit.com	open-app{app=Safari} > new-tab > open-site{site=reddit.com}	commas, three steps
+Mute, dark mode on, do not disturb on	mute > dark-mode-on > dnd-on	commas, three steps
+Open Mail, then put it on the left	open-app{app=Mail} > left-half	comma then, it
+Open Safari and put it on the left	open-app{app=Safari} > left-half	it
+Open Notes and close it	open-app{app=Notes} > close-window|quit-app{app=Notes}|quit-front-app	it
+Open Chrome and search for weather there	open-app{app=Google Chrome} > web-search{text=weather}	there
+Open Music and hide it	open-app{app=Music} > hide-app{app=Music}|hide-front-app	it
+Open Finder and make it bigger	open-app{app=Finder} > window-bigger	it
+Switch to Notes and type hello there	switch-to-app{app=Notes} > type-text{text=hello}	there
+Open TextEdit and maximize it	open-app{app=TextEdit} > fill-screen|full-screen	it
+Open Preview and quit it	open-app{app=Preview} > quit-app{app=Preview}|quit-front-app	it
+Open Safari, go to github.com and scroll down	open-app{app=Safari} > open-site{site=github.com} > scroll-down	three steps
+Turn off wifi, turn on bluetooth and mute	wifi-off > bluetooth-on > mute	three steps
+Open Notes, put it on the right, then open Safari on the left	open-app{app=Notes} > right-half > open-app{app=Safari} > left-half	four steps, it
+Take a screenshot, open downloads and open the last download	screenshot > open-downloads > open-last-download	three steps
+Next desktop, open Terminal and make it full screen	next-desktop > open-app{app=Terminal} > full-screen|fill-screen	three steps, it
+Uh, open Safari and, um, go to youtube.com	open-app{app=Safari} > open-site{site=youtube.com}	fillers
+Okay so open Notes and then, wait, put it on the left	open-app{app=Notes} > left-half	fillers
+Open Spotify and turn it up please	open-app{app=Spotify} > volume-up	it, polite
+Hey Mac, mute and then lock the screen	mute > lock-screen	wake word
+Can you open Finder and go to the downloads	open-app{app=Finder} > open-downloads	polite
+Click the search bar and type cats	click-named > type-text{text=cats} || type-in-field{text=cats}	typing
+Type hello world and press enter	type-text{text=hello world} > press-enter	typing
+Open WhatsApp and click on the first chat	open-app{app=WhatsApp} > click-position	clicking
+Show numbers and click 5	show-numbers > click-number{n=5}	clicking
+Open the first note and scroll down	click-position > scroll-down	clicking
+Search for salt and pepper shakers	web-search{text=salt and pepper shakers}	must not split
+Type rock and roll	type-text{text=rock and roll}	must not split
+Click Terms and Conditions	click-named{label=terms and conditions}	must not split
+Search YouTube for Tom and Jerry	search-site{engine=youtube}	must not split
+Ask Claude what's the difference between a virus and bacteria	ask-ai	must not split
+Put Safari and Notes side by side	side-by-side	must not split
+Open Safari and book me a flight to Paris	none || open-app{app=Safari}	can't do part

@@ -335,7 +335,19 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - **Pinned to the plan's app:** after a step brings an app forward, later steps that act on "the app in front" run only if that app is still in front, never whichever app happens to be there.
   - **On the pill:** "2 of 3 · Click the first chat" while a plan runs; a failure says which step stopped it and why.
   - **`tellmac model "<sentence>" --run`** runs a plan from the terminal with the same waits.
-- **B. Understand compound sentences better:** next. Split on more joins, resolve "it / this / there" to the previous step's app, give the model the previous step, and a new multi-step test set. Also: split sentences into steps even without the model loaded (in a file test, "open Calculator and press escape" found no command).
+- **B. Understand compound sentences better (built 15 Dec 2026, T-025):** a step planner in the matcher (`Matcher.compoundPlan`), used by `tellmac listen` before learned sentences and the model, so it works without the model loaded.
+  - **Splitting:** at commas and at "and", "then", "after that", "also". Not at "next", which starts commands ("next desktop").
+    - "Lock the screen after turning off Bluetooth" runs in the right order: Bluetooth first.
+    - Parts that are only fillers ("uh", "wait", "Hey Mac") are dropped.
+  - **Words that point back:**
+    - "it / this / that": the app the last step was about ("open Music and hide it" → hide Music);
+    - "there / here": where the last step went;
+    - "a new one": the thing the last step named ("close this tab and open a new one" → new tab);
+    - "open Safari on the left" is two steps.
+  - **Not split when it shouldn't be:** a whole-sentence match gives way to steps only when every step is a command on its own. "Click the search bar and type cats" splits; "search for salt and pepper shakers" and "type rock and roll" don't.
+  - **Borrowing a verb:** a short part matches on its own before borrowing the previous verb ("open the first note and scroll down" is a scroll).
+  - **App names:** little or generic words ("the", "desktop", "next") no longer match the start or end of an app's name.
+  - **Still to do, in part C:** giving the model the previous step as context; the model has to be trained for it.
 - **C. Retrain the model (version 3):** after B. Version 2 had 8,772 examples:
   - about 22 sentences per command;
   - 891 two-step requests and no longer ones;

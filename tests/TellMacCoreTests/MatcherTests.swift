@@ -93,6 +93,7 @@ import AppKit
         ("Click escape.", "press-key"),
         ("press the escape key", "press-key"),
         ("hit tab", "press-key"),
+        ("open desktop", "open-desktop-folder"),
         ("Escape.", "escape"),
         // T-021:
         ("that's it, thank you", "end-conversation"),
@@ -361,6 +362,33 @@ import AppKit
         #expect(Readiness.isApp(finder, named: "Finder"))
         #expect(Readiness.isApp(finder, named: "finder"))
         #expect(!Readiness.isApp(finder, named: "Safari"))
+    }
+}
+
+/// Several steps in one sentence (D-021 part B). Values from Samples (apps Safari and Notes).
+@Suite struct CompoundTests {
+    let values = Samples.slotValues(catalog: MatcherTests.catalog)
+    func plan(_ text: String) -> [String]? { MatcherTests.matcher.compoundPlan(text, values: values)?.map(\.command.id) }
+
+    @Test func splitting() {
+        #expect(Matcher.steps(of: "Open Safari, new tab, go to reddit.com") == ["open safari", "new tab", "go to reddit.com"])
+        #expect(Matcher.steps(of: "Lock the screen after turning off bluetooth") == ["turn off bluetooth", "lock the screen"])
+        #expect(Matcher.steps(of: "Uh, open Safari and, um, go to youtube.com") == ["open safari", "go to youtube.com"])
+        #expect(Matcher.steps(of: "Go to the next desktop and then open Mission Control") == ["go to the next desktop", "open mission control"])
+    }
+
+    @Test func plans() {
+        #expect(plan("Open Safari and put it on the left") == ["open-app", "left-half"])
+        #expect(plan("Close this tab and open a new one") == ["close-tab", "new-tab"])
+        #expect(plan("Open the first note and scroll down") == ["click-position", "scroll-down"])
+        #expect(plan("Open Notes, put it on the right, then open Safari on the left") == ["open-app", "right-half", "open-app", "left-half"])
+        #expect(MatcherTests.matcher.compoundPlan("Open Notes and quit it", values: values)?.last?.slots["app"] == "Notes")
+    }
+
+    @Test func notSplit() {
+        #expect(!MatcherTests.matcher.splitsCleanly("Search for salt and pepper shakers", values: values))
+        #expect(!MatcherTests.matcher.splitsCleanly("Type rock and roll", values: values))
+        #expect(MatcherTests.matcher.splitsCleanly("Type hello world and press enter", values: values))
     }
 }
 

@@ -10,7 +10,13 @@ enum ModelCommand {
     /// itself (each part by the matcher, or by the model if it has 2+ words); else the whole sentence to the model.
     static func understand(_ text: String, matcher: Matcher, values: SlotValues, model: CommandModel) async throws
         -> (steps: [PlanStep], confidence: Double, how: String, modelMs: Double) {
-        if let m = matcher.match(text, values: values) { return ([PlanStep(commandID: m.command.id, slots: m.slots)], 1, "fast", 0) }
+        let whole = matcher.match(text, values: values)
+        // Several steps, each a known command (D-021 part B). A whole-sentence match gives way only when every step
+        // stands on its own ("click the search bar and type cats"), so "search for salt and pepper" stays one search.
+        if let plan = matcher.compoundPlan(text, values: values), whole == nil || matcher.splitsCleanly(text, values: values) {
+            return (plan.map { PlanStep(commandID: $0.command.id, slots: $0.slots) }, 1, "steps", 0)
+        }
+        if let m = whole { return ([PlanStep(commandID: m.command.id, slots: m.slots)], 1, "fast", 0) }
         let parts = Matcher.parts(of: text)
         let matched = parts.indices.map { i in matcher.matchPart(parts[i], after: i > 0 ? parts[i - 1] : nil, values: values) }
         if parts.count > 1, matched.contains(where: { $0 != nil }) {
@@ -80,6 +86,33 @@ enum ModelCommand {
         exit(0)
     }
 
+    /// Whether a plan fits one expected plan: steps joined by " > ", "a|b" either command, "{key=value,...}" values the
+    /// step must have (ignoring case), "none" nothing (D-021 part B).
+    static func planMatches(_ steps: [PlanStep], _ expected: String) -> Bool {
+        let e = expected.trimmingCharacters(in: .whitespaces)
+        if e == "none" { return steps.isEmpty }
+        let want = e.components(separatedBy: " > ")
+        // "open-app|none": either that command, or nothing at all.
+        if steps.isEmpty { return want.count == 1 && want[0].components(separatedBy: "|").contains("none") }
+        guard want.count == steps.count else { return false }
+        for (step, spec) in zip(steps, want) {
+            let ok = spec.components(separatedBy: "|").contains { alt in
+                var id = alt, required: [String: String] = [:]
+                if let open = alt.firstIndex(of: "{"), alt.hasSuffix("}") {
+                    id = String(alt[..<open])
+                    for pair in alt[alt.index(after: open)..<alt.index(before: alt.endIndex)].split(separator: ",") {
+                        let kv = pair.split(separator: "=", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespaces) }
+                        if kv.count == 2 { required[kv[0]] = kv[1] }
+                    }
+                }
+                guard id == step.commandID else { return false }
+                return required.allSatisfy { k, v in (step.slots[k] ?? "").lowercased().trimmingCharacters(in: .whitespaces) == v.lowercased() }
+            }
+            if !ok { return false }
+        }
+        return true
+    }
+
     /// Same scoring as training/eval.py and `tellmac plan-test`.
     static func test(_ catalog: Catalog, _ path: String) -> Never {
         guard let text = try? String(contentsOfFile: path, encoding: .utf8) else { TellMac.fail("Can't read \(path)") }
@@ -94,16 +127,15 @@ enum ModelCommand {
                 let u: (steps: [PlanStep], confidence: Double, how: String, modelMs: Double)
                 do { u = try await understand(sentence, matcher: matcher, values: values, model: model) } catch { TellMac.fail("model-test: \(error)") }
                 if u.modelMs > 0 { times.append(u.modelMs) }
-                let want = expected == "none" ? [] : expected.components(separatedBy: " > ").map { Set($0.components(separatedBy: "|")) }
-                let nothingOK = want.isEmpty || (want.count == 1 && want[0].contains("none"))
                 let ids = u.steps.map(\.commandID)
-                let ok = (ids.isEmpty && nothingOK) || (ids.count == want.count && zip(ids, want).allSatisfy { $1.contains($0) })
+                let ok = expected.components(separatedBy: " || ").contains { Self.planMatches(u.steps, $0) }
                 if ok { right += 1 } else if ids.isEmpty { none += 1 } else { wrong += 1 }
                 if !ok && !ids.isEmpty && u.how != "fast" && u.confidence >= 0.95 { wrongUnasked += 1 }
                 if ok && !ids.isEmpty && u.how != "fast" && u.confidence < 0.95 { rightAsked += 1 }
                 let mark = ok ? "✓" : (ids.isEmpty ? "✗ no plan" : "✗ WRONG ACTION")
+                let shown = u.steps.map { s in s.commandID + (s.slots.isEmpty ? "" : "{" + s.slots.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ",") + "}") }
                 print(String(format: "%@  %@  →  %@   [%@, confidence %.2f]   (expected %@)", mark, sentence,
-                             ids.isEmpty ? "nothing" : ids.joined(separator: " > "), u.how, u.confidence, expected))
+                             ids.isEmpty ? "nothing" : shown.joined(separator: " > "), u.how, u.confidence, expected))
             }
             times.sort()
             let median = times.isEmpty ? 0 : times[times.count / 2], p90 = times.isEmpty ? 0 : times[min(times.count - 1, Int(Double(times.count) * 0.9))]

@@ -271,6 +271,12 @@ Where `commands.json` differs from the approved tables above, and why:
   - two listening commands for typing mode ("start typing" / "stop typing");
   - tab phrasings "move/go/switch to the left/right tab";
   - "again" at the end of a command is ignored.
+- **Several steps in one sentence (15 Dec 2026, D-021 part B):**
+  - commas and "after that" / "also" split steps;
+  - "X after doing Y" runs Y first;
+  - "it / there / a new one" refer back;
+  - "open Safari on the left" is two steps.
+  - New phrasings: "make it full screen", "maximize it", "turn it up", "open desktop" (the Desktop folder).
 - **Added after the seventh test (13 Dec 2026, T-023):**
   - "enter", "return", "send" and "submit" on their own press Return;
   - "type … and enter";

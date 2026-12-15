@@ -77,11 +77,17 @@ public struct SlotValues: Sendable {
                    shortcuts: Set(Discovery.shortcuts()))
     }
 
+    static let partOfNameNever: Set<String> = ["the", "a", "an", "my", "this", "that", "it", "new", "next", "last", "first", "desktop",
+                                               "window", "windows", "app", "apps", "tab", "screen", "control", "center", "and", "to", "on",
+                                               "in", "for", "of", "pro", "studio", "player", "editor", "viewer", "manager"]
+
     static func find(_ value: String, in names: [Name], prefix: Bool) -> String? {
         let compact = value.replacingOccurrences(of: " ", with: "")
         if let n = names.first(where: { $0.words == value || $0.compact == compact }) { return n.display }
         if let n = names.first(where: { $0.nicknames.contains(value) || $0.nicknames.contains(compact) }) { return n.display }
-        // "chrome" for Google Chrome; panes also by their start ("display" for Displays).
+        // "chrome" for Google Chrome; panes also by their start ("display" for Displays). Not little or generic words:
+        // "the" isn't The Unarchiver, "desktop" isn't an app ending in Desktop (T-025).
+        if partOfNameNever.contains(value) || value.count < 3 { return nil }
         return names.first(where: { $0.words.hasSuffix(" " + value) || $0.words.hasPrefix(value + " ") || (prefix && $0.compact.hasPrefix(compact)) })?.display
     }
 
@@ -245,6 +251,8 @@ public final class Matcher: Sendable {
     /// bluetooth" (D-015). Longest borrowed start first; then the part on its own.
     public func matchPart(_ part: String, after previous: String?, values: SlotValues) -> Match? {
         let words = part.split(separator: " ").map(String.init)
+        // On its own first: "open the first note | scroll down" is a scroll, not "open the first scroll down".
+        if words.count >= 2, let m = match(part, values: values) { return m }
         if let previous, words.count <= 2 {
             let before = previous.split(separator: " ").map(String.init)
             if before.count >= 2 {
@@ -254,6 +262,118 @@ public final class Matcher: Sendable {
             }
         }
         return match(part, values: values)
+    }
+
+    // MARK: Several steps in one sentence (D-021 part B)
+
+    // Not "next": it starts commands ("next desktop", "next tab").
+    static let stepJoins: [[String]] = [["and", "then"], ["and", "after", "that"], ["after", "that"], ["and", "also"], ["and"], ["then"],
+                                        ["also"]]
+    static let pronouns: Set<String> = ["it", "this", "that", "them"]
+    static let fillerWords: Set<String> = ["uh", "um", "so", "okay", "ok", "wait", "yeah", "oh", "please", "hey", "well", "hmm", "now",
+                                           "mac", "tellmac", "telmac"]
+    /// "after turning off Bluetooth": the verb as a command.
+    static let gerunds: [String: String] = ["turning": "turn", "opening": "open", "closing": "close", "muting": "mute", "taking": "take",
+                                            "switching": "switch", "putting": "put", "locking": "lock", "quitting": "quit", "hiding": "hide",
+                                            "going": "go", "playing": "play", "pausing": "pause", "starting": "start", "stopping": "stop",
+                                            "making": "make", "moving": "move", "saving": "save", "closing down": "close"]
+
+    /// The steps of a sentence, in the order to run them. Split at commas and at "and", "then", "after that",
+    /// "also"; "lock the screen after turning off Bluetooth" becomes "turn off Bluetooth", then "lock the
+    /// screen". Parts that are only fillers ("uh", "wait", "Hey Mac") are dropped.
+    public static func steps(of text: String) -> [String] {
+        var out: [String] = []
+        for segment in text.split(whereSeparator: { ",;".contains($0) }) {
+            let words = normalize(String(segment))
+            if let a = words.firstIndex(of: "after"), a > 0, a + 1 < words.count, let verb = gerunds[words[a + 1]] {
+                out += splitAtJoins([verb] + Array(words[(a + 2)...])) + splitAtJoins(Array(words[..<a]))
+                continue
+            }
+            out += splitAtJoins(words)
+        }
+        return out.filter { part in !part.split(separator: " ").allSatisfy { fillerWords.contains(String($0)) } }
+    }
+
+    static func splitAtJoins(_ words: [String]) -> [String] {
+        var out: [[String]] = [[]]
+        var i = 0
+        while i < words.count {
+            if let j = stepJoins.first(where: { i + $0.count <= words.count && Array(words[i..<(i + $0.count)]) == $0 }) {
+                if !out[out.count - 1].isEmpty { out.append([]) }
+                i += j.count
+                continue
+            }
+            out[out.count - 1].append(words[i])
+            i += 1
+        }
+        return out.filter { !$0.isEmpty }.map { $0.joined(separator: " ") }
+    }
+
+    /// A sentence of several steps, each a command TellMac knows: nil unless there are 2+ steps and every one
+    /// matches. "it" / "this" means the app the last step was about; "there" the site or app it opened; "a new
+    /// one" the thing the last step named; "open Safari on the left" is two steps.
+    public func compoundPlan(_ text: String, values: SlotValues) -> [Match]? {
+        let parts = Self.steps(of: text)
+        guard parts.count > 1 else { return nil }
+        var out: [Match] = []
+        var previousPart: String?
+        for part in parts {
+            guard let ms = matchStep(part, after: previousPart, previous: out.last, values: values) else { return nil }
+            out += ms
+            previousPart = part
+        }
+        return out
+    }
+
+    /// Whether every step of the sentence is a command on its own, without borrowing a verb from the step before.
+    /// Then a whole-sentence match that swallowed the second command ("click the search bar and type cats") gives
+    /// way to the steps, while "search for salt and pepper shakers" stays one search.
+    public func splitsCleanly(_ text: String, values: SlotValues) -> Bool {
+        let parts = Self.steps(of: text)
+        return parts.count > 1 && parts.allSatisfy { match($0, values: values) != nil }
+    }
+
+    func matchStep(_ part: String, after previousPart: String?, previous: Match?, values: SlotValues) -> [Match]? {
+        var words = Matcher.normalize(part)
+        while let f = words.first, ["then", "also", "and"].contains(f) { words.removeFirst() }
+        guard !words.isEmpty else { return [] }
+        // "… there" / "… here": where the last step went.
+        var there = false
+        if words.count > 1, let l = words.last, ["there", "here"].contains(l) { words.removeLast(); there = true }
+        let text = words.joined(separator: " ")
+        // "open Safari on the left": open it, then snap it to that side.
+        if words.count >= 5, ["open", "launch", "start"].contains(words[0]),
+           let on = words.lastIndex(where: { $0 == "on" || $0 == "to" }), on >= 2, on + 2 < words.count, words[on + 1] == "the",
+           let side = words[(on + 2)...].first, ["left", "right"].contains(side),
+           let open = match("open " + words[1..<on].joined(separator: " "), values: values), open.command.id == "open-app",
+           let snap = commands.first(where: { $0.id == side + "-half" }) {
+            return [open, Match(command: snap, slots: [:], phrase: "\(side) half", fixedWords: 2)]
+        }
+        // "hide it", "quit it", "close it": the app the last step was about.
+        if let app = previous?.slots["app"] ?? previous?.slots["browser"], let i = words.firstIndex(where: { Self.pronouns.contains($0) }) {
+            var w = words
+            w[i] = app.lowercased()
+            if let m = match(w.joined(separator: " "), values: values), m.slots["app"] != nil { return [m] }
+        }
+        // "close this tab and open a new one": a new tab.
+        if let one = words.lastIndex(of: "one"), one > 0, words[one - 1] == "new", let previousPart,
+           let noun = Matcher.normalize(previousPart).last(where: { ["tab", "window", "note", "folder", "document"].contains($0) }) {
+            var w = words
+            w[one] = noun
+            if let m = match(w.joined(separator: " "), values: values) { return [m] }
+        }
+        if let m = match(text, values: values) { return [afterSite(m, previous: previous, there: there, values: values)] }
+        if let previousPart, let m = matchPart(text, after: previousPart, values: values) { return [m] }
+        return nil
+    }
+
+    /// A web search right after opening a site TellMac can search ("open YouTube, then search for cooking videos")
+    /// searches that site.
+    func afterSite(_ m: Match, previous: Match?, there: Bool, values: SlotValues) -> Match {
+        guard m.command.id == "web-search", let previous, previous.command.id == "open-site", let site = previous.slots["site"],
+              let engine = values.value("engine", site, range: nil), let text = m.slots["text"],
+              let search = commands.first(where: { $0.id == "search-site" }) else { return m }
+        return Match(command: search, slots: ["engine": engine, "text": text], phrase: "search {engine} for {text}", fixedWords: m.fixedWords)
     }
 
     /// Polite words that may come before or after a command (T-009).
