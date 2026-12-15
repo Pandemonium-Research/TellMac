@@ -344,8 +344,9 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   Version 3 aims for 60–100 varied sentences per command, a few thousand two- to four-step requests, versions with fillers and restarts, and about a quarter "nothing fits". Roughly 20–30k examples, judged on the held-back test sets.
   - **Updated after the user's questions (14–15 Dec 2026):**
     - Build the full pool from real public commands (F-031), then train two sets and keep the better:
-      - **balanced:** ~30k examples, about 150 per command, on the Mac;
-      - **large:** ~70–80k examples, about 500 per command, on a free Colab T4.
+      - **balanced:** ~30k examples, about 150 per command;
+      - **large:** ~70–80k examples, about 500 per command.
+    - **Both are trained on a free Colab T4 with the same code and settings** (the user: "why not use colab only"), so only the data differs. The Mac stays free; its MLX training is the fallback if Colab has no GPU. Checkpoints are saved during training and downloaded as it goes. The result is converted to 8-bit MLX and tested on the Mac like version 2.
     - Both are judged on the held-back test sets and the part-B multi-step set.
     - Sources: OmniACT, AndroidControl, MASSIVE, OVOS intents and mobile-actions; not Android in the Wild, which has no licence.
     - Paraphrases from FreeInference (DeepSeek and Qwen), one request at a time, nothing personal sent.
