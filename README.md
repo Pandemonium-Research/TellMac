@@ -46,7 +46,7 @@ A small black pill grows out of the notch, or floats below the menu bar on a Mac
 
 ## Privacy
 
-- **Nothing you say leaves your Mac.** macOS turns your speech into text on the Mac, and TellMac's own model runs on the Mac too. TellMac makes no network requests of its own.
+- **Nothing you say leaves your Mac unless you ask.** macOS turns your speech into text on the Mac, and TellMac's own model runs on the Mac too. TellMac makes no network requests of its own; a web search, or "ask ChatGPT …", hands those words to that site or app because you asked.
 - **The exceptions are web things you ask for,** such as "open YouTube" or "ask ChatGPT …", which open in your browser.
 - **Audio is never saved.** While TellMac runs, the microphone is on and macOS shows its orange dot. Only the last few seconds are kept in memory, so the start of a command isn't cut off.
 - **Speech that isn't for TellMac is ignored.** If it doesn't start with "Hey Mac", or come while you hold ⌥Space, it's never shown, logged or stored.
