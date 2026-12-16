@@ -81,8 +81,12 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
     - a "look again" for Electron and Spotify trees: built (T-020), still to check live with Spotify in front. If Spotify still shows nothing, fall back to its keyboard shortcuts;
     - "what do you see on the screen" (only "what can I click" for now).
 - **Multi-step tasks (D-021):** A (reliable steps) and B (compound sentences, T-025) built; both still to check live with `tellmac listen`. D (open-ended goals) later.
-  - C (model version 3) in progress: data pool and four finished trainings on Colab (F-032 to F-034). Balanced3 (round 3, 40% "nothing fits") beats version 2 overall and turns down far more requests it can't do, but gives no plan for some plain commands, brightness most of all; version 2 stays in use while round 4 (balanced4, without "nothing fits" lines that are screen-brightness or sound commands) trains. Model plans with made-up values are no longer offered (T-029).
-  - Next: score models on OVOS's test file too; let the made-up-value check accept converted values ("an hour" as 60 minutes); if balanced4 still says nothing to "save my work", "play some music" or "What can you do?", more examples of those commands (no "nothing fits" line contradicts them).
+  - C (model version 3) done for now: five trainings on Colab (F-032 to F-034); balanced4 is TellMac's model since 16 Dec 2026 (D-021). Model plans with made-up values aren't offered (T-029); the everyday brightness and battery wordings are in the fast matcher (T-030).
+  - Next, for the user to pick:
+    - the same everyday wordings for volume ("turn up the volume", "lower the volume", "make it louder"), saving ("save my work") and help ("what can you do"): the fast matcher doesn't know them, and balanced4 misses some;
+    - note what balanced4 misses in real use;
+    - score models on OVOS's test file too; let the made-up-value check accept converted values ("an hour" as 60 minutes);
+    - if training again: two or three copies with different random seeds, averaged, since two trainings on nearly the same data differ by about 20 test sentences (F-034).
 - **First-run setup (D-019, proposed 13 Dec 2026):** six steps, pictured in docs/images/setup/, waiting for the user's OK. It's built as part of TellMac.app. Open questions for the user: dark only or following the system, and the free self-signed .dmg or a Developer ID ($99 a year).
 - **README as a product page (done, 12 Dec 2026):** the README is now the product page, and everything technical is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
   - Its copy is the marketing session's draft; the user hasn't chosen the positioning yet.

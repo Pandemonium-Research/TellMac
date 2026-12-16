@@ -712,7 +712,7 @@ Decision D-021 part C. Researched from dataset cards, LICENSE files and papers.
 - **Decision (the user, 16 Dec):** version 2 stays the default; one more round.
 - **Round 3 (`balanced3`):** 40% "nothing fits"; 1,034 more near misses in six sharper categories (room lights, opinions about music, files by date or content, "is X on?" questions, news, accessibility features); near misses that name a TellMac action, a volume or playback control, or settings are dropped by their words; a blind near-miss test (`tests/planner/nearmiss.tsv`, T-029) was written before the data: version 2 scores 42 / 53, the retrained balanced model 46, the large one 42.
 
-## F-034 · Version 3, third round: balanced3 turns down far more requests it can't do and beats version 2 overall, but misses brightness and a few plain commands (16 Dec 2026)
+## F-034 · Version 3, rounds 3 and 4: both turn down far more requests they can't do than version 2; round 4 (balanced4) also handles brightness and becomes TellMac's model (16 Dec 2026)
 - **What:** balanced3 (40% "nothing fits" and round 3's near misses, F-033) against version 2 and the retrained balanced model, all three with the made-up-value check (T-029). In brackets: wrong plans sure enough (95%) to run without asking.
 
   | Set | v2 | v3 balanced, retrained | v3 balanced3 |
@@ -733,4 +733,24 @@ Decision D-021 part C. Researched from dataset cards, LICENSE files and papers.
   - on MASSIVE: "i can't hear you", "do not talk".
 - **Why the brightness ones:** the data has "nothing fits" lines that are plain screen-brightness commands on a Mac: "decrease brightness", "reduce the brightness", "this is too bright", "a little brighter thanks", "um increase brightness by twenty percent now". MASSIVE files them as smart-light requests, and 40% "nothing fits" brought in more of them. A few near misses were volume commands ("Turn it up, I love this part", "Can you make it louder?"). The other losses have no contradicting line: the closest to "save my work" are "save this song" and "save my contacts".
 - **Decision (the user, 16 Dec):** version 2 stays the default until round 4 is scored.
-- **Round 4 (`balanced4`):** as balanced3, but "nothing fits" lines that read as screen-brightness or sound commands ("brightness", "dim", "darker", "volume", "louder", "mute", "turn it up"…) are dropped unless they name lights, a room, another device, a colour or media (`build_data_v3.py`). Only 17 of 18,199 "nothing fits" candidates go, so the change is small; room-light near misses such as "please increase the brightness in this room" stay on purpose. 43,941 examples (balanced3: 44,076); 0 test sentences, 0 personal data. The rest of the set differs a little too (862 generated sentences clashed with the matcher, against 852), so not every change in the scores comes from the filter. Training on Colab.
+- **Round 4 (`balanced4`):** as balanced3, but "nothing fits" lines that read as screen-brightness or sound commands ("brightness", "dim", "darker", "volume", "louder", "mute", "turn it up"…) are dropped unless they name lights, a room, another device, a colour or media (`build_data_v3.py`). Only 17 of 18,199 "nothing fits" candidates go, so the change is small; room-light near misses such as "please increase the brightness in this room" stay on purpose. 43,941 examples (balanced3: 44,076); 0 test sentences, 0 personal data. The rest of the set differs a little too (862 generated sentences clashed with the matcher, against 852), so not every change in the scores comes from the filter. Trained on Colab in 43 minutes.
+- **Round 4 result,** same code and check:
+
+  | Set | v2 | balanced3 | balanced4 |
+  |---|---|---|---|
+  | held-out | **26** / 32 (0) | 25 (0) | 25 (0) |
+  | cases | **24** / 29 (0) | 21 (1) | 21 (0) |
+  | fresh | 54 / 58 (1) | 55 (0) | **58** (0) |
+  | public | 152 / 182 (3) | **165** (2) | 157 (1) |
+  | compound | **51** / 51 | **51** | **51** |
+  | compound2 (blind) | 36 / 42 (3) | **39** (1) | **39** (1) |
+  | our six sets | 343 / 394 (7) | **356** (4) | 351 (**2**) |
+  | nearmiss (blind) | 42 / 53 (0) | **50** (0) | 49 (0) |
+  | MASSIVE test | 2,572 / 2,655 (10) | **2,622** (**3**) | 2,598 (8) |
+  - Fixed by the filter: the four brightness sentences, and MASSIVE's "turn up the brightness" (which MASSIVE marks "nothing").
+  - Also gained: "play some music", "put chrome on the left and safari on the right", "Show me network settings".
+  - Lost: three battery questions ("What's the battery percentage?", "how much charge do I have left", "How much battery do I have left?") get nothing. It takes more requests it can't do for commands: 23 on our seven sets, against balanced3's 14 and version 2's 38. Among them: "Lock the front door" → lock screen (1.00); "Take a selfie" → screenshot tools (0.94).
+  - Its worst wrong plans are held back by their safety level: delete immediately is keyboard-and-mouse only (5 low-confidence plans on MASSIVE), and quit all apps always asks ("shut everything up", 0.90).
+- **Noise:** 17 fewer lines moved about 20 test sentences, among them battery questions the filter doesn't touch. Between two trainings on nearly the same data, a few sentences either way mean little. What holds across rounds 3 and 4: version 3 turns down far more requests it can't do than version 2, and when it fails it mostly does nothing, where version 2 did the wrong thing ("Turn Bluetooth on" → Bluetooth off; "Turn down the brightness" → volume down).
+- **Decision (the user, 16 Dec):** balanced4 is TellMac's model (`CommandModel.defaultFolder`; version 2 on a Mac that has only that one). The everyday brightness and battery wordings go in the fast matcher, so they no longer depend on the model (T-030).
+- **Round 5: not now** (Claude's recommendation, when the user asked). With this much noise, a round aimed at a few sentences would likely fix them and break others at random. First the fast matcher for common wordings, and real use to show what balanced4 misses. A later round would train two or three copies with different random seeds and average their weights, which cuts this kind of noise.

@@ -363,6 +363,7 @@ One entry per decision: what was decided, by whom, why, and what else was consid
     - Sources: OmniACT, AndroidControl, MASSIVE, OVOS intents and mobile-actions; not Android in the Wild, which has no licence.
     - Paraphrases from FreeInference (DeepSeek and Qwen), one request at a time, nothing personal sent.
     - The user's own logs are never used.
+  - **Result (16 Dec 2026):** after five trainings (F-032 to F-034), the balanced set with 40% "nothing fits", near misses, and no "nothing fits" lines that are screen-brightness or sound commands (`balanced4`) is TellMac's model (the user: "do 1 sure"). It turns down far more requests it can't do than version 2, and when it fails it mostly does nothing. The everyday brightness and battery wordings moved to the fast matcher (T-030). No fifth round for now: training noise is about as large as the last changes (F-034).
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
