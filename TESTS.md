@@ -36,6 +36,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-028 | Version-3 data and Colab training, checked before the real runs (D-021 part C) | Labels read by eye + leak and personal-data checks + two trial runs | 15 Dec 2026 | ✅ Labels paired by sentence; 0 test sentences in the data; training format fixed |
 | T-029 | Model plans with made-up values; a blind near-miss test | Unit tests + all test sets + a new near-miss set | 16 Dec 2026 | ✅ 12 made-up plans refused, nothing right lost; near-miss set written before round 3 |
 | T-030 | Everyday brightness and battery wording in the fast matcher; model version 3 in use | Unit tests + all test sets | 16 Dec 2026 | ✅ Battery questions right again (cases 23, near misses 50); not yet run live |
+| T-031 | Everyday volume, saving and help wording in the fast matcher | Unit tests + all test sets | 16 Dec 2026 | ✅ "save my work" and "What can you do?" right (held-out 26, public 158); nothing lost; not yet run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -727,6 +728,19 @@ Recorded without the names in the log.
   - 11 test sentences now go through the fast matcher instead of the model. 10 expect brightness or battery ("What's the battery percentage?", "Increase my screen brightness", "Make the screen dimmer"…). The other is MASSIVE's "turn up the brightness", which MASSIVE marks "nothing" but is right on a Mac; balanced4 already answered it the same way.
   - The phrasings were chosen after seeing the models miss brightness and battery sentences, so for these 11 sentences the test sets now check the catalog rather than an unseen request. No test sentence was copied into the catalog.
 - **Not done:** the same gap for volume ("turn up the volume", "lower the volume", "make it louder"), saving ("save my work") and help ("what can you do"), in BACKLOG for the user to decide.
+
+## T-031 · Everyday volume, saving and help wording in the fast matcher (16 Dec 2026)
+- **Problem:** as for brightness (T-030), the fast matcher knew only exact phrases ("volume up", "louder", "save this", "what can i say"). "turn up the volume", "save my work" and "what can you do" went to the model; balanced4 said nothing to the last two.
+- **Added to the catalog:**
+  - volume up: "(turn up|increase|raise) [the|my] (volume|sound)", "make (it|this|the sound|the music) louder", "more volume", "(it's|it is|this is) too quiet", "[the] volume is too low";
+  - volume down: the same with turn down, decrease, lower, reduce, quieter, "less volume", "too loud", "[the] volume is too (high|loud)", plus "softer" and "turn (it|the sound|the music) down";
+  - mute: "(turn|switch) [the] sound off", "(turn|switch) off the sound";
+  - save: "save my (work|document|file|changes)", "save (it|[the] changes)";
+  - help: "what can you do", "what can i (ask|do)", "list [all] [the] commands", "what commands (are there|can i (use|say))".
+  - Whole sentences only: "turn up the volume on the tv", "save this song" and "what can you do about the weather" still match nothing.
+- **Unit tests:** 66 pass, with 13 new phrasings and 3 near misses in the matcher's tables.
+- **Effect on the test sets,** with balanced4: held-out 25 → **26** ("save my work"), public 157 → **158** ("What can you do?"); the other six sets are unchanged (MASSIVE 2,598). 8 test sentences now go through the fast matcher instead of the model, all of them right: "make it louder please", "save my work", "Turn up the volume", "Lower the volume", "Increase the volume", "What can you do?", MASSIVE's "raise volume" and "reduce volume". As in T-030, the phrasings were chosen after seeing the models' misses; no test sentence was copied into the catalog.
+- **Still missed:** "turn the volume all the way down" (T-032), and MASSIVE's "turn off the sounds", "i can't hear you" and "do not talk", which are left to the model.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

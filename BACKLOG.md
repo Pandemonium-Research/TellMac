@@ -83,7 +83,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **Multi-step tasks (D-021):** A (reliable steps) and B (compound sentences, T-025) built; both still to check live with `tellmac listen`. D (open-ended goals) later.
   - C (model version 3) done for now: five trainings on Colab (F-032 to F-034); balanced4 is TellMac's model since 16 Dec 2026 (D-021). Model plans with made-up values aren't offered (T-029); the everyday brightness and battery wordings are in the fast matcher (T-030).
   - Next, for the user to pick:
-    - the same everyday wordings for volume ("turn up the volume", "lower the volume", "make it louder"), saving ("save my work") and help ("what can you do"): the fast matcher doesn't know them, and balanced4 misses some;
+    - done: the everyday wordings for volume ("turn up the volume", "make it louder"), saving ("save my work") and help ("what can you do") are in the fast matcher (T-031);
     - note what balanced4 misses in real use;
     - score models on OVOS's test file too; let the made-up-value check accept converted values ("an hour" as 60 minutes);
     - if training again: two or three copies with different random seeds, averaged, since two trainings on nearly the same data differ by about 20 test sentences (F-034).

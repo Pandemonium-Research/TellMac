@@ -134,6 +134,20 @@ import AppKit
         ("what's my battery at", "battery"),
         ("how much charge is left", "battery"),
         ("how much battery do I have left", "battery"),
+        // Everyday volume, saving and help wording (T-031):
+        ("turn up the volume", "volume-up"),
+        ("increase the volume", "volume-up"),
+        ("make it louder", "volume-up"),
+        ("it's too quiet", "volume-up"),
+        ("lower the volume", "volume-down"),
+        ("turn the sound down", "volume-down"),
+        ("make the music quieter", "volume-down"),
+        ("this is too loud", "volume-down"),
+        ("turn off the sound", "mute"),
+        ("save my work", "save"),
+        ("save the changes", "save"),
+        ("what can you do", "help"),
+        ("list all commands", "help"),
     ])
     func matches(text: String, id: String) {
         #expect(match(text)?.command.id == id, "\(text)")
@@ -150,7 +164,8 @@ import AppKit
 
     @Test(arguments: ["hello there", "open nosuchapp", "set the volume to 400", "go to desktop 20", "",
                       "Don't close the window", "do not quit safari", "open safari in notes",
-                      "dim the lights", "increase the brightness in the room", "turn up the brightness of the lamp"])
+                      "dim the lights", "increase the brightness in the room", "turn up the brightness of the lamp",
+                      "turn up the volume on the tv", "save this song", "what can you do about the weather"])
     func noMatch(_ text: String) {
         #expect(match(text) == nil, "\(text)")
     }

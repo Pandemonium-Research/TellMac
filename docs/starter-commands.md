@@ -114,9 +114,9 @@ Rules for commands found automatically, such as menu items:
 ## 5. Sound and media
 | Command | Say | How | Safety | Seen in |
 |---|---|---|---|---|
-| Volume up / down | [turn] [the] volume up\|down, louder\|quieter | `osa set volume output volume` ±10 | run | VC Ta Ra |
+| Volume up / down | [turn] [the] volume up\|down, louder\|quieter, turn up\|down\|increase\|lower the volume, make it louder\|quieter, it's too quiet\|loud (T-031) | `osa set volume output volume` ±10 | run | VC Ta Ra |
 | Set volume | [set] volume [to] {n} [percent] | `osa` | run | Ta Ra |
-| Mute / unmute | mute\|unmute [the sound] | `osa` | run | VC Ta Ra |
+| Mute / unmute | mute\|unmute [the sound], turn off the sound (T-031) | `osa` | run | VC Ta Ra |
 | Play / pause | play\|pause\|resume [music] | media key event | run | Ta Ra At |
 | Next / previous track | next\|previous track\|song, skip | media key event | run | Ta Ra |
 | Sound output | switch sound\|audio to {device} | CoreAudio from Swift (no extra tool) | run | RS RE |
@@ -188,7 +188,7 @@ Rules for commands found automatically, such as menu items:
 | Undo / redo | undo\|redo [that] | `key ⌘Z` / `⇧⌘Z` | run | VC |
 | Select all | select all | `key ⌘A` | run | VC |
 | Find | find {text} | `key ⌘F`, then type | run | VC |
-| Save | save [this] [document] | `key ⌘S` | run | VC |
+| Save | save [this] [document], save my work\|changes, save it (T-031) | `key ⌘S` | run | VC |
 | Print | print [this] | `key ⌘P` (opens the dialog) | run | mac |
 | Clear clipboard | clear [the] clipboard | empty the pasteboard | run | RS RE |
 | Press a key (added, D-018) | press\|hit\|click [the] escape\|tab\|space\|up arrow…\|page down\|home\|end [key] | `key`, harmless keys only | run | VC |
@@ -216,7 +216,7 @@ Rules for commands found automatically, such as menu items:
 ## 14. TellMac itself
 | Command | Say | Safety | Seen in |
 |---|---|---|---|
-| Help | what can i say\|show commands | run | VC Ta |
+| Help | what can i say\|show commands, what can you do, list all commands (T-031) | run | VC Ta |
 | Stop / start listening | stop\|start listening | run | VC |
 | Repeat | repeat that\|do that again | run | VC |
 | Cancel | cancel\|never mind | run | |
