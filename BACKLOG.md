@@ -88,6 +88,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
     - score models on OVOS's test file too; let the made-up-value check accept converted values ("an hour" as 60 minutes);
     - if training again: two or three copies with different random seeds, averaged, since two trainings on nearly the same data differ by about 20 test sentences (F-034).
 - **First-run setup (D-019, proposed 13 Dec 2026):** six steps, pictured in docs/images/setup/, waiting for the user's OK. It's built as part of TellMac.app. Open questions for the user: dark only or following the system, and the free self-signed .dmg or a Developer ID ($99 a year).
+  - Restyled in the brand on 13 Dec 2026 (D-020): orange buttons and current step, the icon on the welcome step, and a light-grey backdrop for the pictures.
 - **Brand (D-020, done 13 Dec 2026):** the icon, mark, colours and rules are in [docs/brand/](docs/brand/). Next:
   - TellMac.app uses `docs/brand/AppIcon.icns` and the menu-bar template `MenuBarIconTemplate.png`, with the packaging work;
   - an Icon Composer `.icon` file from `docs/brand/layers/`, for macOS 26's icon style;

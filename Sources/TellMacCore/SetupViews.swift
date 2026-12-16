@@ -1,5 +1,6 @@
 // TellMac's first-run setup (proposal, for the user to approve; research in FINDINGS F-026). Six short steps,
 // in the pill's dark style: welcome → permissions → models → microphone test → shortcut and wake word → try it.
+// Colours and the drawn icon follow TellMac's brand (DECISIONS.md D-020, docs/brand/README.md).
 // These views take plain values, so `tellmac setup-preview` can draw every step off screen now, and
 // TellMac.app can drive the same views with live state later. Everything is drawn with shapes and text,
 // not system controls, so the pictures match the app.
@@ -21,16 +22,82 @@ public enum SetupStep: Int, CaseIterable, Sendable {
     }
 }
 
+// MARK: - Brand (DECISIONS.md D-020, docs/brand/)
+
+/// TellMac's colours. Black is the pill's black; Signal orange is the one accent, and the pill's listening colour.
+public enum Brand {
+    public static let black = Color(red: 0, green: 0, blue: 0)                                  // #000000, as the pill
+    public static let graphite = Color(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1F / 255)  // #1C1C1F
+    public static let white = Color(red: 0xF5 / 255, green: 0xF5 / 255, blue: 0xF7 / 255)     // #F5F5F7
+    public static let signal = Color(red: 0xFF / 255, green: 0x9F / 255, blue: 0x0A / 255)    // #FF9F0A
+
+    /// The two quote marks as cubic Béziers, in units of the icon's shape (0…1): a start point, then
+    /// control, control, end for each curve. Made by `python3 docs/brand/make_svgs.py --swift` from the
+    /// same measurements as the SVGs, so the app and the icon files can't drift apart.
+    static let quoteMarks: [[(x: Double, y: Double)]] = [
+        [(x: 0.49175, y: 0.44123),
+         (x: 0.48679, y: 0.55679), (x: 0.40607, y: 0.65518), (x: 0.29370, y: 0.68261),
+         (x: 0.32316, y: 0.64921), (x: 0.33963, y: 0.60633), (x: 0.34012, y: 0.56179),
+         (x: 0.27703, y: 0.54723), (x: 0.23583, y: 0.48651), (x: 0.24560, y: 0.42251),
+         (x: 0.25536, y: 0.35851), (x: 0.31280, y: 0.31284), (x: 0.37735, y: 0.31775),
+         (x: 0.44191, y: 0.32266), (x: 0.49178, y: 0.37648), (x: 0.49175, y: 0.44123)],
+        [(x: 0.75583, y: 0.44123),
+         (x: 0.75087, y: 0.55679), (x: 0.67014, y: 0.65518), (x: 0.55777, y: 0.68261),
+         (x: 0.58724, y: 0.64921), (x: 0.60371, y: 0.60633), (x: 0.60419, y: 0.56179),
+         (x: 0.54111, y: 0.54723), (x: 0.49991, y: 0.48651), (x: 0.50968, y: 0.42251),
+         (x: 0.51944, y: 0.35851), (x: 0.57687, y: 0.31284), (x: 0.64143, y: 0.31775),
+         (x: 0.70599, y: 0.32266), (x: 0.75586, y: 0.37648), (x: 0.75583, y: 0.44123)],
+    ]
+}
+
+/// One of TellMac's two quote marks (0: the first, white; 1: the second, orange), placed as on the icon.
+public struct QuoteMark: Shape {
+    let index: Int
+    public init(_ index: Int) { self.index = index }
+    public func path(in rect: CGRect) -> Path {
+        let p = Brand.quoteMarks[index]
+        func point(_ i: Int) -> CGPoint { CGPoint(x: rect.minX + p[i].x * rect.width, y: rect.minY + p[i].y * rect.height) }
+        var path = Path()
+        path.move(to: point(0))
+        var i = 1
+        while i + 2 < p.count {
+            path.addCurve(to: point(i + 2), control1: point(i), control2: point(i + 1))
+            i += 3
+        }
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// TellMac's app icon, drawn: the black shape with the two quote marks (the same as docs/brand/icon.svg).
+public struct TellMacIcon: View {
+    let size: CGFloat
+    public init(size: CGFloat) { self.size = size }
+    public var body: some View {
+        let shape = RoundedRectangle(cornerRadius: size * 0.2245, style: .continuous)
+        ZStack {
+            shape.fill(Brand.black)
+            QuoteMark(0).fill(Brand.white)
+            QuoteMark(1).fill(Brand.signal)
+        }
+        .frame(width: size, height: size)
+        .overlay(shape.stroke(.white.opacity(0.1), lineWidth: 1))
+        .shadow(color: .black.opacity(0.35), radius: size * 0.08, y: size * 0.04)
+    }
+}
+
 // MARK: - Style
 
 enum SetupStyle {
-    static let window = Color(white: 0.105)
-    static let card = Color(white: 0.155)
-    static let line = Color(white: 0.22)
-    static let secondary = Color(white: 0.62)
-    static let accent = Color(red: 0.04, green: 0.52, blue: 1.0)
+    static let window = Brand.graphite
+    static let card = Color(red: 0x26 / 255, green: 0x26 / 255, blue: 0x2A / 255)      // #26262A
+    static let tile = Color(red: 0x34 / 255, green: 0x34 / 255, blue: 0x3A / 255)      // #34343A, icon tiles
+    static let line = Color(red: 0x2E / 255, green: 0x2E / 255, blue: 0x33 / 255)      // #2E2E33
+    static let secondary = Color(red: 0x9A / 255, green: 0x9A / 255, blue: 0xA0 / 255) // #9A9AA0
+    static let accent = Brand.signal
+    static let onAccent = Brand.black   // text on orange
     static let green = Color(red: 0.2, green: 0.78, blue: 0.35)
-    static let orange = Color(red: 1.0, green: 0.62, blue: 0.04)
+    static let orange = Brand.signal
     static let purple = Color(red: 0.75, green: 0.35, blue: 0.95)
 }
 
@@ -41,7 +108,7 @@ struct Capsuled: View {
     var body: some View {
         Text(text)
             .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(.white.opacity(dim ? 0.45 : 1))
+            .foregroundStyle(dim ? Color.white.opacity(0.45) : SetupStyle.onAccent)
             .padding(.horizontal, 16).padding(.vertical, 7)
             .background(Capsule().fill(dim ? Color(white: 0.25) : fill))
     }
@@ -129,7 +196,7 @@ struct PermissionRow: View {
             Image(systemName: symbol)
                 .font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
                 .frame(width: 36, height: 36)
-                .background(RoundedRectangle(cornerRadius: 9).fill(SetupStyle.accent.opacity(0.85)))
+                .background(RoundedRectangle(cornerRadius: 9).fill(SetupStyle.tile))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
@@ -159,7 +226,7 @@ struct ProgressRow: View {
         VStack(alignment: .leading, spacing: 9) {
             HStack(spacing: 12) {
                 Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
-                    .frame(width: 34, height: 34).background(RoundedRectangle(cornerRadius: 9).fill(Color(white: 0.24)))
+                    .frame(width: 34, height: 34).background(RoundedRectangle(cornerRadius: 9).fill(SetupStyle.tile))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
                     Text(detail).font(.system(size: 12)).foregroundStyle(SetupStyle.secondary)
@@ -210,7 +277,7 @@ public struct SetupWindowSketch: View {
                 Spacer()
                 HStack(spacing: 6) {
                     ForEach(SetupStep.allCases, id: \.self) { s in
-                        Capsule().fill(s == step ? Color.white : (s.rawValue < step.rawValue ? SetupStyle.accent : Color(white: 0.3)))
+                        Capsule().fill(s == step ? SetupStyle.accent : (s.rawValue < step.rawValue ? Color(white: 0.55) : Color(white: 0.3)))
                             .frame(width: s == step ? 22 : 7, height: 7)
                     }
                 }
@@ -269,10 +336,11 @@ public struct SetupWindowSketch: View {
         switch step {
         case .welcome:
             VStack(spacing: 0) {
-                PillSketch().padding(.bottom, 34)
+                TellMacIcon(size: 68).padding(.bottom, 22)
                 Text("Say what you want, and your Mac does it.").font(.system(size: 26, weight: .bold)).foregroundStyle(.white)
                 Text("Open apps, arrange windows, change settings, type and click, all by voice.\nEverything runs on your Mac; nothing you say leaves it.")
                     .font(.system(size: 14)).foregroundStyle(SetupStyle.secondary).multilineTextAlignment(.center).padding(.top, 8)
+                PillSketch().padding(.top, 30)
                 HStack(spacing: 6) {
                     Image(systemName: "clock").font(.system(size: 12))
                     Text("Setup takes about 2 minutes").font(.system(size: 12.5))
@@ -383,8 +451,9 @@ public enum SetupPreview {
     /// Every step drawn off screen at 2×, as PNG data with a name.
     public static func images() -> [(name: String, png: Data)] {
         SetupStep.allCases.compactMap { step in
+            // A quiet light-grey backdrop (docs/brand/README.md), so the dark window stands out.
             let view = SetupWindowSketch(step: step).padding(30).background(
-                LinearGradient(colors: [Color(red: 0.36, green: 0.52, blue: 0.78), Color(red: 0.62, green: 0.48, blue: 0.72)],
+                LinearGradient(colors: [Color(red: 0xF2 / 255, green: 0xF2 / 255, blue: 0xF4 / 255), Color(red: 0xE4 / 255, green: 0xE4 / 255, blue: 0xE9 / 255)],
                                startPoint: .topLeading, endPoint: .bottomTrailing))
             let renderer = ImageRenderer(content: view)
             renderer.scale = 2
