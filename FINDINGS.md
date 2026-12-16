@@ -642,6 +642,29 @@ Test T-024.
 - **Knowing a page has loaded:** WebKit and Chromium web areas report an `AXLoaded` value. Where it isn't readable (a Chrome page not yet shown to Accessibility, F-025), the window title staying the same for 0.8 s is used instead. Not yet checked live.
 - **The command model's training data (version 2):** 8,772 examples (7,894 to train, 878 to check), 1,500 steps of 8 (about 1.5 passes over the data), LoRA on 18 layers, about 10 minutes on the M3.
 
+
+## F-030 · OpenAI's Skydive: computer control inside ChatGPT (published, 15 Dec 2026)
+Read on 15 Dec 2026 from OpenAI's announcement, [Meet Skydive](https://openai.com/index/meet-skydive/), dated 14 Dec 2026. These are OpenAI's own statements, not checked by us. The post doesn't say whether Skydive comes from Sky, the Mac app OpenAI bought in Oct 2025 ([docs/research.md §4](docs/research.md#4-existing-tools)).
+- **What it is:** "a new interface for your computer that turns words into actions", by speaking or typing. It sees the screen and clicks, types and navigates "through your apps". It can also draw on the screen to teach a task.
+- **Where:** in the ChatGPT desktop app for macOS, rolling out on 14 Dec 2026; Windows "soon". It starts from the ChatGPT sidebar, its Dock icon or a keyboard shortcut (not named). No wake word is mentioned.
+- **Who can use it:**
+  - ChatGPT Pro (Pro 100, 200 and 500) and Business Premium;
+  - not Pro users in the EEA, the UK or Switzerland at launch.
+  - It draws on the plan's usage limits: 5 to 25 hours a week depending on the tier, or 2.7 hours at the "Fastest" speed. No separate price is given.
+- **Processing:** in OpenAI's cloud.
+  - It streams "a live video feed of the entire desktop" and the microphone's audio to the model.
+  - OpenAI says screen images, video and audio are "never stored or retained". A transcript, a text summary of the screen and a record of actions may be kept if its safety checks flag a concern.
+  - Whether the data is used for training isn't stated.
+- **Speed:** "over 10× faster" than ChatGPT's earlier computer use. On OSWorld 2.1 it took about 2 minutes per task, against 11 before, with similar accuracy. It "still has to wait for apps and websites to respond".
+- **Safety:**
+  - It asks for review and pauses a few seconds before some actions, "like sending a message or permanently deleting files". How the review is given isn't stated.
+  - You take over by moving the mouse, and stop it with an on-screen button, Esc twice, or the same shortcut.
+- **Compared with TellMac** (TellMac's figures from this file):
+  - **Speed:** Skydive works at task speed, minutes per task. TellMac's known commands start about 0.1 s after letting go of ⌥Space (T-009).
+  - **Processing:** Skydive streams the screen and audio to the cloud; TellMac runs on the Mac and makes no network requests of its own.
+  - **Cost:** Skydive needs a Pro or Business Premium plan and uses up its hours; TellMac needs no account.
+  - **Breadth:** Skydive aims at "any task" in any software, including long multi-step work and teaching. TellMac has a fixed set of commands plus a small model.
+
 ## F-031 · Training data for model version 3: sources, licences, and where to train (14–15 Dec 2026)
 Decision D-021 part C. Researched from dataset cards, LICENSE files and papers.
 - **Usable** (licence allows a public, possibly paid model, with credit):
