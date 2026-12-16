@@ -63,7 +63,7 @@ Until then, you can build it yourself: see the [developer guide](docs/DEVELOPMEN
 Anything hard to undo waits for a click or a key press, never your voice: restart, shut down, empty the Bin, quit all apps, a Delete or Send button. So a video or someone nearby can't approve it. When TellMac isn't sure what you meant, it asks on the pill instead of guessing.
 
 **What if it mishears me?**
-The pill shows what it heard. If nothing matches, nothing runs, and plans it isn't sure of wait for your click.
+The pill shows what it heard. If nothing matches, nothing runs; plans it isn't sure of wait for your click; and it never fills in a site, app or name you didn't say.
 
 **How fast is it?**
 About 0.1 s after you let go of ⌥Space, for commands it knows. With "Hey Mac", it first waits for you to finish speaking (0.75 s of silence). Sentences in your own words add about 0.06 s.
