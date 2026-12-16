@@ -11,3 +11,6 @@ tests/language-benchmark/build/
 .env
 .env.*
 !.env.example
+
+# Python caches
+__pycache__/
