@@ -381,7 +381,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
   - **MASSIVE test part, 2,655 unseen:** 2,571 right, 80 wrong, 3.0% (version 1: 2,468 and 186, 7.0%).
   - **Public 182** (categories seen in training since version 2): 153 and 28 (version 1: 136 and 44).
   - **With the 95% rule,** wrong model plans that would run without asking: frozen 1, fresh 0, MASSIVE 10 (version 1: 1, 1, 17).
-  - **Data:** [results](tests/planner/results/2026-12-12-v1-v2.txt); analysis in F-019. TellMac now uses version 2.
+  - **Data:** [results](tests/planner/results/2026-12-12-v1-v2.txt); analysis in F-019. TellMac now uses version 2 (version 3 since 16 Dec 2026: F-034, T-030).
 - **Find fix:** 4 of the fresh set's wrong actions came from the fast matcher's bare "find {text}"; it now needs an on-page wording.
   - **After the fix, version 2 on the fresh set:** 53 of 58 right, 5 wrong actions. All 5 are model plans under 95%, so they would ask rather than run.
   - Frozen set unchanged (25, 3). Unit tests pass (47).
