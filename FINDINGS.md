@@ -711,3 +711,26 @@ Decision D-021 part C. Researched from dataset cards, LICENSE files and papers.
   - The first retraining's Colab session disappeared halfway; the script that waited for it looked only for the finished log, so it waited 90 minutes for nothing. `colab_train.sh wait` now stops after three checks without an answer.
 - **Decision (the user, 16 Dec):** version 2 stays the default; one more round.
 - **Round 3 (`balanced3`):** 40% "nothing fits"; 1,034 more near misses in six sharper categories (room lights, opinions about music, files by date or content, "is X on?" questions, news, accessibility features); near misses that name a TellMac action, a volume or playback control, or settings are dropped by their words; a blind near-miss test (`tests/planner/nearmiss.tsv`, T-029) was written before the data: version 2 scores 42 / 53, the retrained balanced model 46, the large one 42.
+
+## F-034 · Version 3, third round: balanced3 turns down far more requests it can't do and beats version 2 overall, but misses brightness and a few plain commands (16 Dec 2026)
+- **What:** balanced3 (40% "nothing fits" and round 3's near misses, F-033) against version 2 and the retrained balanced model, all three with the made-up-value check (T-029). In brackets: wrong plans sure enough (95%) to run without asking.
+
+  | Set | v2 | v3 balanced, retrained | v3 balanced3 |
+  |---|---|---|---|
+  | held-out | 26 / 32 (0) | **28** (0) | 25 (0) |
+  | cases | 24 / 29 (0) | **26** (1) | 21 (1) |
+  | fresh | 54 / 58 (1) | 52 (1) | **55** (0) |
+  | public | 152 / 182 (3) | 154 (0) | **165** (2) |
+  | compound | **51** / 51 | **51** | **51** |
+  | compound2 (blind) | 36 / 42 (3) | **39** (1) | **39** (1) |
+  | our six sets | 343 / 394 (7) | 350 (3) | **356** (4) |
+  | nearmiss (blind) | 42 / 53 (0) | 46 (0) | **50** (0) |
+  | MASSIVE test | 2,572 / 2,655 (10) | 2,504 (20) | **2,622** (**3**) |
+- **Says yes less often:** wrong plans of any confidence (most wait for a click): 16 on our six sets (version 2: 42), 1 on the near misses (11), 20 on MASSIVE (79). Sure enough to run without asking, all eight sets: 7 (version 2: 17). Now right ("nothing"): "Hey Siri, block off an hour" (was mute), MASSIVE's "let's play", "play next" and "make it brighter in here". Still wrong but now asked first: "Skip ahead three minutes" → go forward (0.88); "Close the tab, then reopen it" → close tab, redo (0.66). New: "go back to the previous desktop" → go back (0.99).
+- **Lost:** no plan for 22 sentences of our six sets (version 2: 9). Nothing runs and the user says it again, but these are plain commands:
+  - brightness, four times: "Increase my screen brightness", "My screen is too bright", "turn up the brightness a bit", "Increase my screen's brightness";
+  - "save my work", "I want to see the desktop", "I need to see all my open windows", "play some music", "What can you do?", "turn the volume all the way down";
+  - on MASSIVE: "i can't hear you", "do not talk".
+- **Why the brightness ones:** the data has "nothing fits" lines that are plain screen-brightness commands on a Mac: "decrease brightness", "reduce the brightness", "this is too bright", "a little brighter thanks", "um increase brightness by twenty percent now". MASSIVE files them as smart-light requests, and 40% "nothing fits" brought in more of them. A few near misses were volume commands ("Turn it up, I love this part", "Can you make it louder?"). The other losses have no contradicting line: the closest to "save my work" are "save this song" and "save my contacts".
+- **Decision (the user, 16 Dec):** version 2 stays the default until round 4 is scored.
+- **Round 4 (`balanced4`):** as balanced3, but "nothing fits" lines that read as screen-brightness or sound commands ("brightness", "dim", "darker", "volume", "louder", "mute", "turn it up"…) are dropped unless they name lights, a room, another device, a colour or media (`build_data_v3.py`). Only 17 of 18,199 "nothing fits" candidates go, so the change is small; room-light near misses such as "please increase the brightness in this room" stay on purpose. 43,941 examples (balanced3: 44,076); 0 test sentences, 0 personal data. The rest of the set differs a little too (862 generated sentences clashed with the matcher, against 852), so not every change in the scores comes from the filter. Training on Colab.

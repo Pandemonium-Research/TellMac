@@ -706,6 +706,7 @@ Recorded without the names in the log.
   - 15 close ones it can: brightness, music, mute, downloads, battery, network, Do Not Disturb, dark mode, Bluetooth, screenshot, web search.
   - Before round 3: version 2 **42**, retrained balanced **46**, large **42**; none would run a wrong plan without asking.
   - The balanced model's misses: "I need more light over here" → brightness up (0.92); "Is night shift on right now?", "Is my Mac set to dark mode?", "Are my notifications silenced?" → turn them on; "Which wifi network am I connected to?" → nothing.
+  - After round 3: balanced3 **50** (F-034). Its misses: "Start recording my screen" → screenshot (0.50, asked first); "It's hard to see, my display is too dim" and "Which wifi network am I connected to?" → nothing.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

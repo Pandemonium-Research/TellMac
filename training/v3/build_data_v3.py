@@ -5,13 +5,16 @@ From one pool:
   (paraphrase.py), then patterns from the catalog and training/templates; capped per command;
 - multi-step requests: 2–4 commands joined by "and", "then", commas, "after that"; "it" sentences; "Y after doing X";
 - spoken rewrites on about a third: fillers, wake words, restarts ("open Notes, no wait, open Safari"), mishearings;
-- "nothing fits" (a quarter, or 40% in balanced3): near misses first (near_misses.py and templates/5-nothing-fits.tsv,
-  without any that are commands after all), then MASSIVE and mobile-actions requests TellMac can't do, and chatter.
+- "nothing fits" (a quarter, or 40% in balanced3 and balanced4): near misses first (near_misses.py and
+  templates/5-nothing-fits.tsv, without any that are commands after all), then MASSIVE and mobile-actions requests
+  TellMac can't do, and chatter; none that are plain screen-brightness or sound commands on a Mac.
 Then: anything close to a test sentence is removed; TellMac's validator checks every call and writes its values the
 way TellMac stores them; duplicates go. Sets are written in FunctionGemma's chat format, as for version 2 (SETS):
   balanced:  about 150 single-step examples per command, 4,000 multi-step, a quarter "nothing fits";
   large:     about 500 per command, 10,000 multi-step, a quarter "nothing fits";
-  balanced3: as balanced, with 40% "nothing fits" (F-033).
+  balanced3: as balanced, with 40% "nothing fits" (F-033);
+  balanced4: as balanced3, built after the screen-brightness and sound filter (F-034). Built again now, the older
+             sets would get that filter too.
 
 Usage: python3 training/v3/build_data_v3.py [set ...]   (default: balanced and large; after label_sources.py,
 paraphrase.py and near_misses.py; needs .build/release/tellmac)
@@ -180,6 +183,7 @@ SETS = {
     "balanced": (150, 4000, 1, 0.25),
     "large": (500, 10000, 2, 0.25),
     "balanced3": (150, 4000, 1, 0.40),
+    "balanced4": (150, 4000, 1, 0.40),  # as balanced3, after the screen-brightness and sound filter (F-034)
 }
 
 
@@ -236,7 +240,7 @@ def main():
                           r"is (my |the )?wi-?fi|wi-?fi (on|off|connected|working)|connected to (the )?(internet|wi-?fi))\b", re.I)
     # Near misses that are TellMac commands after all ("skip this song, I hate it", "undo that last edit", "show me the
     # keyboard settings"): the matcher guard below misses them when they have extra words, so they go by their words.
-    # 25 such lines were in the first two rounds' data as "nothing fits" (F-033).
+    # 47 such lines were in the first two rounds' data as "nothing fits" (F-033).
     commandlike = re.compile(r"^(please |hey siri,? )?(undo|redo|paste|copy|select all|go back|go forward|save|print|skip|pause|"
                              r"mute|unmute|scroll|refresh|reload)\b|\b(turn (it|this|that|the (music|volume|sound|song)) (up|down|off)|"
                              r"pause|skip|next (song|track)|previous (song|track)|last (song|track)|mute|unmute|volume|louder|quieter|"
@@ -244,6 +248,21 @@ def main():
     dropped = sum(1 for t, src in negatives if src == "near-miss" and commandlike.search(t))
     negatives = [(t, src) for t, src in negatives if not (src == "near-miss" and (answered.search(t) or commandlike.search(t)))]
     print(f"near misses that are commands after all (dropped): {dropped}")
+    # "Nothing fits" lines that are plain screen-brightness or sound commands on a Mac ("decrease brightness", "this is
+    # too bright", "a little brighter thanks"): MASSIVE files them as smart-light requests, and balanced3 then said
+    # nothing to "Increase my screen brightness" (F-034). Lines about lights, rooms, other devices or colours stay.
+    screen_or_sound = re.compile(r"\b(bright(ness|er|en)?|dim(mer)?|darker|too dark|volume|louder|quieter|softer|mute|unmute|"
+                                 r"can'?t hear|barely hear|turn (it|this|that) (up|down))\b", re.I)
+    elsewhere = re.compile(r"\b(lights?|lamps?|bulbs?|chandelier|flashlight|torch|rooms?|kitchen|bedroom|bathroom|bed|"
+                           r"hall(way)?|nook|living|dining|house|home|office|porch|garage|den|study|entr(ance|yway)|garden|pendant|"
+                           r"yard|patio|basement|attic|lounge|floor|downstairs|upstairs|stairs|in here|outside|tv|"
+                           r"television|car|phone|iphone|ipad|watch|alexa|google|hue|siri|weather|sun|sky|stars?|"
+                           r"colou?rs?|red|blue|green|yellow|orange|purple|pink|white|photo|picture|image|video|clip|radio|"
+                           r"song|station|podcast|alarm|ringtone|wallpaper|keyboard|font|text|brighton|future|day|"
+                           r"volume (one|two|three|four|five|\d+))\b", re.I)
+    plain = lambda t: bool(screen_or_sound.search(t)) and not elsewhere.search(t)
+    print(f"\"nothing fits\" lines that are screen-brightness or sound commands (dropped): {sum(plain(t) for t, _ in negatives)}")
+    negatives = [(t, src) for t, src in negatives if not plain(t)]
     # A "nothing fits" sentence TellMac's matcher reads as a command can't be "nothing" ("scroll down a bit" once was).
     # Listen's own words ("thank you", "never mind") are fine: listen handles them before the model runs.
     asked = list(dict.fromkeys(" ".join(t.split()) for t, _ in negatives))

@@ -7,7 +7,7 @@
 # Every set uses the same code and settings. Needs the Colab CLI (signed in) and HF_TOKEN in TellMac's .env.
 # The token goes to Colab inside the code sent on stdin: never on a command line, where the process list shows it.
 set -euo pipefail
-ACTION=${1:?start, status, wait or fetch}; SET=${2:?a set built by build_data_v3.py: balanced, large or balanced3}
+ACTION=${1:?start, status, wait or fetch}; SET=${2:?a set built by build_data_v3.py, one of its SETS: balanced, large, balanced3 or balanced4}
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 C="$HOME/Library/Caches/TellMac"; DATA="$C/training/v3/$SET"; S="tellmac-$SET"
 COLAB="${COLAB:-$HOME/.local/bin/colab}"
