@@ -403,6 +403,30 @@ import AppKit
         #expect(MatcherTests.matcher.missingSlots("new-tab", [:]).isEmpty)
     }
 
+    @Test func plansUseValuesThatWereSaid() {
+        func unsaid(_ slots: [String: String], _ sentence: String) -> [String] {
+            Matcher.unsaidSlots(slots, in: sentence, values: MatcherTests.values)
+        }
+        // Made up by the model (T-029).
+        #expect(unsaid(["site": "macbook.com"], "Open the website for OSXDaily.com") == ["site"])
+        #expect(unsaid(["text": "yester"], "Show me what I was working on yesterday") == ["text"])
+        #expect(unsaid(["app": "Notes"], "Open the Pictures folder") == ["app"])
+        #expect(unsaid(["n": "70"], "seven hundred") == ["n"])
+        // Said, though not word for word.
+        #expect(unsaid(["site": "osxdaily.com"], "Open the website for OSXDaily.com").isEmpty)
+        #expect(unsaid(["site": "washingtonpost.com"], "go to the washington post website").isEmpty)
+        #expect(unsaid(["site": "news.ycombinator.com"], "open news dot ycombinator dot com").isEmpty)
+        #expect(unsaid(["app": "Google Chrome"], "switch to chrome").isEmpty)
+        #expect(unsaid(["app": "TextEdit"], "open text edit").isEmpty)
+        #expect(unsaid(["app": "Visual Studio Code"], "open vs code").isEmpty)
+        #expect(unsaid(["pane": "Wi-Fi"], "show me wifi settings").isEmpty)
+        #expect(unsaid(["n": "70"], "set the volume to seventy").isEmpty)
+        #expect(unsaid(["n": "75"], "volume seventy five percent").isEmpty)
+        #expect(unsaid(["ordinal": "2"], "click the second result").isEmpty)
+        #expect(unsaid(["device": "AirPods Pro"], "play sound through my airpods").isEmpty)
+        #expect(unsaid(["engine": "youtube", "text": "how to cook rice"], "Search YouTube for how to cook rice").isEmpty)
+    }
+
     @Test func notSplit() {
         #expect(!MatcherTests.matcher.splitsCleanly("Search for salt and pepper shakers", values: values))
         #expect(!MatcherTests.matcher.splitsCleanly("Type rock and roll", values: values))

@@ -84,7 +84,7 @@ The menu lister from Part 1 is a separate tool:
 1. **Speech to text:** Apple's SpeechTranscriber recognizes speech while you hold the key, or after the wake word.
 2. **Learned sentences:** sentences the model worked out before run at once.
 3. **The fast matcher:** each command's phrases from `commands.json`. It accepts app nicknames ("VS Code"), tolerates small mishearings, and splits "X and then Y" into steps.
-4. **The command model:** for anything else, FunctionGemma 270M, fine-tuned on TellMac's commands, picks the commands and says how sure it is.
+4. **The command model:** for anything else, FunctionGemma 270M, fine-tuned on TellMac's commands, picks the commands and says how sure it is. Its plan is offered only when every step has the values its command needs, each one said in the sentence (not made up: a site, app or words nobody said).
 5. **Safety check, then run:** through Accessibility (buttons, menu items, windows, text fields), key presses, macOS's own tools (`open`, `pmset`, `networksetup`, `screencapture`…) and links.
 
 **Where things are:**
@@ -153,7 +153,7 @@ All of this was measured on one Mac (Apple M3, 8 GB, macOS 27.2) in a quiet room
 - [`docs/command-survey.md`](command-survey.md): which commands Voice Control, Raycast, Talon, Rectangle, Atticus and Alfred offer.
 - [`docs/research.md`](research.md): what exists already, where Mac actions come from, a first architecture sketch, and the name check (12 December 2026).
 - [`training/`](../training/): the training data patterns and scripts for the command model (D-012), and how the data is made.
-- [`tests/planner/`](../tests/planner/): sentences for testing free-form understanding (frozen held-out, fresh, public and development sets) and the results.
+- [`tests/planner/`](../tests/planner/): sentences for testing free-form understanding (frozen held-out, fresh, public, multi-step and near-miss sets, and development sets) and the results.
 - [`bench/speech/`](../bench/speech/) and [`tests/speech/`](../tests/speech/): the speech engine comparison and its results.
 - [`tests/TellMacCoreTests/`](../tests/TellMacCoreTests/) and [`tests/starter-commands/`](../tests/starter-commands/): the unit tests and command checks.
 - [`tests/menu-catalog/`](../tests/menu-catalog/): the Part 1 check, its probe scripts and results.

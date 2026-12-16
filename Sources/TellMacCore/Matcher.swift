@@ -341,6 +341,48 @@ public final class Matcher: Sendable {
         return required.filter { (slots[$0] ?? "").trimmingCharacters(in: .whitespaces).isEmpty }.sorted()
     }
 
+    /// The values in a model plan that weren't said: a site, app or words the model made up ("open the website for
+    /// OSXDaily.com" → macbook.com). Such a plan isn't offered, like one missing a value (T-029). A value counts as
+    /// said when its words are in the sentence; when it is a name said with or without spaces or dots ("text edit"
+    /// for TextEdit, "washington post" for washingtonpost.com); or when some of the sentence's words mean it on this
+    /// Mac: a nickname ("chrome" for Google Chrome), the start of a Settings pane ("privacy"), a number ("seventy").
+    /// A device, VPN or Focus name needs only one of its words: "my airpods" for AirPods Pro.
+    public static func unsaidSlots(_ slots: [String: String], in sentence: String, values: SlotValues) -> [String] {
+        let words = normalize(sentence)
+        let said = Set(words)
+        func squash(_ s: String) -> String { s.lowercased().filter { $0.isLetter || $0.isNumber } }
+        let squashed = squash(words.filter { $0 != "dot" }.joined())
+        return slots.compactMap { slot, value -> String? in
+            let v = normalize(value)
+            if v.isEmpty || v.allSatisfy(said.contains) { return nil }
+            if ["device", "name", "focus"].contains(slot), v.contains(where: { $0.count >= 3 && said.contains($0) }) { return nil }
+            if slot == "site" {
+                // Each part of the address but "www" and the ending: osxdaily.com needs "osxdaily".
+                var labels = value.lowercased().split(separator: ".").map(String.init)
+                if labels.first == "www" { labels.removeFirst() }
+                if labels.count > 1 { labels.removeLast() }
+                if labels.allSatisfy({ squash($0).count >= 2 && squashed.contains(squash($0)) }) { return nil }
+            } else if namedSlots.contains(slot), squash(value).count >= 3, squashed.contains(squash(value)) {
+                return nil
+            }
+            guard lookedUpSlots.contains(slot), !words.isEmpty else { return slot }
+            let target = v.joined(separator: " "), number = Numbers.parse(value)
+            for length in 1...min(6, words.count) {
+                for start in 0...(words.count - length) {
+                    let span = words[start..<(start + length)].joined(separator: " ")
+                    if let r = values.value(slot, span, range: nil), normalizedText(r) == target { return nil }
+                    if let n = number, Numbers.parse(span) == n { return nil }
+                }
+            }
+            return slot
+        }.sorted()
+    }
+
+    /// Slots holding a name, said with or without spaces.
+    static let namedSlots: Set<String> = ["app", "app1", "app2", "browser", "engine", "pane", "assistant", "shortcut", "folder"]
+    /// Slots whose value can differ from the words said: nicknames, pane starts, numbers, keys, positions.
+    static let lookedUpSlots: Set<String> = ["app", "app1", "app2", "browser", "pane", "assistant", "key", "index", "ordinal", "n", "site"]
+
     /// Commands that make sense twice in a row.
     public static let repeatable: Set<String> = ["next-desktop", "previous-desktop", "next-tab", "previous-tab", "volume-up", "volume-down",
                                                  "brightness-up", "brightness-down", "scroll-down", "scroll-up", "undo", "redo",

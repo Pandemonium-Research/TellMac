@@ -691,6 +691,22 @@ Recorded without the names in the log.
 - **Trial run 1** (400 version-2 examples on a T4, 100 steps): upload, training, merge, download, 8-bit conversion and `TELLMAC_MODEL=<folder> tellmac model` all worked. The model wrote every value name in the data into each call (`force_quit_app{app:whatsapp,app1:None,…}`): Hugging Face's JSON loader gives all examples the same columns. **Fixed:** examples are rendered and tokenized from the JSON by the script, which stops on any "None".
 - **Trial run 2:** the learned part of each example is only the answer (`call:open_trash{}`, `No TellMac command does that.`). Batch 32 trains 28.5 examples a second against 14.3 at batch 8, so the real runs use batch 32.
 
+## T-029 · Model plans with made-up values, and a blind near-miss test (16 Dec 2026)
+- **Problem:** a model can make up a value. The retrained balanced model (F-033) planned "open site *macbook.com*" for "Open the website for OSXDaily.com", and "keep awake for *10* minutes" for "keep my Mac awake for an hour". `model-test` counted both as right, because it checks the command, not the value.
+- **Fixed:** a model plan with a value that wasn't said isn't offered, like one missing a value (T-027).
+  - A value counts as said when its words are in the sentence; when it's a name said with or without spaces or dots ("text edit", "washington post" for washingtonpost.com, "news dot ycombinator dot com"); or when words of the sentence mean it on this Mac: a nickname ("chrome", "vs code"), the start of a Settings pane ("privacy", "wifi"), a number or position ("seventy", "the second").
+  - A device, VPN or Focus name needs only one of its words ("my airpods" for AirPods Pro).
+  - Known limit: a converted value isn't recognised ("an hour" as 60 minutes), so such a plan gives "no plan".
+- **Unit tests:** 66 pass, including made-up and said values.
+- **Effect, all test sets, same models:**
+  - version 2: nothing right lost; 2 MASSIVE plans refused, both for requests that should get "nothing"; MASSIVE 2,572 / 2,655 (2,570 before);
+  - retrained balanced model: 12 plans refused, every one with a value nobody said: the two above; "Show me pictures of my kids" → switch to Photos; "please begin clash of clans" → switch to Contacts; "seven hundred" → volume 70; "divide two hundred by four" → volume 40; "can you please advise" → ask *ChatGPT* about "advice"; "Click" → click *unmute*. MASSIVE 2,504 (2,496 before); held-out 28 (29 before: the 10-minute plan had counted as right).
+- **New test set, `tests/planner/nearmiss.tsv`:** 53 sentences written before the third round of version-3 data, never tuned against.
+  - 38 Mac-like requests TellMac can't do: room lights, opinions about music, files by date, "is X on?" questions, news, accessibility features, people, timers.
+  - 15 close ones it can: brightness, music, mute, downloads, battery, network, Do Not Disturb, dark mode, Bluetooth, screenshot, web search.
+  - Before round 3: version 2 **42**, retrained balanced **46**, large **42**; none would run a wrong plan without asking.
+  - The balanced model's misses: "I need more light over here" → brightness up (0.92); "Is night shift on right now?", "Is my Mac set to dark mode?", "Are my notifications silenced?" → turn them on; "Which wifi network am I connected to?" → nothing.
+
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.
 - **Electron apps:** only VS Code so far.

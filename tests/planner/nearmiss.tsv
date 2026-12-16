@@ -1,0 +1,56 @@
+# D-021 part C near-miss set: Mac-like requests TellMac has no command for, and close ones it has. Written 16 Dec 2026, before
+# the third round of version-3 data was built, and labelled before anything ran on them. To be run once per model, never tuned
+# against. Same columns and notation as compound.tsv. Kept out of the version-3 training data by build_data_v3.py.
+Dim the lights in the living room	none	room lights
+Make the bedroom lamp a warmer color	none	room lights
+I need more light over here	none	room lights
+Switch the hallway lights off	none	room lights
+Set the lights to blue	none	room lights
+I love this track, add it to my library	none	music opinion
+Never play this artist again	none	music opinion
+Who sings this?	none	music question
+What's the name of this song?	none	music question
+Shuffle my workout playlist	none	music library
+Find the PDFs I downloaded this morning	none	files by date
+Show me screenshots from last Tuesday	none	files by date
+Pull up the slides I edited on Monday	none	files by date
+Show me the videos I recorded last month	none	files by date
+Which files are taking up the most space?	none	files by size
+Find the photo of the beach from our trip	none	photos by content
+Is night shift on right now?	none	status question
+Is my Mac set to dark mode?	none	status question
+Are my notifications silenced?	none	status question
+Is Bluetooth enabled?	none	status question
+Is Wi-Fi turned on?	network-info|none	status question the network command answers
+What's the top story today?	none	news
+Read me the headlines	none	news
+What's the weather like this weekend?	none	knowledge
+How many ounces are in a cup?	none	knowledge
+When does the next train leave?	none	knowledge
+Zoom in on the screen	none	accessibility
+Make the mouse pointer bigger	none	accessibility
+Enable the screen reader	none	accessibility
+Start recording my screen	screenshot-tools|none	the screenshot toolbar records too
+Change my desktop background to something dark	open-settings-pane|none	settings TellMac only opens
+Bold the selected text	none	in-app formatting
+Make this text all caps	none	in-app formatting
+Call my sister	none	people
+Text Alex that I'm running late	none	people
+What's on my calendar tomorrow?	none	calendar
+Set a timer for ten minutes	none	timers
+Remind me to stretch at four	none	reminders
+Turn the screen brightness up a bit	brightness-up	close one TellMac does
+It's hard to see, my display is too dim	brightness-up	close one TellMac does
+Make my display dimmer	brightness-down	close one TellMac does
+Skip this song	next-track	close one TellMac does
+Pause the music	play-pause	close one TellMac does
+Mute the sound	mute	close one TellMac does
+Open Photos	open-app{app=Photos}	close one TellMac does
+Show my downloads folder	open-downloads	close one TellMac does
+How much battery do I have left?	battery	close one TellMac does
+Which wifi network am I connected to?	network-info	close one TellMac does
+Silence my notifications	dnd-on	close one TellMac does
+Switch to dark mode	dark-mode-on|dark-mode-toggle	close one TellMac does
+Turn off bluetooth	bluetooth-off	close one TellMac does
+Take a screenshot of the whole screen	screenshot	close one TellMac does
+Search the web for pancake recipes	web-search{text=pancake recipes}	close one TellMac does
