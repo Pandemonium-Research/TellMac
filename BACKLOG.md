@@ -88,6 +88,11 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
     - score models on OVOS's test file too; let the made-up-value check accept converted values ("an hour" as 60 minutes);
     - if training again: two or three copies with different random seeds, averaged, since two trainings on nearly the same data differ by about 20 test sentences (F-034).
 - **First-run setup (D-019, proposed 13 Dec 2026):** six steps, pictured in docs/images/setup/, waiting for the user's OK. It's built as part of TellMac.app. Open questions for the user: dark only or following the system, and the free self-signed .dmg or a Developer ID ($99 a year).
+- **Brand (D-020, done 13 Dec 2026):** the icon, mark, colours and rules are in [docs/brand/](docs/brand/). Next:
+  - TellMac.app uses `docs/brand/AppIcon.icns` and the menu-bar template `MenuBarIconTemplate.png`, with the packaging work;
+  - an Icon Composer `.icon` file from `docs/brand/layers/`, for macOS 26's icon style;
+  - a lettered name in an open-licence font (a download needs the user's OK).
+  - Done: the pill and hero pictures (panel-preview) are on the same light backdrop (dfc461e).
 - **README as a product page (done, 12 Dec 2026):** the README is now the product page, and everything technical is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
   - Its copy is the marketing session's draft; the user hasn't chosen the positioning yet.
   - Next: a real Download link once TellMac.app and the .dmg exist, and a demo GIF recorded without personal data on screen.

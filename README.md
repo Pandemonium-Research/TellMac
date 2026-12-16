@@ -1,8 +1,8 @@
-# TellMac
+<h1 align="center"><img src="docs/brand/icon-inline-128.png" width="44" align="top" alt="TellMac's icon: a white and an orange quote mark on black">&nbsp;TellMac</h1>
 
-**Say what you want, and your Mac does it.**
+<h3 align="center">Fast, private voice commands for your Mac.<br>Nothing you say leaves it.</h3>
 
-Fast, private voice commands for your Mac. Nothing you say leaves it.
+<p align="center">Say what you want, and your Mac does it.</p>
 
 <p align="center"><img src="docs/images/hero.png" width="560" alt="TellMac's pill under the notch: your words as you speak, then the result, then an answer"></p>
 

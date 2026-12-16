@@ -323,6 +323,31 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Screen Recording** is asked only when a screenshot command is first used.
 - **Built so far:** only the screens as pictures (`Sources/TellMacCore/SetupViews.swift`, drawn with shapes so pictures and app match). They become the real window in TellMac.app.
 
+## D-020 · Brand: two quote marks, black and Signal orange
+- **Date:** 13 Dec 2026 · **Decided by:** the user ("sure B"; then, about the first near-black: "would a black be better?").
+- **The mark:**
+  - two curved quote marks, the first white and the second Signal orange, on a black icon;
+  - they stand for what you say: the pill shows the words it heard in quotes, and the second mark is lit, as the pill is when it hears you.
+- **Colours:**
+  - Black `#000000`, the same black as the pill;
+  - Graphite `#1C1C1F` for windows;
+  - White `#F5F5F7`;
+  - Signal `#FF9F0A`, the one accent and the pill's listening colour.
+  - The colours with meanings (green for done, the pill's state colours, D-017) stay.
+- **Files and rules:** [docs/brand/](docs/brand/): the icon in every size, the menu-bar template, the mark, and how they're made.
+- **Applied:**
+  - the first-run setup screens (D-019): orange buttons and current step, neutral icon tiles, the icon on the welcome step, and a light-grey backdrop for the pictures;
+  - the README shows the icon;
+  - the pill and hero pictures (panel-preview) are drawn on the same light-grey backdrop. The build session did this on the marketing session's suggestion (commit dfc461e); the user hasn't been asked about it separately.
+- **Considered and turned down by the user:**
+  - **Round 1:**
+    - a T built from the notch pill: "looks phallic";
+    - a speech bubble with a command prompt: "looks like every messenger";
+    - a sound wave that turns into a tick: "ok but not great", too close to SpeakType.
+  - **Round 3:** a Mac screen with the notch, and a pointer with voice arcs. The user had asked for marks as clean and well made as a good favicon.
+- **First black:** a near-black `#111113`, which looked blue next to the orange. The icon file also rendered it bluer (13, 13, 22), because the shadow filter worked in linear colour; the filter now works in sRGB.
+- **Not decided:** a lettered name in an open-licence font.
+
 ## D-021 · Multi-step tasks (13 Dec 2026)
 - **Decided by the user:** "the planner need to be made better for compound and sequential tasks?". Of four parts proposed, the user chose A, B and C, in that order. D (open-ended goals that look at the screen between steps) is later.
 - **A. Run steps reliably (built 13 Dec 2026, T-024):**

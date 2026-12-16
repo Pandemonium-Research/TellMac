@@ -152,6 +152,7 @@ All of this was measured on one Mac (Apple M3, 8 GB, macOS 27.2) in a quiet room
 - [`docs/starter-commands.md`](starter-commands.md): the approved starter command list, with safety levels, and what changed while building it.
 - [`docs/command-survey.md`](command-survey.md): which commands Voice Control, Raycast, Talon, Rectangle, Atticus and Alfred offer.
 - [`docs/research.md`](research.md): what exists already, where Mac actions come from, a first architecture sketch, and the name check (12 December 2026).
+- [`docs/brand/`](brand/): TellMac's icon, mark, colours and rules (D-020), and the scripts that make the icon files.
 - [`training/`](../training/): the training data patterns and scripts for the command model (D-012), and how the data is made.
 - [`tests/planner/`](../tests/planner/): sentences for testing free-form understanding (frozen held-out, fresh, public, multi-step and near-miss sets, and development sets) and the results.
 - [`bench/speech/`](../bench/speech/) and [`tests/speech/`](../tests/speech/): the speech engine comparison and its results.
