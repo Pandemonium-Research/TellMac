@@ -125,7 +125,7 @@ Rules for commands found automatically, such as menu items:
 ## 6. Display
 | Command | Say | How | Safety | Seen in |
 |---|---|---|---|---|
-| Brightness up / down | brighter\|dimmer, brightness up\|down | brightness key event ✅ built-in display (external not tried) | run | RS RE |
+| Brightness up / down | brighter\|dimmer, brightness up\|down, turn up\|down the brightness, increase\|lower the screen brightness, dim the screen, the screen is too dark\|bright (T-030) | brightness key event ✅ built-in display (external not tried) | run | RS RE |
 | Dark mode | dark mode [on\|off]\|light mode\|toggle dark mode | Control Center switch ✅ (no System Events permission needed) | run | VC Ra RS In |
 | Night Shift | night shift on\|off | private `CBBlueLightClient` ✅ | run | RS RE |
 | Turn off the displays | turn off [the] screen\|sleep displays | `sh pmset displaysleepnow` | run | Ra Al |
@@ -151,7 +151,7 @@ Rules for commands found automatically, such as menu items:
 | Lock screen | lock [the] screen\|lock [my] mac | `menu Apple > Lock Screen` | run | VC Ra Al |
 | Sleep | [go to] sleep\|sleep [the] mac | `sh pmset sleepnow` | run | Ra Al |
 | Keep awake | keep [the mac] awake [for {n} minutes]\|stop keeping awake | `sh caffeinate -di [-t]` / stop it | run | RS RE |
-| Battery | battery [level]\|how much battery | `sh pmset -g batt` (answer only) | run | RS RE |
+| Battery | battery [level\|percentage], how much battery\|charge [is left\|do I have left], what's my battery [at] (T-030) | `sh pmset -g batt` (answer only) | run | RS RE |
 | Restart | restart [the] mac | System Events restart | **confirm** | Ra Al RS |
 | Shut down | shut down [the] mac | System Events shut down | **confirm** | Ra Al RS |
 | Log out | log out | System Events log out | **confirm** | Ra Al |

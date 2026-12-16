@@ -122,6 +122,18 @@ import AppKit
         ("press enter", "press-enter"),
         ("open a new tab", "new-tab"),
         ("open the last download", "open-last-download"),
+        // Everyday brightness and battery wording (T-030):
+        ("turn up the brightness", "brightness-up"),
+        ("increase screen brightness", "brightness-up"),
+        ("make the screen brighter", "brightness-up"),
+        ("the display is too dim", "brightness-up"),
+        ("lower the brightness", "brightness-down"),
+        ("dim the screen", "brightness-down"),
+        ("my screen is too bright", "brightness-down"),
+        ("battery percentage", "battery"),
+        ("what's my battery at", "battery"),
+        ("how much charge is left", "battery"),
+        ("how much battery do I have left", "battery"),
     ])
     func matches(text: String, id: String) {
         #expect(match(text)?.command.id == id, "\(text)")
@@ -137,7 +149,8 @@ import AppKit
     }
 
     @Test(arguments: ["hello there", "open nosuchapp", "set the volume to 400", "go to desktop 20", "",
-                      "Don't close the window", "do not quit safari", "open safari in notes"])
+                      "Don't close the window", "do not quit safari", "open safari in notes",
+                      "dim the lights", "increase the brightness in the room", "turn up the brightness of the lamp"])
     func noMatch(_ text: String) {
         #expect(match(text) == nil, "\(text)")
     }

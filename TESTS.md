@@ -32,6 +32,10 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-024 | Running multi-step plans reliably (D-021 part A) | Unit tests + a live command-line run | 13 Dec 2026 | ⚠️ The safety stop works; waiting for an app still to check in `tellmac listen` |
 | T-025 | Compound sentences (D-021 part B) | A new multi-step test set + unit tests | 15 Dec 2026 | ✅ 51 of 51 on the new set (from 34); other sets unchanged. Not yet run live |
 | T-026 | Parts A and B live, the user's eighth test | The user's live log + unit tests + a spoken file | 15 Dec 2026 | ⚠️ Two bugs fixed off line; not yet re-run live |
+| T-027 | Parts A and B live again, the user's ninth test | The user's live log + unit tests | 15 Dec 2026 | ⚠️ Plans missing a value they need are no longer offered; not yet re-run live |
+| T-028 | Version-3 data and Colab training, checked before the real runs (D-021 part C) | Labels read by eye + leak and personal-data checks + two trial runs | 15 Dec 2026 | ✅ Labels paired by sentence; 0 test sentences in the data; training format fixed |
+| T-029 | Model plans with made-up values; a blind near-miss test | Unit tests + all test sets + a new near-miss set | 16 Dec 2026 | ✅ 12 made-up plans refused, nothing right lost; near-miss set written before round 3 |
+| T-030 | Everyday brightness and battery wording in the fast matcher; model version 3 in use | Unit tests + all test sets | 16 Dec 2026 | ✅ Battery questions right again (cases 23, near misses 50); not yet run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -707,6 +711,21 @@ Recorded without the names in the log.
   - Before round 3: version 2 **42**, retrained balanced **46**, large **42**; none would run a wrong plan without asking.
   - The balanced model's misses: "I need more light over here" → brightness up (0.92); "Is night shift on right now?", "Is my Mac set to dark mode?", "Are my notifications silenced?" → turn them on; "Which wifi network am I connected to?" → nothing.
   - After round 3: balanced3 **50** (F-034). Its misses: "Start recording my screen" → screenshot (0.50, asked first); "It's hard to see, my display is too dim" and "Which wifi network am I connected to?" → nothing.
+
+## T-030 · Everyday brightness and battery wording in the fast matcher; model version 3 in use (16 Dec 2026)
+- **Problem:** the fast matcher knew only exact phrases ("brightness up", "brighter", "battery level"). Everyday wording ("turn up the brightness", "dim the screen", "battery percentage", "what's my battery at") went to the model, so it worked or not depending on the training: balanced3 said nothing to brightness, balanced4 to battery questions (F-034).
+- **Added to the catalog:**
+  - brightness up: "(turn up|increase|raise) [the|my] [screen|display] brightness", "[make] [the|my] (screen|display) brighter", "brighten [up] [the|my] (screen|display)", "more brightness", "[the|my] (screen|display) is too (dark|dim)";
+  - brightness down: the same with turn down, decrease, lower, reduce, dim, dimmer and darker, "less brightness", and "… is too bright";
+  - battery: "battery [level|percentage|percent|status|life]", "how much (battery|charge) [is left|do i have [left]|left|have i got]", "(what is|what's) [my|the] battery [level|percentage|at]", "is [my|the] battery low", "check [my|the] battery".
+  - Every brightness phrase names the screen, the display or brightness itself, so "dim the lights", "increase the brightness in the room" and "turn up the brightness of the lamp" still match nothing.
+- **Unit tests:** 66 pass, with 11 new phrasings and 3 near misses in the matcher's tables. "what's" is written out in the catalog as speech-to-text spells it; "what is" alone didn't match "What's".
+- **Model version 3 in use:** with no `TELLMAC_MODEL`, `tellmac model "I want to see the desktop"` gives balanced4's plan (open the Desktop folder), not version 2's (show desktop).
+- **Effect on the test sets,** with balanced4:
+  - cases 21 → **23** and nearmiss 49 → **50**: the battery questions are right again. Held-out 25, fresh 58, public 157, compound 51 and compound2 39 are unchanged.
+  - 11 test sentences now go through the fast matcher instead of the model. 10 expect brightness or battery ("What's the battery percentage?", "Increase my screen brightness", "Make the screen dimmer"…). The other is MASSIVE's "turn up the brightness", which MASSIVE marks "nothing" but is right on a Mac; balanced4 already answered it the same way.
+  - The phrasings were chosen after seeing the models miss brightness and battery sentences, so for these 11 sentences the test sets now check the catalog rather than an unseen request. No test sentence was copied into the catalog.
+- **Not done:** the same gap for volume ("turn up the volume", "lower the volume", "make it louder"), saving ("save my work") and help ("what can you do"), in BACKLOG for the user to decide.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.
