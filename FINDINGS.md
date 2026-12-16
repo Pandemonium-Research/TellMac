@@ -687,3 +687,27 @@ Decision D-021 part C. Researched from dataset cards, LICENSE files and papers.
 - **Why:** version 2 repeated its 116 hand-written near misses three times, 4% of its data (7% against its command examples). In the first version-3 sets they were 0.3%, among "nothing fits" examples that were mostly weather and alarms from MASSIVE, which are easy to tell apart; with 150 examples per command, the model maps anything Mac-sounding to a command.
 - **Also found:** the near-miss file still had a "clicking, scrolling and typing" category from before TellMac could click (D-018): "scroll down a bit" and "click the blue button" were in the data as "nothing fits". And two lines were questions network-info answers.
 - **Fix:** 1,526 near misses written by open models on FreeInference in 9 categories (`training/v3/near_misses.py`), 4.1% of the balanced set; the outdated lines removed; any "nothing fits" sentence TellMac's matcher reads as a command dropped automatically; VPN names that aren't everyday words. The large run was stopped at 18% (it had the same data) and the balanced set retrained.
+
+## F-033 · Version 3, second round: the retrained balanced model beats version 2 on TellMac's own tests but not on home-assistant requests; the large model is worse (15–16 Dec 2026)
+- **What:** the balanced set retrained with the near misses (F-032), and the large set (55,569 examples, twice the near misses), against version 2, with the same code. In brackets: wrong plans sure enough (95%) to run without asking.
+
+  | Set | v2 | v3 balanced, first run | v3 balanced, retrained | v3 large |
+  |---|---|---|---|---|
+  | held-out | 26 / 32 (0) | 27 (2) | **29** (0) | **29** (0) |
+  | cases | 24 / 29 (0) | 25 (0) | **26** (1) | **26** (1) |
+  | fresh | **54** / 58 (1) | 46 (2) | 51 (1) | 50 (1) |
+  | public | 152 / 182 (3) | 136 (6) | **154** (0) | 138 (4) |
+  | compound | **51** / 51 | **51** | **51** | 50 |
+  | compound2 (blind) | 36 / 42 (3) | 38 (2) | **39** (1) | **39** (2) |
+  | our six sets | 343 / 394 (7) | 323 (12) | **350** (3) | 332 (8) |
+  | MASSIVE test | **2,570** / 2,655 (13) | 2,570 (13) | 2,496 (20) | 2,518 (**9**) |
+- **Gained by the retrained balanced model:** "how big is my hard drive" and "how fast is my processor" no longer read the battery; "What processor does my Mac have?" and "Tell me about my Mac" get nothing; "lock my screen after turning on do not disturb", "turn bluetooth on and wifi off", "I'm going into a meeting so silence notifications"; no wrong plan on the public set would run without asking (version 2: 3).
+- **Lost:** on MASSIVE, 106 sentences right for version 2 are wrong, and 33 the other way. 99 of the 106 are home-assistant requests that should get nothing ("give me more light", "I like this song please save"); only 7 are sure enough to run without asking, so the cost is mostly questions. About half of its 20 sure-enough mistakes on MASSIVE are right on a Mac ("turn up the brightness", "turn off my wifi", "show me latest notifications"), which MASSIVE marks "nothing".
+- **The large model** says yes to more Mac-like requests it can't do: "show me files from yesterday", "photos from last week" → commands; "Is Bluetooth on?" → turn it on; "Open the Pictures folder" → Photos (0.99); "Delete" → move to the Bin (0.97); "Open Safari and book me a flight to Paris" → open a file called "book".
+- **Why, most likely:** version 2's data was 44% "nothing fits" (3,840 of 8,772, 3,000 of them from MASSIVE); the version-3 sets were 25%. More near misses (the large set) didn't make up for it.
+- **Also found:**
+  - 47 of the 1,526 near misses written for round 2 name a TellMac action, a volume or playback control, or settings, and many are TellMac commands ("Play the next track", "skip this song, I hate it", "undo that last edit", "paste this without formatting", "show me the keyboard settings"): they were in the data as "nothing fits". The matcher guard (F-032) drops only sentences it reads as a command as a whole, and these had extra words.
+  - A model can make up a value: "Open the website for OSXDaily.com" → macbook.com, "keep my Mac awake for an hour" → 10 minutes. `model-test` checks commands, not values, so both counted as right. Fixed in T-029.
+  - The first retraining's Colab session disappeared halfway; the script that waited for it looked only for the finished log, so it waited 90 minutes for nothing. `colab_train.sh wait` now stops after three checks without an answer.
+- **Decision (the user, 16 Dec):** version 2 stays the default; one more round.
+- **Round 3 (`balanced3`):** 40% "nothing fits"; 1,034 more near misses in six sharper categories (room lights, opinions about music, files by date or content, "is X on?" questions, news, accessibility features); near misses that name a TellMac action, a volume or playback control, or settings are dropped by their words; a blind near-miss test (`tests/planner/nearmiss.tsv`, T-029) was written before the data: version 2 scores 42 / 53, the retrained balanced model 46, the large one 42.

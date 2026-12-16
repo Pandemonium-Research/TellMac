@@ -2,11 +2,12 @@
 # Model version 3, step 5: trains one version-3 set on a Colab T4 with train_colab.py (D-021 part C).
 #   training/v3/colab_train.sh start balanced    new session, upload code and data, start training (returns at once)
 #   training/v3/colab_train.sh status balanced   the last lines of the training log
+#   training/v3/colab_train.sh wait balanced     check once a minute until training ends; fails if the session is gone
 #   training/v3/colab_train.sh fetch balanced    download the merged model and its log, then stop the session
-# Both sets use the same code and settings. Needs the Colab CLI (signed in) and HF_TOKEN in TellMac's .env.
+# Every set uses the same code and settings. Needs the Colab CLI (signed in) and HF_TOKEN in TellMac's .env.
 # The token goes to Colab inside the code sent on stdin: never on a command line, where the process list shows it.
 set -euo pipefail
-ACTION=${1:?start, status or fetch}; SET=${2:?balanced or large}
+ACTION=${1:?start, status, wait or fetch}; SET=${2:?a set built by build_data_v3.py: balanced, large or balanced3}
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 C="$HOME/Library/Caches/TellMac"; DATA="$C/training/v3/$SET"; S="tellmac-$SET"
 COLAB="${COLAB:-$HOME/.local/bin/colab}"
@@ -38,6 +39,23 @@ EOF
 status)
   "$COLAB" exec -s "$S" --timeout 120 <<< 'import subprocess; print(subprocess.run("nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader", shell=True, capture_output=True, text=True).stdout.strip()); t = open("/content/train-'"$SET"'.log").read(); print(t[-2500:])'
   ;;
+wait)
+  # Checks once a minute until training ends. A Colab session can disappear mid-run (F-033): three checks without an
+  # answer mean it's gone, so this stops instead of waiting for a log that will never finish.
+  missing=0
+  while true; do
+    line=$("$COLAB" exec -s "$S" --timeout 120 <<< 'import re; t = open("/content/train-'"$SET"'.log").read(); s = re.findall(r"step \d+/\d+ \([^)]*\)", t); print("STATE", "DONE" if "DONE" in t else ("ERROR" if "Traceback" in t else "RUNNING"), s[-1] if s else "")' 2>&1 | grep STATE || true)
+    echo "$(date +%H:%M) ${line:-no answer from the session}"
+    if [ -z "$line" ]; then
+      missing=$((missing + 1))
+      [ "$missing" -ge 3 ] && { echo "The Colab session is gone: start the training again."; exit 1; }
+    else
+      missing=0
+    fi
+    case "$line" in *DONE*) exit 0 ;; *ERROR*) echo "Training failed: see $0 status $SET"; exit 1 ;; esac
+    sleep 60
+  done
+  ;;
 fetch)
   "$COLAB" exec -s "$S" --timeout 900 <<< 'import shutil; shutil.copy("/content/train-'"$SET"'.log", "/content/out/'"$SET"'/merged/train.log"); shutil.copy("/content/out/'"$SET"'/training.json", "/content/out/'"$SET"'/merged/training.json"); print(shutil.make_archive("/content/'"$SET"'-merged", "tar", "/content/out/'"$SET"'/merged"))'
   mkdir -p "$C/models"
@@ -48,5 +66,5 @@ fetch)
   "$COLAB" stop -s "$S"
   echo "Downloaded to $C/models/tellmac-functiongemma-v3-$SET-bf16; the Colab session is stopped."
   ;;
-*) echo "start, status or fetch"; exit 1 ;;
+*) echo "start, status, wait or fetch"; exit 1 ;;
 esac

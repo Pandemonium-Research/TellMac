@@ -1,17 +1,20 @@
-"""Model version 3, step 4: the two training sets (D-021 part C, F-031).
+"""Model version 3, step 4: the training sets (D-021 part C, F-031).
 
 From one pool:
 - single-step examples per command: real labelled sentences (label_sources.py) first, then paraphrases
   (paraphrase.py), then patterns from the catalog and training/templates; capped per command;
 - multi-step requests: 2–4 commands joined by "and", "then", commas, "after that"; "it" sentences; "Y after doing X";
 - spoken rewrites on about a third: fillers, wake words, restarts ("open Notes, no wait, open Safari"), mishearings;
-- "nothing fits" at about a quarter: MASSIVE and mobile-actions requests TellMac can't do, and everyday chatter.
+- "nothing fits" (a quarter, or 40% in balanced3): near misses first (near_misses.py and templates/5-nothing-fits.tsv,
+  without any that are commands after all), then MASSIVE and mobile-actions requests TellMac can't do, and chatter.
 Then: anything close to a test sentence is removed; TellMac's validator checks every call and writes its values the
-way TellMac stores them; duplicates go. Two sets are written in FunctionGemma's chat format, as for version 2:
-  balanced: about 150 single-step examples per command, 4,000 multi-step;
-  large:    about 500 per command, 10,000 multi-step.
+way TellMac stores them; duplicates go. Sets are written in FunctionGemma's chat format, as for version 2 (SETS):
+  balanced:  about 150 single-step examples per command, 4,000 multi-step, a quarter "nothing fits";
+  large:     about 500 per command, 10,000 multi-step, a quarter "nothing fits";
+  balanced3: as balanced, with 40% "nothing fits" (F-033).
 
-Usage: python3 training/v3/build_data_v3.py   (after label_sources.py and paraphrase.py; needs .build/release/tellmac)
+Usage: python3 training/v3/build_data_v3.py [set ...]   (default: balanced and large; after label_sources.py,
+paraphrase.py and near_misses.py; needs .build/release/tellmac)
 """
 import collections
 import json
@@ -170,6 +173,16 @@ def speechify(text):
     return text
 
 
+# label: per-command cap, multi-step requests, spoken forms of each near miss, share of "nothing fits".
+# balanced3 (F-033): version 2 was 44% "nothing fits" and said nothing to home-assistant requests far more often than
+# the first two version-3 sets, which were 25%.
+SETS = {
+    "balanced": (150, 4000, 1, 0.25),
+    "large": (500, 10000, 2, 0.25),
+    "balanced3": (150, 4000, 1, 0.40),
+}
+
+
 def main():
     functions = json.loads(subprocess.run([TELLMAC, "functions"], capture_output=True, text=True, check=True).stdout)
     usable = {f["id"] for f in functions} - LISTEN_ONLY
@@ -219,8 +232,18 @@ def main():
         negatives += [(json.loads(l)["text"], "near-miss") for l in open(near_file, encoding="utf-8")]
     # Questions TellMac's info commands answer aren't near misses: "battery" reads pmset (charge and time left),
     # "network-info" the Wi-Fi network and IP address.
-    answered = re.compile(r"\b(battery|batteries|charge left|wi-?fi network|which network|what network|ip address)\b", re.I)
-    negatives = [(t, src) for t, src in negatives if not (src == "near-miss" and answered.search(t))]
+    answered = re.compile(r"\b(battery|batteries|charge left|wi-?fi network|which network|what network|ip address|"
+                          r"is (my |the )?wi-?fi|wi-?fi (on|off|connected|working)|connected to (the )?(internet|wi-?fi))\b", re.I)
+    # Near misses that are TellMac commands after all ("skip this song, I hate it", "undo that last edit", "show me the
+    # keyboard settings"): the matcher guard below misses them when they have extra words, so they go by their words.
+    # 25 such lines were in the first two rounds' data as "nothing fits" (F-033).
+    commandlike = re.compile(r"^(please |hey siri,? )?(undo|redo|paste|copy|select all|go back|go forward|save|print|skip|pause|"
+                             r"mute|unmute|scroll|refresh|reload)\b|\b(turn (it|this|that|the (music|volume|sound|song)) (up|down|off)|"
+                             r"pause|skip|next (song|track)|previous (song|track)|last (song|track)|mute|unmute|volume|louder|quieter|"
+                             r"softer|settings?|preferences|options?)\b", re.I)
+    dropped = sum(1 for t, src in negatives if src == "near-miss" and commandlike.search(t))
+    negatives = [(t, src) for t, src in negatives if not (src == "near-miss" and (answered.search(t) or commandlike.search(t)))]
+    print(f"near misses that are commands after all (dropped): {dropped}")
     # A "nothing fits" sentence TellMac's matcher reads as a command can't be "nothing" ("scroll down a bit" once was).
     # Listen's own words ("thank you", "never mind") are fine: listen handles them before the model runs.
     asked = list(dict.fromkeys(" ".join(t.split()) for t, _ in negatives))
@@ -232,7 +255,7 @@ def main():
 
     # ---- test sentences, to keep out ----
     tests = []
-    for f in ("heldout.tsv", "cases.tsv", "public.tsv", "fresh.tsv", "compound.tsv", "compound2.tsv"):
+    for f in ("heldout.tsv", "cases.tsv", "public.tsv", "fresh.tsv", "compound.tsv", "compound2.tsv", "nearmiss.tsv"):
         for line in open(os.path.join(ROOT, "tests", "planner", f), encoding="utf-8"):
             if line.strip() and not line.startswith("#"):
                 tests.append(set(norm(line.split("\t")[0]).split()))
@@ -289,7 +312,7 @@ def main():
             refused[v.get("error", "")[:50]] += 1
     print(f"single-step candidates: {len(flat)}, refused by the validator: {sum(refused.values())} {refused.most_common(3)}")
 
-    def build(cap, multi_count, label, near_copies):
+    def build(cap, multi_count, label, near_copies, none_share):
         out = []  # (sentence, [(cid, slots)] or None, kind)
         seen = set()
         def add(sentence, calls, kind):
@@ -352,10 +375,10 @@ def main():
                     text += rng.choice(joins) + step_text(s, False)
                 ok = add(speechify(text) if rng.random() < 0.3 else text, [(c, v) for c, (_, v) in zip(chosen, steps)], f"multi-{k}")
             made += 1 if ok else 0
-        # "Nothing fits": about a quarter of everything. Near misses first, each in `near_copies` spoken forms (they
-        # teach where TellMac's commands end, F-032); then real requests from MASSIVE and mobile-actions, and chatter.
+        # "Nothing fits": `none_share` of everything. Near misses first, each in `near_copies` spoken forms (they teach
+        # where TellMac's commands end, F-032); then real requests from MASSIVE and mobile-actions, and chatter.
         positives = len(out)
-        want = int(positives / 3)
+        want = int(positives * none_share / (1 - none_share))
         near = [s for s, src in negatives if src == "near-miss"]
         rest = [s for s, src in negatives if src != "near-miss"]
         rng.shuffle(near); rng.shuffle(rest)
@@ -392,8 +415,8 @@ def main():
         json.dump(summary, open(os.path.join(folder, "summary.json"), "w"), indent=1)
         print(label, json.dumps(summary))
 
-    build(150, 4000, "balanced", 1)
-    build(500, 10000, "large", 2)
+    for label in sys.argv[1:] or ["balanced", "large"]:
+        build(*SETS[label][:2], label, *SETS[label][2:])
 
 
 if __name__ == "__main__":

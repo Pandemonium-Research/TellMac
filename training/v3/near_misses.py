@@ -6,7 +6,8 @@ fits" to requests that sound like Mac commands ("how much storage do I have" →
 app). Version 2 repeated its 116 hand-written near misses (templates/5-nothing-fits.tsv) three times, about 7% of its
 data; in the first version-3 sets they were about 0.3%, among "nothing fits" examples that were mostly weather and
 alarms from MASSIVE, which are easy to tell apart. These are written by the same categories as that file, plus
-actions inside apps and file searches.
+actions inside apps and file searches. A third round added six sharper categories (F-033): room lights, opinions
+about music, files by date or content, "is X on?" questions, news, and accessibility features.
 
 Each request gives the model TellMac's full command list (what it CAN do) and one category, and asks for 20 short
 spoken requests in that category that none of the commands does. Only TellMac's command list is sent. One request
@@ -36,6 +37,14 @@ CATEGORIES = {
     "pointer": "pointer and gestures: dragging, dropping, double-clicking, right-clicking, moving the mouse, zooming, pinching, rotating, selecting a range of text",
     "knowledge": "general knowledge, maths, translations, definitions, facts, the date and time, opinions, without asking for a web search",
     "chatter": "things people say aloud while working that aren't requests: comments, reactions, thinking aloud, talking to someone else in the room",
+    # Round 3 (16 Dec 2026), after the retrained balanced model (F-033) took these for commands: sharper versions of
+    # the categories above.
+    "room-lights": "the lights, lamps and light colours of rooms and the house, and how bright or dark a room is (never the Mac's screen)",
+    "music-taste": "reactions to and opinions about the song, artist or show that is playing, asking what is playing or who sings it, wanting more or less of some kind of music, never playing something again",
+    "files-when": "showing or finding particular photos, pictures, videos, documents, downloads or files by when they were made, what is in them, what kind they are or who sent them",
+    "status": "asking whether a Mac setting or device is on, off, enabled, connected or set: Bluetooth, dark mode, Do Not Disturb, Night Shift, the microphone, the camera, AirPods, Focus, notifications (not Wi-Fi or the battery)",
+    "news-info": "news, headlines, top stories, sports scores, stock prices, weather, traffic, and updates from particular apps, people or topics",
+    "accessibility": "accessibility and system features: VoiceOver and the screen reader, Voice Control, zooming the screen, pointer size, captions, text size, keyboard and trackpad settings",
 }
 PER_CATEGORY = 12  # requests of 20 each: about 2,000 sentences
 
