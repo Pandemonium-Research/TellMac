@@ -723,6 +723,7 @@ Recorded without the names in the log.
 - **Model version 3 in use:** with no `TELLMAC_MODEL`, `tellmac model "I want to see the desktop"` gives balanced4's plan (open the Desktop folder), not version 2's (show desktop).
 - **Effect on the test sets,** with balanced4:
   - cases 21 → **23** and nearmiss 49 → **50**: the battery questions are right again. Held-out 25, fresh 58, public 157, compound 51 and compound2 39 are unchanged.
+  - MASSIVE: 2,598 of 2,655, unchanged. Wrong model plans sure enough to run without asking: 7, down from 8, because "turn up the brightness" is now the matcher's.
   - 11 test sentences now go through the fast matcher instead of the model. 10 expect brightness or battery ("What's the battery percentage?", "Increase my screen brightness", "Make the screen dimmer"…). The other is MASSIVE's "turn up the brightness", which MASSIVE marks "nothing" but is right on a Mac; balanced4 already answered it the same way.
   - The phrasings were chosen after seeing the models miss brightness and battery sentences, so for these 11 sentences the test sets now check the catalog rather than an unseen request. No test sentence was copied into the catalog.
 - **Not done:** the same gap for volume ("turn up the volume", "lower the volume", "make it louder"), saving ("save my work") and help ("what can you do"), in BACKLOG for the user to decide.
