@@ -85,6 +85,9 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - Next, for the user to pick:
     - done: the everyday wordings for volume ("turn up the volume", "make it louder"), saving ("save my work") and help ("what can you do") are in the fast matcher (T-031);
     - note what balanced4 misses in real use;
+    - done: OVOS's test file is a test set (T-033);
+    - the fast matcher misreads some noisy requests: "kite weather" → quit the Weather app, "clock 90 seconds for me" → click a button (T-033);
+    - wordings the fast matcher doesn't know: "shutdown", "reboot", "unpause", "mute the system" (T-033; restart and shut down always ask first), "keep my mac awake" and "for an hour" (only "keep the mac awake for {n} minutes", T-032);
     - done: the made-up-value check reads values said in another unit ("an hour" as 60 minutes) and refuses wrong units (T-032);
     - if training again: two or three copies with different random seeds, averaged, since two trainings on nearly the same data differ by about 20 test sentences (F-034).
 - **First-run setup (D-019, proposed 13 Dec 2026):** six steps, pictured in docs/images/setup/, waiting for the user's OK. It's built as part of TellMac.app. Open questions for the user: dark only or following the system, and the free self-signed .dmg or a Developer ID ($99 a year).

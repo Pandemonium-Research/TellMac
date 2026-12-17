@@ -38,6 +38,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-030 | Everyday brightness and battery wording in the fast matcher; model version 3 in use | Unit tests + all test sets | 16 Dec 2026 | ✅ Battery questions right again (cases 23, near misses 50); not yet run live |
 | T-031 | Everyday volume, saving and help wording in the fast matcher | Unit tests + all test sets | 16 Dec 2026 | ✅ "save my work" and "What can you do?" right (held-out 26, public 158); nothing lost; not yet run live |
 | T-032 | Values said in another unit; the refused plan named; numbers in the scorer | Unit tests + all test sets | 17 Dec 2026 | ✅ "two hours" as 2 minutes refused; no test sentence changed; scorer: "two" = 2 |
+| T-033 | OVOS's test file as another test set | 1,385 voice-assistant requests never trained on | 17 Dec 2026 | ✅ Balanced3 1,245, balanced4 and version 2 1,201; the fast matcher misreads some noisy requests |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -754,6 +755,27 @@ Recorded without the names in the log.
 - **Scorer:** an expected value and a planned one are compared as numbers when both are ("two" = 2), as `Runner` runs them. "Go to desktop two and open Terminal" had counted as a wrong plan in every earlier comparison, and so had OVOS's "set volume to twenty" (T-033).
 - **Unit tests:** 66 pass, with 14 new value checks (9 said in another unit, 5 refused).
 - **Effect on the test sets,** with balanced4: no test sentence says hours or volume words, so the check changed nothing. The scorer fix adds "Go to desktop two and open Terminal" for every model (compound2 39 → 40 for balanced4).
+
+## T-033 · OVOS's test file as another test set (16–17 Dec 2026)
+- **What:** `training/ovos_test.py` writes `~/Library/Caches/TellMac/datasets/ovos-test.tsv` (not committed) from OVOS's intents-for-eval test file (Apache 2.0, OpenVoiceOS): 1,750 requests to a voice assistant, kept out of training. Each sentence is kept once: 1,385 requests.
+  - 1,137 TellMac can't do: calendar, calls and messages, weather, timers, smart home, navigation, news, questions, chit-chat.
+  - 248 it can: pause, resume, skip, mute, the volume to a level, restart, shut down, plus screen brightness to a level and the language setting, where nothing counts as right too.
+  - Left out: "set the brightness to 50", which OVOS files both as the screen and as the lights, and 6 "nothing fits" requests the fast matcher reads as a command.
+- **Found while building it:** the fast matcher misreads some noisy requests (OVOS's speech-recognition-noise split): "kite weather" → quit the Weather app; "clock 90 seconds for me", "clock me at 8 minutes for laundry" and "click goodbye" → click a button; "play the last story again" and "read the latest messages" → click a place in a list. In BACKLOG.
+- **Scores,** same build and scorer (T-032):
+
+  | | v2 | balanced3 | balanced4 |
+  |---|---|---|---|
+  | right | 1,201 / 1,385 | **1,245** | 1,201 |
+  | commands | **151** / 248 | 133 | 141 |
+  | nothing fits | 1,050 / 1,137 | **1,112** | 1,060 |
+  | wrong plans, any confidence | 145 | **58** | 129 |
+  | wrong plans sure enough to run without asking | 22 | **5** | 9 |
+- **Weakest for balanced3:** shutting down (2 of 31: "shutdown", "power off", "turn it off" get nothing), resuming (7 of 27: "unpause the music", "keep playing"), restarting (8 of 24: "restart", "reboot"). Nothing runs. The fast matcher knows "shut down" and "restart the computer", but not "shutdown", "reboot" or "unpause".
+- **Wrong plans sure enough to run:**
+  - balanced3: "kill the sound for now" and "be quiet" → mute; "snap the lock shut" → lock screen; "send me to home please" → press Enter; "send it to sleep permanently" → delete immediately, which voice can't run (keyboard-and-mouse only);
+  - version 2's 22 include volume levels taken as one step ("turn the volume up to seventy" → volume up, 1.00), "make it dark please" → dark mode, "good night" → mute;
+  - balanced4's 9 include "restart" → restart the front app (0.98) and "dim everything to 30" → volume 30.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.
