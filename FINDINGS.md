@@ -777,3 +777,26 @@ Decision D-021 part C. Researched from dataset cards, LICENSE files and papers.
 - **Noise:** 17 fewer lines moved about 20 test sentences, among them battery questions the filter doesn't touch. Between two trainings on nearly the same data, a few sentences either way mean little. What holds across rounds 3 and 4: version 3 turns down far more requests it can't do than version 2, and when it fails it mostly does nothing, where version 2 did the wrong thing ("Turn Bluetooth on" → Bluetooth off; "Turn down the brightness" → volume down).
 - **Decision (the user, 16 Dec):** balanced4 is TellMac's model (`CommandModel.defaultFolder`; version 2 on a Mac that has only that one). The everyday brightness and battery wordings go in the fast matcher, so they no longer depend on the model (T-030).
 - **Round 5: not now** (Claude's recommendation, when the user asked). With this much noise, a round aimed at a few sentences would likely fix them and break others at random. First the fast matcher for common wordings, and real use to show what balanced4 misses. A later round would train two or three copies with different random seeds and average their weights, which cuts this kind of noise.
+
+## F-035 · One build, three models, nine test sets: balanced3 turns down the most and becomes TellMac's model (17 Dec 2026)
+- **What:** version 2, balanced3 and balanced4 scored with the same build: the fast matcher with the everyday wordings (T-030, T-031), the unit check and scorer (T-032), and OVOS's test file as a ninth set (T-033). In brackets: wrong plans sure enough (95%) to run without asking.
+
+  | Set | v2 | balanced3 | balanced4 |
+  |---|---|---|---|
+  | held-out | 26 / 32 (0) | 26 (0) | 26 (0) |
+  | cases | **25** / 29 (0) | 21 (1) | 23 (0) |
+  | fresh | 54 / 58 (1) | 57 (0) | **58** (0) |
+  | public | 153 / 182 (3) | **166** (2) | 158 (1) |
+  | compound | **51** / 51 | **51** | **51** |
+  | compound2 (blind) | 38 / 42 (1) | **40** (0) | **40** (0) |
+  | our six sets | 347 / 394 (5) | **361** (3) | 356 (**1**) |
+  | nearmiss (blind) | 42 / 53 (0) | **50** (0) | **50** (0) |
+  | MASSIVE test | 2,572 / 2,655 (10) | **2,621** (**3**) | 2,598 (7) |
+  | OVOS test | 1,201 / 1,385 (22) | **1,245** (**5**) | 1,201 (9) |
+  | wrong plans, any confidence, all sets | 274 | **95** | 199 |
+- **Why balanced3 now:** with the everyday brightness and battery wordings in the fast matcher, the misses that made balanced4 the choice (F-034) mostly go to the matcher. Balanced3 is ahead on the two large sets never trained on (MASSIVE and OVOS, 4,040 requests), and makes half as many wrong plans as balanced4 and a third as many as version 2. Balanced4 is ahead on cases (23 against 21) and fresh (58 against 57), and has the fewest wrong plans sure enough to run on our six sets (1 against 3).
+- **Balanced3 against balanced4:**
+  - right only for balanced3: "Lock the front door" (balanced4: lock screen, 1.00, without asking), "Take a selfie", "Delete", "Read my messages", "Create a note", "Look up nutrition", "shut everything up" → mute;
+  - right only for balanced4: "play some music", "put chrome on the left and safari on the right", "Show me network settings" (balanced3: no plan); on OVOS balanced3 says nothing to more real commands (133 of 248 against 141), shutting down most of all (T-033).
+- **Decision (17 Dec):** the user asked which would be better; on Claude's recommendation balanced3 is TellMac's model (`CommandModel.defaultFolder`, one line to change back). "turn up the brightness a bit" and "Increase my screen's brightness" now go to the fast matcher too (T-034).
+- **As TellMac's model, with those two wordings:** our six sets **363** / 394 (3), nearmiss 50, MASSIVE 2,621 (3), OVOS 1,245 (5).

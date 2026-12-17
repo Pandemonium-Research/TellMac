@@ -39,6 +39,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-031 | Everyday volume, saving and help wording in the fast matcher | Unit tests + all test sets | 16 Dec 2026 | ✅ "save my work" and "What can you do?" right (held-out 26, public 158); nothing lost; not yet run live |
 | T-032 | Values said in another unit; the refused plan named; numbers in the scorer | Unit tests + all test sets | 17 Dec 2026 | ✅ "two hours" as 2 minutes refused; no test sentence changed; scorer: "two" = 2 |
 | T-033 | OVOS's test file as another test set | 1,385 voice-assistant requests never trained on | 17 Dec 2026 | ✅ Balanced3 1,245, balanced4 and version 2 1,201; the fast matcher misreads some noisy requests |
+| T-034 | Balanced3 as TellMac's model; two more brightness wordings | Unit tests + all nine test sets | 17 Dec 2026 | ✅ Six sets 363 / 394, MASSIVE 2,621, OVOS 1,245; nothing lost; not yet run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -776,6 +777,12 @@ Recorded without the names in the log.
   - balanced3: "kill the sound for now" and "be quiet" → mute; "snap the lock shut" → lock screen; "send me to home please" → press Enter; "send it to sleep permanently" → delete immediately, which voice can't run (keyboard-and-mouse only);
   - version 2's 22 include volume levels taken as one step ("turn the volume up to seventy" → volume up, 1.00), "make it dark please" → dark mode, "good night" → mute;
   - balanced4's 9 include "restart" → restart the front app (0.98) and "dim everything to 30" → volume 30.
+
+## T-034 · Balanced3 as TellMac's model; two more brightness wordings (17 Dec 2026)
+- **Change:** TellMac loads balanced3 (F-035). Two brightness wordings balanced3 missed go to the fast matcher: "screen's" or "display's" before "brightness", and "a bit" or "a little" after it ("turn up the brightness a bit", "Increase my screen's brightness").
+- **Loaded model:** with no `TELLMAC_MODEL`, "Lock the front door." gets no plan (balanced3); balanced4 would lock the screen.
+- **Unit tests:** 66 pass, with 3 new phrasings.
+- **Effect,** balanced3 with the same build before and after: held-out 26 → **27** and public 166 → **167** (those two sentences, both chosen from these misses); nothing else changed. Our six sets **363** / 394 (3 wrong plans sure enough to run), nearmiss 50 / 53, MASSIVE 2,621 / 2,655 (3), OVOS 1,245 / 1,385 (5).
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

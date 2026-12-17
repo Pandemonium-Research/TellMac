@@ -26,7 +26,7 @@ swift build -c release                                            # about 2.5 mi
 
 Then hold ⌥Space and say "open Safari", or just say "Hey Mac, open Safari".
 
-- **The command model** isn't in this repo. Sentences TellMac doesn't know need it. TellMac uses version 3 (`tellmac-functiongemma-v3-balanced4-8bit`): its data and its training on a free Colab T4 (about 45 minutes) are in [training/README.md](../training/README.md#version-3-d-021-part-c-training). Version 2 is quicker to make, with the steps in the same file: a Python setup, about 1.3 GB of downloads, and about 15 minutes of training on an M3. TellMac uses it when version 3 isn't there. Both are kept in `~/Library/Caches/TellMac/models`. Without either, `listen` says so, and known phrases still work.
+- **The command model** isn't in this repo. Sentences TellMac doesn't know need it. TellMac uses version 3 (`tellmac-functiongemma-v3-balanced3-8bit`): its data and its training on a free Colab T4 (about 45 minutes) are in [training/README.md](../training/README.md#version-3-d-021-part-c-training). Version 2 is quicker to make, with the steps in the same file: a Python setup, about 1.3 GB of downloads, and about 15 minutes of training on an M3. TellMac uses it when version 3 isn't there. Both are kept in `~/Library/Caches/TellMac/models`. Without either, `listen` says so, and known phrases still work.
 - **A debug build** (`swift build`) works too, but the model runs 3–4 times slower in it.
 
 ### Every command
@@ -114,8 +114,9 @@ The rules are in [DECISIONS.md](../DECISIONS.md) D-007 and in `Sources/TellMacCo
 |---|---|---|
 | Speech to text: 32 commands in a real voice | 32 right, 63 ms each, 28 MB (Apple SpeechTranscriber, chosen from 8 engines compared) | [FINDINGS](../FINDINGS.md) F-011 |
 | From letting go of ⌥Space to the command starting | about 50–130 ms, for phrases TellMac knows | [TESTS](../TESTS.md) T-009 |
-| People's own wording: 58 published requests, none seen in training | 58 right (version 2: 54) | F-034 |
-| Everyday requests TellMac can't do: 2,655 from Amazon's MASSIVE test set | a wrong command picked 1.5% of the time (version 2: 3.0%); 8 of those would have run without asking (version 2: 10) | F-034 |
+| People's own wording: 58 published requests, none seen in training | 57 right (version 2: 54) | F-035 |
+| Everyday requests TellMac can't do: 2,655 from Amazon's MASSIVE test set | a wrong command picked 0.8% of the time (version 2: 3.0%); 3 of those would have run without asking (version 2: 10) | F-035 |
+| Requests to a voice assistant: 1,385 from OVOS's test set, never trained on | 1,245 right (version 2: 1,201); 5 wrong plans would have run without asking (version 2: 22) | T-033, F-035 |
 | The command model | about 60 ms per sentence; 304 MB on disk; trained on a free Colab T4 in about 45 minutes | F-018, F-034 |
 | Wake words | 12 of 12 heard; nothing triggered in 144 s of everyday speech (macOS's voices) | T-012 |
 
@@ -134,7 +135,7 @@ All of this was measured on one Mac (Apple M3, 8 GB, macOS 27.2) in a quiet room
 - **Part 3, done so far** (DECISIONS D-008 to D-018):
   - listening with the key, wake words and conversation mode;
   - typing and clicking;
-  - the command model (version 3 since 16 Dec 2026, F-034);
+  - the command model (version 3 since 16 Dec 2026, F-034, F-035);
   - the pill's design pass.
 - **Next:**
   - TellMac.app in the menu bar, and a .dmg;

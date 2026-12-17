@@ -228,11 +228,11 @@
     {"id": "mic-unmute", "group": "sound", "title": "Unmute the microphone", "say": ["unmute [the] (mic|microphone)"],
      "run": {"kind": "builtin", "op": "mic-unmute"}, "safety": "run", "status": "verified", "sources": ["RS"]},
 
-    {"id": "brightness-up", "group": "display", "title": "Brightness up (brighter screen)", "say": ["brighter", "[turn] [the] brightness up", "(turn up|increase|raise) [the|my] [screen|display] brightness",
+    {"id": "brightness-up", "group": "display", "title": "Brightness up (brighter screen)", "say": ["brighter", "[turn] [the] brightness up", "(turn up|increase|raise) [the|my] [screen|display|screen's|display's] brightness [a bit|a little]",
      "[make] [the|my] (screen|display) brighter", "brighten [up] [the|my] (screen|display)", "more brightness", "[the|my] (screen|display) is too (dark|dim)"],
      "run": {"kind": "media", "key": "brightness-up"}, "safety": "run", "status": "verified", "sources": ["RS", "RE"],
      "note": "Built-in display: one step is 1/16 (F-009). External displays not tried."},
-    {"id": "brightness-down", "group": "display", "title": "Brightness down (dimmer screen)", "say": ["dimmer", "[turn] [the] brightness down", "(turn down|decrease|lower|reduce) [the|my] [screen|display] brightness",
+    {"id": "brightness-down", "group": "display", "title": "Brightness down (dimmer screen)", "say": ["dimmer", "[turn] [the] brightness down", "(turn down|decrease|lower|reduce) [the|my] [screen|display|screen's|display's] brightness [a bit|a little]",
      "dim [the|my] (screen|display)", "[make] [the|my] (screen|display) (dimmer|darker)", "less brightness", "[the|my] (screen|display) is too bright"],
      "run": {"kind": "media", "key": "brightness-down"}, "safety": "run", "status": "verified", "sources": ["RS", "RE"]},
     {"id": "dark-mode-on", "group": "display", "title": "Dark mode on (dark colours)", "say": ["dark mode [on]", "turn on dark mode"],

@@ -134,6 +134,9 @@ import AppKit
         ("what's my battery at", "battery"),
         ("how much charge is left", "battery"),
         ("how much battery do I have left", "battery"),
+        ("turn up the brightness a bit", "brightness-up"),
+        ("increase my screen's brightness", "brightness-up"),
+        ("lower the brightness a little", "brightness-down"),
         // Everyday volume, saving and help wording (T-031):
         ("turn up the volume", "volume-up"),
         ("increase the volume", "volume-up"),

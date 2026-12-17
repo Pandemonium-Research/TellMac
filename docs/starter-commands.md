@@ -125,7 +125,7 @@ Rules for commands found automatically, such as menu items:
 ## 6. Display
 | Command | Say | How | Safety | Seen in |
 |---|---|---|---|---|
-| Brightness up / down | brighter\|dimmer, brightness up\|down, turn up\|down the brightness, increase\|lower the screen brightness, dim the screen, the screen is too dark\|bright (T-030) | brightness key event ✅ built-in display (external not tried) | run | RS RE |
+| Brightness up / down | brighter\|dimmer, brightness up\|down, turn up\|down the brightness, increase\|lower the screen brightness, dim the screen, the screen is too dark\|bright, … brightness a bit (T-030, T-034) | brightness key event ✅ built-in display (external not tried) | run | RS RE |
 | Dark mode | dark mode [on\|off]\|light mode\|toggle dark mode | Control Center switch ✅ (no System Events permission needed) | run | VC Ra RS In |
 | Night Shift | night shift on\|off | private `CBBlueLightClient` ✅ | run | RS RE |
 | Turn off the displays | turn off [the] screen\|sleep displays | `sh pmset displaysleepnow` | run | Ra Al |

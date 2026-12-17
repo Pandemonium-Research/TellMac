@@ -69,12 +69,12 @@ public struct ModelAnswer: Sendable {
 }
 
 public final class CommandModel: @unchecked Sendable {
-    /// Version 3, set balanced4 (D-021 part C, F-034), since 16 Dec 2026; version 2 (D-015, T-014) on a Mac that has
+    /// Version 3, set balanced3 (D-021 part C, F-035), since 17 Dec 2026; version 2 (D-015, T-014) on a Mac that has
     /// only that one. `TELLMAC_MODEL=<folder>` loads another, for comparing trained models.
     public static let defaultFolder: URL = {
         if let folder = ProcessInfo.processInfo.environment["TELLMAC_MODEL"] { return URL(fileURLWithPath: folder) }
         let models = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/TellMac/models")
-        let v3 = models.appendingPathComponent("tellmac-functiongemma-v3-balanced4-8bit")
+        let v3 = models.appendingPathComponent("tellmac-functiongemma-v3-balanced3-8bit")
         let v2 = models.appendingPathComponent("tellmac-functiongemma-v2-8bit")
         let has = { (folder: URL) in FileManager.default.fileExists(atPath: folder.path) }
         return !has(v3) && has(v2) ? v2 : v3
