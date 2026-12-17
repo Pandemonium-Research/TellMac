@@ -40,6 +40,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-032 | Values said in another unit; the refused plan named; numbers in the scorer | Unit tests + all test sets | 17 Dec 2026 | ✅ "two hours" as 2 minutes refused; no test sentence changed; scorer: "two" = 2 |
 | T-033 | OVOS's test file as another test set | 1,385 voice-assistant requests never trained on | 17 Dec 2026 | ✅ Balanced3 1,245, balanced4 and version 2 1,201; the fast matcher misreads some noisy requests |
 | T-034 | Balanced3 as TellMac's model; two more brightness wordings | Unit tests + all nine test sets | 17 Dec 2026 | ✅ Six sets 363 / 394, MASSIVE 2,621, OVOS 1,245; nothing lost; not yet run live |
+| T-035 | Balanced3 and the new wordings live, the user's tenth test | `tellmac listen --wake`, conversation mode | 17 Dec 2026 | ⚠️ Nothing wrong ran; 7 real requests got no plan (brightness and volume with "a little", "pull up", "thank you so much"); feedback on help and simple replies |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -783,6 +784,28 @@ Recorded without the names in the log.
 - **Loaded model:** with no `TELLMAC_MODEL`, "Lock the front door." gets no plan (balanced3); balanced4 would lock the screen.
 - **Unit tests:** 66 pass, with 3 new phrasings.
 - **Effect,** balanced3 with the same build before and after: held-out 26 → **27** and public 166 → **167** (those two sentences, both chosen from these misses); nothing else changed. Our six sets **363** / 394 (3 wrong plans sure enough to run), nearmiss 50 / 53, MASSIVE 2,621 / 2,655 (3), OVOS 1,245 / 1,385 (5).
+
+## T-035 · Balanced3 and the new wordings live, the user's tenth test (17 Dec 2026)
+Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode. Recorded without the chat name or the people's names heard.
+- **Worked:**
+  - the fast matcher: "Turn up the volume", "Turn it down", "Can you turn the brightness up?", "What's my battery at?", "What can you do?", "Open the calculator", "Close WhatsApp, then open WhatsApp" (two steps), "Click on <a label> and then escape" (a loose name match, then Escape), "That's it, thank you";
+  - balanced3, asked on the pill and confirmed: "Make it a bit quieter please?" (volume down, 88%), "Make it a little louder." (volume up, 70%), "Get me to GitHub, please." (github.com, 72%), "Exit WhatsApp" (quit, 92%);
+  - balanced3, asked and rightly not confirmed: "Turn it down a little." → scroll down (65%; the user meant brightness), "Better shows me battery wow." → battery (77%);
+  - **no command, rightly:** the weather, a reminder, "can you hear me?", and 7 sentences of the user talking to someone else while conversation mode was on. None of them ran anything;
+  - from letting go to the command starting: 34–106 ms through the fast matcher, 330–675 ms through the model; 0.9–2.4 s from the wake word.
+- **Missed (no plan, nothing done):**
+  - "Can you turn the brightness up a bit?", "Turn down the brightness a little bit.", "Turn the brightness down a little." (model 49%): the fast matcher has "a bit" and "a little" only in "turn up the brightness …", not in "turn the brightness up …", and no "a little bit";
+  - "Turn the brightness down, <a misheard word>.": the comma fallback tries only the last parts;
+  - "A little louder?" and, from the matcher, "Make it a little louder.": "louder" and "make it louder" are phrases, but not with "a little";
+  - "Pull up the calculator for me.": no "pull up {app}";
+  - "Okay, that's it. thank you so much.": no "thank you so much", and the last-sentence fallback tried only "thank you so much";
+  - "Exit WhatsApp" needed the model: no "exit {app}".
+- **Ran from a mishearing:** "Better." → battery, through the matcher's tolerance for small mishearings. Harmless here; a one-word request matched this loosely could be another command.
+- **The first model request took 1,870 ms;** later ones 100–220 ms. The model is loaded at start but not run until the first request.
+- **The user's feedback, said during the test:**
+  - the help answer should be written better (it prints every phrase pattern, brackets and all);
+  - simple exchanges such as "are you active?", "can you hear me?", "are you working?" should get an answer;
+  - "the transcript" isn't working very well (not yet clear which part).
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

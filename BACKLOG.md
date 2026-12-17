@@ -84,7 +84,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - C (model version 3) done for now: five trainings on Colab (F-032 to F-034); balanced3 is TellMac's model since 17 Dec 2026 (balanced4 from 16 Dec; D-021, F-035). Model plans with made-up values aren't offered (T-029); the everyday brightness and battery wordings are in the fast matcher (T-030).
   - Next, for the user to pick:
     - done: the everyday wordings for volume ("turn up the volume", "make it louder"), saving ("save my work") and help ("what can you do") are in the fast matcher (T-031);
-    - note what balanced3 misses in real use;
+    - done: balanced3 in real use (T-035): nothing wrong ran; the misses were wordings with "a little", "pull up", "exit" and "thank you so much";
     - done: OVOS's test file is a test set (T-033);
     - the fast matcher misreads some noisy requests: "kite weather" → quit the Weather app, "clock 90 seconds for me" → click a button (T-033);
     - wordings the fast matcher doesn't know: "shutdown", "reboot", "unpause", "mute the system" (T-033; restart and shut down always ask first), "keep my mac awake" and "for an hour" (only "keep the mac awake for {n} minutes", T-032);
