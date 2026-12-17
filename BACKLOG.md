@@ -66,7 +66,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - **Sooner than planned:** Raycast's default hotkey is ⌥Space (F-026), and the marketing session recalls ChatGPT's Mac app using ⌥Space for its chat bar (not yet checked). Either installed would clash with TellMac's talk key. The setup's "press it to test" step (D-019) should notice a clash and offer another key.
 - **Configurable wake words** (D-014): "TellMac" and "Hey Mac" first.
 - **Fewer wrong actions when nothing fits** (F-015, public set): more varied "no command" training (music and Mac-info questions, Voice Control commands), then test on a new unseen set. Also two matcher rules: "show {app}" shouldn't take Voice Control's "show numbers"; "find {text}" shouldn't take requests like "find me a good restaurant".
-- **TellMac.app and a .dmg** (D-014): menu-bar app with its own permissions; signing (a stable self-signed identity for this Mac; Developer ID and notarization to share it).
+- **TellMac.app and a .dmg** (D-014, D-023, started 17 Dec 2026): a menu-bar app with its own permissions and the first-run setup (D-019), self-signed, the model downloaded from Hugging Face at setup. Steps: shared code, the app, the setup window, signing and the .dmg. Developer ID and notarization later, to share it widely.
 - **Done (D-017): the pill design pass,** with all five ideas (T-017), plus heard words and live words (two styles). Next:
   - the user watches `tellmac panel-demo` and a real session;
   - check that live words don't slow the time from the end of speech to the text;
@@ -95,7 +95,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
       - the first model request in a session took 1.9 s although the model is warmed up when it loads; cause not found.
     - done: the made-up-value check reads values said in another unit ("an hour" as 60 minutes) and refuses wrong units (T-032);
     - if training again: with the requests that reach the model in real use and fail (from the user's use, with their OK), and two or three copies with different random seeds, averaged, since two trainings on nearly the same data differ by about 20 test sentences (F-034, F-037).
-- **First-run setup (D-019, proposed 13 Dec 2026):** six steps, pictured in docs/images/setup/, waiting for the user's OK. It's built as part of TellMac.app. Light and dark, following the system (the user, 17 Dec 2026). Still open: the free self-signed .dmg or a Developer ID ($99 a year); the free routes are in F-036.
+- **First-run setup (D-019, approved 17 Dec 2026):** six steps, pictured in docs/images/setup/, built as part of TellMac.app's first version (D-023). Light and dark, following the system (the user, 17 Dec 2026). Signing: self-signed for now (D-023, F-036).
   - Restyled in the brand on 13 Dec 2026 (D-020): orange buttons and current step, the icon on the welcome step, and a light-grey backdrop for the pictures.
 - **Brand (D-020, done 13 Dec 2026):** the icon, mark, colours and rules are in [docs/brand/](docs/brand/). Next:
   - TellMac.app uses `docs/brand/AppIcon.icns` and the menu-bar template `MenuBarIconTemplate.png`, with the packaging work;

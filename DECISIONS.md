@@ -306,7 +306,7 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - **"Escape" on its own** presses Escape.
   - **Look again (F-025):** when a window shows almost nothing to Accessibility (4 items or fewer), TellMac switches on what makes apps built on Chrome's engine fill it in (AXManualAccessibility, AXEnhancedUserInterface), waits 0.8 s and looks again. This also applies to finding text fields. Window moves switch AXEnhancedUserInterface off while they run, as Rectangle does, because with it on these apps fight the move.
 
-## D-019 · First-run setup (proposed 13 Dec 2026, waiting for the user)
+## D-019 · First-run setup (proposed 13 Dec 2026; approved 17 Dec 2026)
 - **The user:** "apps like raycast hv … setup pages … can we do that". The research is FINDINGS F-026.
 - **Six steps,** in the pill's dark style; pictures in [docs/images/setup/](docs/images/setup/) (`tellmac setup-preview`):
   1. **Welcome:** the pill showing live words, the tagline, "Setup takes about 2 minutes".
@@ -324,7 +324,8 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Built so far:** only the screens as pictures (`Sources/TellMacCore/SetupViews.swift`, drawn with shapes so pictures and app match). They become the real window in TellMac.app.
 - **The user's answers (17 Dec 2026):**
   - light and dark, following the system's setting ("both"); the pictures are dark only so far;
-  - signing: the user asked whether there's a way around the $99; the free routes and their limits are in FINDINGS F-036. Not decided yet.
+  - signing: the user asked whether there's a way around the $99; the free routes and their limits are in FINDINGS F-036. Then: self-signed for now (D-023).
+  - building it: the user chose "setup screens from the start": TellMac.app's first version has this setup (D-023).
 
 ## D-020 · Brand: two quote marks, black and Signal orange
 - **Date:** 13 Dec 2026 · **Decided by:** the user ("sure B"; then, about the first near-black: "would a black be better?").
@@ -403,6 +404,20 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **The help answer** (the user chose a short pill and the full list): "what can you do" shows "Try “open Safari”, “turn it up”, “put it on the left”" on the pill. The terminal lists every command as a plain example sentence, by group ("Sound: turn the volume up a bit · mute the sound · …"), the same examples as `tellmac samples`. Before, it printed every phrase pattern, brackets and all.
 - **Simple replies** (Claude's recommendation): "are you there?", "can you hear me?", "are you working?", "is this working?", "hello" → "Yes, I'm listening." on the pill; nothing else runs. "Thanks" still ends conversation mode.
 - **Misheard words** ("the transcript isn't working very well": the user meant words heard wrong, such as "TellMac" heard as a name and "better" read as battery): not changed yet; the options are in BACKLOG.
+
+## D-023 · TellMac.app and its .dmg (17 Dec 2026)
+- **Decided by the user,** from Claude's options:
+  - **Order:** the first-run setup (D-019) from the start, then signing and the .dmg.
+  - **Signing:** self-signed for now (F-036). A code-signing certificate goes in the user's login keychain, added with the user's OK at that step. It keeps the Microphone and Accessibility permissions across rebuilds. A Developer ID comes later, for sharing widely.
+  - **The command model:** downloaded at setup from Hugging Face, rather than put inside the app. The user: "if we train better model we could republish if on hf". The .dmg is about 30 MB instead of 330 MB, and a better model needs only a new upload.
+    - Publishing the model needs the user's OK at that step: a public repository under the user's account, with a model card carrying Gemma's licence notice and the training-data credits. Until then the app uses the copy in `~/Library/Caches/TellMac/models`.
+    - Checking for a newer model happens only when the user asks.
+    - The README's privacy line ("TellMac makes no network requests of its own") changes when the download is built: the model download will be its one request.
+- **Plan (Claude):**
+  1. **Shared code:** the listening session moves from the `tellmac` tool into a library (`TellMacListen`) used by both. `tellmac listen` keeps its options and terminal output.
+  2. **TellMac.app:** a menu-bar app, with no Dock icon and the brand's icon and menu-bar template. Its menu: listening on or off, conversation mode, setup, quit. `scripts/make-app.sh` builds and assembles it with SwiftPM, so there's no Xcode project.
+  3. **The first-run setup window,** live, light and dark (D-019).
+  4. **Self-signed signing, then the .dmg** (`hdiutil`, part of macOS).
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
