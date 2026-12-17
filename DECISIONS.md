@@ -393,6 +393,7 @@ One entry per decision: what was decided, by whom, why, and what else was consid
     - The user's own logs are never used.
   - **Result (16 Dec 2026):** after five trainings (F-032 to F-034), the balanced set with 40% "nothing fits", near misses, and no "nothing fits" lines that are screen-brightness or sound commands (`balanced4`) is TellMac's model (the user: "do 1 sure"). It turns down far more requests it can't do than version 2, and when it fails it mostly does nothing. The everyday brightness and battery wordings moved to the fast matcher (T-030). No fifth round for now: training noise is about as large as the last changes (F-034).
   - **Changed (17 Dec 2026):** TellMac's model is `balanced3`. With the everyday wordings in the fast matcher (T-030, T-031), it is ahead on the large sets never trained on (MASSIVE, and OVOS's test file) and makes the fewest wrong plans (F-035). The user asked which would be better and went with Claude's recommendation.
+  - **Kept (17 Dec 2026):** after the live test (T-035) Claude first suggested balanced4, then, with the test's wordings in the fast matcher (T-036), recommended keeping balanced3: the two are level on real requests, and balanced3 makes half the wrong plans on everything else (F-037). The user: "ok".
 
 ## D-022 · After the tenth live test: "it", the help answer, simple replies (17 Dec 2026)
 - **Decided by the user,** from Claude's options after the live test (T-035).
