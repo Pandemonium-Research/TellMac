@@ -399,6 +399,9 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **"It" follows the last thing changed** (Claude's recommendation): within 30 s of a brightness change, "turn it up / down [a little]" changes the brightness. Otherwise, and whenever the sound is named ("make it louder", "turn the volume down"), it means the volume.
   - Why: in T-035 the user said "Can you turn the brightness up?", then "Turn it down a little", meaning the brightness; the model guessed scroll down.
   - Built: `Matcher.itMeans` and the last change in `tellmac listen` (volume or brightness, and when). Unit test: `itFollowsTheLastChange` (T-037). Not yet tried live.
+- **The help answer** (the user chose a short pill and the full list): "what can you do" shows "Try “open Safari”, “turn it up”, “put it on the left”" on the pill. The terminal lists every command as a plain example sentence, by group ("Sound: turn the volume up a bit · mute the sound · …"), the same examples as `tellmac samples`. Before, it printed every phrase pattern, brackets and all.
+- **Simple replies** (Claude's recommendation): "are you there?", "can you hear me?", "are you working?", "is this working?", "hello" → "Yes, I'm listening." on the pill; nothing else runs. "Thanks" still ends conversation mode.
+- **Misheard words** ("the transcript isn't working very well": the user meant words heard wrong, such as "TellMac" heard as a name and "better" read as battery): not changed yet; the options are in BACKLOG.
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.

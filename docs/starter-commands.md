@@ -216,7 +216,8 @@ Rules for commands found automatically, such as menu items:
 ## 14. TellMac itself
 | Command | Say | Safety | Seen in |
 |---|---|---|---|
-| Help | what can i say\|show commands, what can you do, list all commands (T-031) | run | VC Ta |
+| Help | what can i say\|show commands, what can you do, list all commands (T-031); a short line on the pill, every command as a plain example in the terminal (D-022) | run | VC Ta |
+| Are you there? | are you there\|active\|working, can you hear me, is this working, hello → "Yes, I'm listening." (D-022) | run | |
 | Stop / start listening | stop\|start listening | run | VC |
 | Repeat | repeat that\|do that again | run | VC |
 | Cancel | cancel\|never mind | run | |

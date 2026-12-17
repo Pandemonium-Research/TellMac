@@ -494,6 +494,8 @@
      "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "verified", "sources": [], "note": "Handled by tellmac listen (D-015): everything heard is a command, no wake word, until turned off or a minute passes with no command."},
     {"id": "end-conversation", "group": "tellmac", "title": "Conversation mode off", "say": ["that's (all|it) [thanks|thank you [so much|very much]]", "(thanks|thank you [so much|very much]) [that's all|that's it]", "we're done", "(stop|end|turn off) conversation mode"],
      "run": {"kind": "builtin", "op": "not-built"}, "safety": "run", "status": "verified", "sources": [], "note": "Handled by tellmac listen (D-015)."},
+    {"id": "are-you-there", "group": "tellmac", "title": "Are you there?", "say": ["are you (there|here|active|working|listening|on|awake|ready)", "are you still (there|here|listening|on)", "can you hear me [now]", "do you hear me", "is (this|it|tellmac) (working|on)", "(hello|hi) [there|tellmac|mac]"],
+     "run": {"kind": "builtin", "op": "are-you-there"}, "safety": "run", "status": "verified", "sources": [], "note": "Answers \"Yes, I'm listening.\" on the panel; nothing else runs (the user, 17 Dec 2026)."},
     {"id": "repeat", "group": "tellmac", "title": "Repeat", "say": ["repeat that", "do that again", "again"],
      "run": {"kind": "builtin", "op": "repeat"}, "safety": "run", "status": "verified", "sources": ["VC"],
      "note": "Runs the last command again; a confirm-level command asks again."},

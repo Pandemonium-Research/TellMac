@@ -26,7 +26,7 @@ enum Builtins {
         "scroll-down", "scroll-up", "scroll-top", "scroll-bottom",
         "wifi-on", "wifi-off", "network-info", "battery", "vpn-connect", "vpn-disconnect", "keep-awake", "stop-keep-awake",
         // editing, TellMac
-        "clear-clipboard", "help", "repeat", "note",
+        "clear-clipboard", "help", "are-you-there", "repeat", "note",
         // planned; they say so when run
         "not-built",
     ]
@@ -396,10 +396,18 @@ enum Builtins {
             NSPasteboard.general.clearContents()
             say("Clipboard cleared.")
         case "help":
+            // The pill shows the first line; the terminal lists every command as a plain example sentence
+            // (the user, 17 Dec 2026: "the help question should be written a little better").
+            var example: [String: String] = [:]
+            for sample in Samples.all(runner.catalog) where example[sample.commandID] == nil { example[sample.commandID] = sample.text }
+            var lines = ["Try “open Safari”, “turn it up”, “put it on the left”"]
             for group in runner.catalog.groupOrder {
-                let phrases = runner.catalog.commands.filter { $0.group == group }.compactMap { $0.say.first }
-                say("\(group): " + phrases.joined(separator: "; "))
+                let examples = runner.catalog.commands.filter { $0.group == group && $0.status != .later }.compactMap { example[$0.id] }
+                if !examples.isEmpty { lines.append(Self.groupTitle(group) + ": " + examples.joined(separator: " · ")) }
             }
+            say(lines.joined(separator: "\n  "))
+        case "are-you-there":
+            say("Yes, I'm listening.")
         case "repeat":
             guard let last = State.load().last, let c = runner.catalog.command(last.id) else { throw RunError.notFound("nothing to repeat yet") }
             try runner.run(c, slots: last.slots)  // the same safety level applies again
@@ -413,6 +421,11 @@ enum Builtins {
     }
 
     // MARK: Helpers
+
+    /// A command group's name for people: "Sound", "Settings and Shortcuts".
+    static func groupTitle(_ group: String) -> String {
+        ["found": "Settings and Shortcuts", "tellmac": "TellMac"][group] ?? group.prefix(1).uppercased() + group.dropFirst()
+    }
 
     static func quitAllTargets(exceptFront: Bool) -> [NSRunningApplication] {
         let front = AX.frontApp()?.processIdentifier

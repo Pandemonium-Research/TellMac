@@ -170,6 +170,10 @@ import AppKit
         ("mute the system", "mute"),
         ("show me my downloads", "open-downloads"),
         ("make this window take up the whole screen", "fill-screen"),
+        // Simple exchanges get a reply (T-036):
+        ("are you there", "are-you-there"),
+        ("can you hear me", "are-you-there"),
+        ("is this working", "are-you-there"),
     ])
     func matches(text: String, id: String) {
         #expect(match(text)?.command.id == id, "\(text)")
@@ -203,7 +207,7 @@ import AppKit
         #expect(Matcher.changes("open-app") == nil)
     }
 
-    @Test(arguments: ["hello there", "open nosuchapp", "set the volume to 400", "go to desktop 20", "",
+    @Test(arguments: ["hello there, how was your weekend", "open nosuchapp", "set the volume to 400", "go to desktop 20", "",
                       "Don't close the window", "do not quit safari", "open safari in notes",
                       "dim the lights", "increase the brightness in the room", "turn up the brightness of the lamp",
                       "turn up the volume on the tv", "save this song", "what can you do about the weather",
