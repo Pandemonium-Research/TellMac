@@ -14,3 +14,6 @@ tests/language-benchmark/build/
 
 # Python caches
 __pycache__/
+
+# Editor settings (VS Code's Swift extension writes launch.json)
+.vscode/
