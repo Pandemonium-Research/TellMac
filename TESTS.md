@@ -821,6 +821,11 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
 - **Checked unchanged:** "exit full screen", "exit mission control", "turn off the screen" and "turn the volume up" keep their own commands. "bring up a fresh tab" and "keep my mac awake for a while" match nothing.
 - **Left to the model:** "i'd like to see my downloads".
 - **Unit tests:** 66 pass, with 18 new phrasings, 5 values said another way and 2 sentences that must not match.
+- **Effect on the test sets** (frozen build, same models before and after):
+  - balanced3, TellMac's model: held-out 27 → **28** ("keep my mac awake for an hour"), cases 21 → **22** ("turn the volume all the way down"); our six sets 363 → **365** / 394. The other sets are unchanged in total: nearmiss 50, MASSIVE 2,621;
+  - OVOS stays 1,245: "shutdown" and "power off the computer" are now right, but two requests labelled "nothing" now act. "thank you so much" ends conversation mode, and "pull up my messages" opens Messages. Both are harmless, and the second is arguably right on a Mac;
+  - balanced4: held-out 26 → 27 and cases 23 → 24 (the same two), OVOS 1,201 (plus "unpause the music", minus "thank you so much");
+  - as in T-031, the two test sentences were known misses (T-032) before these phrasings were written.
 
 ## T-037 · The user's answers after the live test: "it", the help answer, simple replies (D-022) (17 Dec 2026)
 - **"It" follows the last thing changed:**

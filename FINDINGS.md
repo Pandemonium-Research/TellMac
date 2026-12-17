@@ -809,3 +809,32 @@ Decision D-021 part C. Researched from dataset cards, LICENSE files and papers.
   - **Building from source** (`swift build`): no warning, since an app built on the Mac isn't quarantined. It suits only developers.
   - **Homebrew isn't a way round it any more.** Homebrew 5 deprecated casks that fail Gatekeeper's checks (not signed and notarized) and the `--no-quarantine` flag, and planned to disable such casks in September 2026 ([Workbrew](https://workbrew.com/blog/what-homebrew-5-0-0-means-for-your-mac-fleet), [Homebrew 6.0.0](https://brew.sh/2026/06/11/homebrew-6.0.0/)). The final state wasn't checked.
 - **Claude's recommendation:** start with the self-signed .dmg and pay only when sharing beyond friends. Only the last signing step changes; the app is the same.
+
+## F-037 · Balanced3 or balanced4, after the live test: level on real requests, balanced3 makes half the wrong plans (17 Dec 2026)
+- **The question** (the user, after T-035): "is model 4 better or 3 then", and "what do u recommend? or do we train better?"
+- **The live test's sentences, before T-036:** the 23 sentences that went to the model, planned again with each model:
+  - real requests: balanced4 **8** of 12 right (6 sure enough to run), balanced3 4;
+  - wrong guesses: 2 each, all asked first (balanced4: "make it a bit quieter please" → window smaller; both: "Better shows me battery wow" → battery);
+  - the user's 10 sentences to someone else: both turned all of them down.
+  - Claude first recommended switching back to balanced4 on this.
+- **After T-036,** 10 of those 12 requests go to the fast matcher. The other two: "Get me to GitHub, please" (both right; balanced4 sure enough to run, balanced3 asks) and "Turn the brightness down, <a misheard word>" (neither gives a plan that would be offered).
+- **All nine sets, with the T-036 build** (wrong plans sure enough to run in brackets):
+
+  | Set | balanced3 | balanced4 |
+  |---|---|---|
+  | held-out (32) | **28** (0) | 27 (0) |
+  | cases (29) | 22 (1) | **24** (0) |
+  | fresh (58) | 57 (0) | **58** (0) |
+  | public (182) | **167** (2) | 158 (1) |
+  | compound (51) | 51 | 51 |
+  | compound2 (42) | 40 (0) | 40 (0) |
+  | our six sets (394) | **365** (3) | 358 (**1**) |
+  | nearmiss (53) | 50 (0) | 50 (0) |
+  | MASSIVE test (2,655) | **2,621** (**3**) | 2,598 (7) |
+  | OVOS test (1,385) | **1,245** (**5**) | 1,201 (9) |
+
+- **Split by what was asked** (all nine sets):
+  - **566 real requests:** balanced3 **417** right, balanced4 **419**. Balanced3 gives no plan more often (111 against 80); balanced4 plans the wrong command more often (67 against 38). Of the 365 left to the model, 218 against 220;
+  - **3,921 requests TellMac can't do:** balanced3 makes **57** wrong plans, balanced4 **133**. Counting the fast matcher's few, which are the same for both, 19 against 26 are sure enough to run.
+- **Recommendation (Claude, revised):** keep balanced3. With the everyday wordings in the fast matcher, the two are level on real requests, and balanced3 makes less than half the wrong plans on everything else. Balanced4's lead in the live test came from wordings the fast matcher now takes.
+- **Training again:** not on the same data. Two trainings on nearly the same data differ by about 20 test sentences (F-034). A better round needs the requests that reach the model in real use and fail; then two or three random seeds, averaged.

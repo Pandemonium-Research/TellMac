@@ -94,7 +94,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
       - a trailing word after a comma that means nothing ("Turn the brightness down, <a misheard word>") stops the whole sentence matching: try the part before it too;
       - the first model request in a session took 1.9 s although the model is warmed up when it loads; cause not found.
     - done: the made-up-value check reads values said in another unit ("an hour" as 60 minutes) and refuses wrong units (T-032);
-    - if training again: two or three copies with different random seeds, averaged, since two trainings on nearly the same data differ by about 20 test sentences (F-034).
+    - if training again: with the requests that reach the model in real use and fail (from the user's use, with their OK), and two or three copies with different random seeds, averaged, since two trainings on nearly the same data differ by about 20 test sentences (F-034, F-037).
 - **First-run setup (D-019, proposed 13 Dec 2026):** six steps, pictured in docs/images/setup/, waiting for the user's OK. It's built as part of TellMac.app. Light and dark, following the system (the user, 17 Dec 2026). Still open: the free self-signed .dmg or a Developer ID ($99 a year); the free routes are in F-036.
   - Restyled in the brand on 13 Dec 2026 (D-020): orange buttons and current step, the icon on the welcome step, and a light-grey backdrop for the pictures.
 - **Brand (D-020, done 13 Dec 2026):** the icon, mark, colours and rules are in [docs/brand/](docs/brand/). Next:
