@@ -800,3 +800,12 @@ Decision D-021 part C. Researched from dataset cards, LICENSE files and papers.
   - right only for balanced4: "play some music", "put chrome on the left and safari on the right", "Show me network settings" (balanced3: no plan); on OVOS balanced3 says nothing to more real commands (133 of 248 against 141), shutting down most of all (T-033).
 - **Decision (17 Dec):** the user asked which would be better; on Claude's recommendation balanced3 is TellMac's model (`CommandModel.defaultFolder`, one line to change back). "turn up the brightness a bit" and "Increase my screen's brightness" now go to the fast matcher too (T-034).
 - **As TellMac's model, with those two wordings:** our six sets **363** / 394 (3), nearmiss 50, MASSIVE 2,621 (3), OVOS 1,245 (5).
+
+## F-036 · Sharing TellMac.app without Apple's $99 a year (17 Dec 2026)
+- **The question** (the user): "no way to get around the 99$?"
+- **No free way to a download that opens without a warning.** Apple's Developer ID and notarization need the Apple Developer Program. Its fee waiver is only for nonprofits, schools and government bodies, not individuals.
+- **The free routes, and their limits:**
+  - **A self-signed .dmg.** It works on this Mac, and Accessibility and Microphone permissions survive updates as long as the signing identity stays the same. Since macOS 15, people who download it can no longer Control-click → Open ([Apple](https://developer.apple.com/news/?id=saqachfa)). They have to try to open it once, then click "Open Anyway" in System Settings → Privacy & Security, once per app.
+  - **Building from source** (`swift build`): no warning, since an app built on the Mac isn't quarantined. It suits only developers.
+  - **Homebrew isn't a way round it any more.** Homebrew 5 deprecated casks that fail Gatekeeper's checks (not signed and notarized) and the `--no-quarantine` flag, and planned to disable such casks in September 2026 ([Workbrew](https://workbrew.com/blog/what-homebrew-5-0-0-means-for-your-mac-fleet), [Homebrew 6.0.0](https://brew.sh/2026/06/11/homebrew-6.0.0/)). The final state wasn't checked.
+- **Claude's recommendation:** start with the self-signed .dmg and pay only when sharing beyond friends. Only the last signing step changes; the app is the same.

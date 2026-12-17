@@ -322,6 +322,9 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   6. **Try it:** three commands ticked off as you say them, open at login (on), and "TellMac lives in the menu bar".
 - **Screen Recording** is asked only when a screenshot command is first used.
 - **Built so far:** only the screens as pictures (`Sources/TellMacCore/SetupViews.swift`, drawn with shapes so pictures and app match). They become the real window in TellMac.app.
+- **The user's answers (17 Dec 2026):**
+  - light and dark, following the system's setting ("both"); the pictures are dark only so far;
+  - signing: the user asked whether there's a way around the $99; the free routes and their limits are in FINDINGS F-036. Not decided yet.
 
 ## D-020 · Brand: two quote marks, black and Signal orange
 - **Date:** 13 Dec 2026 · **Decided by:** the user ("sure B"; then, about the first near-black: "would a black be better?").
