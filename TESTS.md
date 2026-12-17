@@ -849,6 +849,8 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
 ## T-039 · TellMac.app in the menu bar (D-023 step 2) (17 Dec 2026)
 - **Built:** `scripts/make-app.sh` → `dist/TellMac.app`, 46 MB without the model, signed ad hoc with the hardened runtime. `codesign --verify --strict` passes.
 - **Self-test, from inside the app:** the commands bundle and MLX's GPU library are found in `Contents/Resources`; 180 commands; the command model plans "make it a bit quieter please" → volume down (89%).
+- **Runs without Xcode:** the build's links to Swift libraries inside Xcode are removed. The one Swift library it loads, `libswiftCompatibilitySpan`, is part of macOS 26 (`/usr/lib/swift`). `scripts/make-app.sh` fails if the app links any library outside macOS.
+- **Signature:** ad hoc with the hardened runtime (`flags=adhoc,runtime`), entitlements for the microphone and Apple Events only, Apple silicon only (`arm64`; MLX needs it).
 - **Also:** the `tellmac` tool still builds and runs (a spoken "Turn up the volume" → volume up, dry run); unit tests: 67 pass.
 - **Not yet checked:** the app hasn't been opened. Opening it is the user's step, because macOS asks for its permissions on screen: the menu, Pause turning the microphone indicator off, the "Hey Mac" switch, conversation mode, and quitting.
 

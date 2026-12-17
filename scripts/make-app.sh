@@ -22,7 +22,14 @@ BIN="$(swift build -c release --show-bin-path)"
 echo "Assembling dist/TellMac.app…"
 rm -rf dist/TellMac.app
 mkdir -p dist/TellMac.app/Contents/MacOS dist/TellMac.app/Contents/Resources
-cp "$BIN/TellMacApp" dist/TellMac.app/Contents/MacOS/TellMac
+EXE=dist/TellMac.app/Contents/MacOS/TellMac
+cp "$BIN/TellMacApp" "$EXE"
+# The build also looks for Swift's libraries inside Xcode; the app needs only the ones in macOS 26 itself.
+otool -l "$EXE" | awk '/cmd LC_RPATH/ { getline; getline; print $2 }' | while read -r path; do
+  case "$path" in /usr/lib/swift|@loader_path) ;; *) install_name_tool -delete_rpath "$path" "$EXE" 2>/dev/null ;; esac
+done
+others="$(otool -L "$EXE" | tail -n +2 | awk '{ print $1 }' | grep -vE '^(/usr/lib/|/System/Library/|@rpath/libswift)' || true)"
+[ -z "$others" ] || { echo "The app links libraries that aren't part of macOS: $others"; exit 1; }
 # SwiftPM's resource bundles: TellMac's commands, MLX's GPU library, and the tokenizer's and crypto's files.
 for bundle in TellMac_TellMacCore mlx-swift_Cmlx swift-transformers_Hub swift-crypto_Crypto; do
   cp -R "$BIN/$bundle.bundle" dist/TellMac.app/Contents/Resources/

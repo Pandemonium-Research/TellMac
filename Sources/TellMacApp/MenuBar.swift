@@ -28,6 +28,8 @@ final class MenuBar: NSObject, NSMenuDelegate {
     var state = State.starting { didSet { refresh() } }
     var permissionTimer: Timer?
     var levelTimer: Timer?
+    /// macOS's own App control alert is shown once; after that the menu opens System Settings directly.
+    var askedForAppControl = false
 
     override init() {
         super.init()
@@ -53,8 +55,11 @@ final class MenuBar: NSObject, NSMenuDelegate {
     // MARK: Starting
 
     /// Listens once App control (Accessibility) is allowed; until then the menu says what's missing.
+    /// The first time, macOS's alert adds TellMac to the Accessibility list and offers to open System Settings.
     func start() {
-        guard AX.isTrusted(prompt: false) else {
+        let prompt = !askedForAppControl
+        askedForAppControl = true
+        guard AX.isTrusted(prompt: prompt) else {
             state = .needsAppControl
             waitForAppControl()
             return
@@ -102,10 +107,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     // MARK: Actions
 
-    @objc func allowAppControl() {
-        _ = AX.isTrusted(prompt: true)  // adds TellMac to the list and offers to open System Settings
-        Self.openSettings("Privacy_Accessibility")
-    }
+    @objc func allowAppControl() { Self.openSettings("Privacy_Accessibility") }
 
     @objc func openMicrophoneSettings() { Self.openSettings("Privacy_Microphone") }
 
@@ -156,10 +158,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     @objc func showAbout() {
         NSApp.activate()
-        NSApp.orderFrontStandardAboutPanel(options: [
-            .credits: NSAttributedString(string: "Say what you want, and your Mac does it.",
-                                         attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor]),
-        ])
+        NSApp.orderFrontStandardAboutPanel(nil)  // the icon, name, version, and the tagline (Info.plist)
     }
 
     @objc func quit() { NSApp.terminate(nil) }
@@ -175,18 +174,22 @@ final class MenuBar: NSObject, NSMenuDelegate {
         rebuild()
     }
 
+    /// Signal, the brand's one accent (docs/brand): what needs you, and the listening colour.
+    static let signal = NSColor(srgbRed: 1, green: 0x9F / 255, blue: 0x0A / 255, alpha: 1)
+
+    /// The status line. Its dot: green when ready, Signal when TellMac needs you or listens to everything.
     var status: (title: String, detail: String, dot: NSColor) {
         switch state {
         case .starting:
-            return ("Getting ready…", "Preparing the microphone and speech recognition", .systemOrange)
+            return ("Getting ready…", "Preparing the microphone and speech recognition", .systemGray)
         case .needsAppControl:
-            return ("App control is off", "TellMac needs it to press, type and arrange windows", .systemOrange)
+            return ("App control is off", "TellMac needs it to press, type and arrange windows", Self.signal)
         case .needsMicrophone:
-            return ("The microphone is off", "Allow TellMac in Privacy & Security → Microphone", .systemOrange)
+            return ("The microphone is off", "Allow TellMac in Privacy & Security → Microphone", Self.signal)
         case .ready:
+            if session?.conversationOn == true { return ("Listening to everything", "Say “that's all” to stop", Self.signal) }
             let how = settings.wakeWord ? "Hold ⌥Space, or say “Hey Mac, …”" : "Hold ⌥Space and speak"
             let model = session?.modelReady == false ? " · loading the command model" : ""
-            if session?.conversationOn == true { return ("Listening to everything", "Say “that's all” to stop", .systemPurple) }
             return ("Ready", how + model, .systemGreen)
         case .paused:
             return ("Paused", "The microphone is off", .systemGray)

@@ -38,7 +38,8 @@ open dist/TellMac.app
 
 - **Menu bar only,** with no Dock icon. The menu shows TellMac's state, with "Listen for “Hey Mac”", Conversation Mode, Pause Listening (which turns the microphone off), About, and Quit.
 - **It runs the same listening session as `tellmac listen`** (`Sources/TellMacListen`). The command model comes from the same folder.
-- **Its own permissions:** Microphone and Accessibility are asked for TellMac.app itself, separately from Terminal.
+- **Its own permissions:** Microphone and Accessibility are asked for TellMac.app itself, separately from Terminal. At the first launch macOS's App control alert adds it to the Accessibility list; after that, the menu's "Allow App Control…" opens System Settings. Listening starts by itself once it's allowed.
+- **Apple silicon and macOS 26 only,** like the `tellmac` tool. It needs nothing from Xcode.
 - **Signed ad hoc** until the self-signed certificate (D-023 step 4), so macOS asks for the permissions again after each rebuild.
 - **The self-test** (`TellMac.app/Contents/MacOS/TellMac --self-test`) checks that the commands and MLX's GPU library load from inside the app and that the command model answers. It opens no window and asks for nothing.
 - **Nothing unasked is written:** the session's progress lines go to standard output, which nothing keeps when the app is opened from Finder.

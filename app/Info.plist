@@ -34,7 +34,7 @@
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>TellMac turns what you say into text on your Mac, to understand your commands.</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>TellMac asks System Events only to hide the menu bar when you say so.</string>
+	<string>TellMac asks System Events only to hide or show the menu bar, when you say so.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Say what you want, and your Mac does it.</string>
 </dict>
