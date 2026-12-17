@@ -3,6 +3,7 @@
 
 import AppKit
 import TellMacCore
+import TellMacListen
 
 @main
 @MainActor
@@ -98,7 +99,7 @@ struct TellMac {
         case "learned":
             if #available(macOS 26.0, *) {
                 let entries = Learned.all()
-                for e in entries { print("\"\(e.phrase)\"  →  \(PlanCommand.describe(e.steps))") }
+                for e in entries { print("\"\(e.phrase)\"  →  \(StepPlans.describe(e.steps))") }
                 print("\(entries.count) learned sentence\(entries.count == 1 ? "" : "s")")
             }
         case "forget":

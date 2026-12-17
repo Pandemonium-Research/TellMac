@@ -91,7 +91,8 @@ The menu lister from Part 1 is a separate tool:
 - `Sources/TellMacCore/Resources/commands.json`: every command, with its phrases, safety level and test status;
 - `Sources/TellMacCore/`: matching, running, safety, listening, typing, clicking and the pill;
 - `Sources/TellMacModel/`: the command model;
-- `Sources/tellmac/`: the `tellmac` command, including `listen`;
+- `Sources/TellMacListen/`: the listening session (hotkey, wake words, conversation and typing modes, the model's plans), shared by `tellmac listen` and TellMac.app (D-023);
+- `Sources/tellmac/`: the `tellmac` command and its options;
 - `Sources/tellmac-menus/`: the menu lister;
 - `training/`: how the model's training data is made, and the training steps.
 

@@ -37,7 +37,9 @@ let package = Package(
             ],
             path: "Sources/TellMacModel"
         ),
-        .executableTarget(name: "tellmac", dependencies: ["TellMacCore", "TellMacModel"], path: "Sources/tellmac"),
+        // The listening session (D-009 to D-022), shared by the tellmac tool and TellMac.app (D-023).
+        .target(name: "TellMacListen", dependencies: ["TellMacCore", "TellMacModel"], path: "Sources/TellMacListen"),
+        .executableTarget(name: "tellmac", dependencies: ["TellMacCore", "TellMacModel", "TellMacListen"], path: "Sources/tellmac"),
         .testTarget(name: "TellMacCoreTests", dependencies: ["TellMacCore"], path: "tests/TellMacCoreTests"),
     ]
 )

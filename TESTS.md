@@ -43,6 +43,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-035 | Balanced3 and the new wordings live, the user's tenth test | `tellmac listen --wake`, conversation mode | 17 Dec 2026 | ⚠️ Nothing wrong ran; 7 real requests got no plan (brightness and volume with "a little", "pull up", "thank you so much"); feedback on help and simple replies |
 | T-036 | The live test's missed wordings in the fast matcher; values said another way | Unit tests + all nine test sets | 17 Dec 2026 | ✅ "turn the brightness down a little", "pull up {app}", "keep my mac awake for an hour" (60 minutes), "thank you so much" |
 | T-037 | The user's answers after the live test: "it", the help answer, simple replies (D-022) | Unit tests + `tellmac run` | 17 Dec 2026 | ✅ "turn it down" after a brightness change → brightness down; help in plain sentences; "are you there?" answered; not yet run live |
+| T-038 | The listening session moved into a shared library (D-023 step 1) | Unit tests, two scored sets, spoken files | 17 Dec 2026 | ✅ Same results as before the move |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -836,6 +837,13 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
 - **The help answer:** `tellmac run help` prints the pill's line, "Try “open Safari”, “turn it up”, “put it on the left”", then 16 groups of plain example sentences ("Display: a bit brighter · a bit dimmer · dark mode on · …").
 - **Simple replies:** `tellmac run are-you-there` → "Yes, I'm listening."; "are you there", "can you hear me", "is this working" and "hello" match it. "hello there, how was your weekend" still matches nothing.
 - **Unit tests:** 67 pass, with `itFollowsTheLastChange` and three replies. The 30-second window and `tellmac listen`'s part aren't covered by them; none of it has run live yet.
+
+## T-038 · The listening session moved into a shared library (D-023 step 1) (17 Dec 2026)
+- **Change:** `ListenSession` moved from the `tellmac` tool to a new library, `TellMacListen`. Two helpers moved with it: running a plan's steps (`StepPlans`, from `PlanCommand`) and the model's flow for a sentence (`ModelPlans`, from `ModelCommand`). `tellmac listen` keeps its options, its terminal output, and Ctrl-C. Saying "stop listening" with always-on off still quits the tool; TellMac.app will set `onStopListening` to pause instead.
+- **Checked, with the release build:**
+  - unit tests: 67 pass;
+  - `tellmac model-test` on held-out and compound2: every line the same as the run before the move;
+  - spoken files (`say -o`, `tellmac listen --file … --dry-run`): "Turn up the volume" → volume up; "Keep my Mac awake for an hour" → keep-awake, 60 minutes; "Are you there?" → the reply; "Open Safari and put it on the left" → two steps; "Make it a bit quieter, please" → volume down; "Could you make the screen a little dimmer" → nothing with `--file` (it doesn't load the model; in `listen` it goes to the model, F-037).
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.
