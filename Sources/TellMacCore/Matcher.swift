@@ -347,12 +347,20 @@ public final class Matcher: Sendable {
     /// for TextEdit, "washington post" for washingtonpost.com); or when some of the sentence's words mean it on this
     /// Mac: a nickname ("chrome" for Google Chrome), the start of a Settings pane ("privacy"), a number ("seventy").
     /// A device, VPN or Focus name needs only one of its words: "my airpods" for AirPods Pro.
-    public static func unsaidSlots(_ slots: [String: String], in sentence: String, values: SlotValues) -> [String] {
+    /// With the command, a number said in another unit counts too, and one said in the wrong unit doesn't (T-031):
+    /// keep-awake's 60 for "an hour", but not its 2 for "two hours".
+    public static func unsaidSlots(_ slots: [String: String], in sentence: String, values: SlotValues,
+                                   command: String? = nil) -> [String] {
         let words = normalize(sentence)
         let said = Set(words)
         func squash(_ s: String) -> String { s.lowercased().filter { $0.isLetter || $0.isNumber } }
         let squashed = squash(words.filter { $0 != "dot" }.joined())
+        let units = command.map { convertedNumbers($0, in: words) } ?? ([], [])
         return slots.compactMap { slot, value -> String? in
+            if slot == "n", let n = Int(value) {
+                if units.meant.contains(n) { return nil }
+                if units.notMeant.contains(n) { return slot }
+            }
             let v = normalize(value)
             if v.isEmpty || v.allSatisfy(said.contains) { return nil }
             if ["device", "name", "focus"].contains(slot), v.contains(where: { $0.count >= 3 && said.contains($0) }) { return nil }
@@ -379,6 +387,42 @@ public final class Matcher: Sendable {
     }
 
     /// Slots holding a name, said with or without spaces.
+    /// Numbers a sentence says in a command's own unit (T-031). keep-awake counts minutes: "an hour" means 60, "half an
+    /// hour" 30, "an hour and a half" 90, "two hours" 120, and the 2 of "two hours" can't mean 2 minutes. set-volume is
+    /// a percentage: "max" or "all the way up" means 100, "all the way down" 0, "half" 50.
+    static func convertedNumbers(_ command: String, in w: [String]) -> (meant: Set<Int>, notMeant: Set<Int>) {
+        switch command {
+        case "keep-awake":
+            var meant = Set<Int>(), notMeant = Set<Int>()
+            for (i, word) in w.enumerated() where word == "hour" || word == "hours" {
+                if i >= 2, w[i - 2] == "half", ["a", "an"].contains(w[i - 1]) { meant.insert(30); continue }
+                var hours: Double?
+                if i >= 1, ["a", "an"].contains(w[i - 1]) {
+                    hours = 1
+                } else if i >= 4, Array(w[(i - 3)..<i]) == ["and", "a", "half"], let k = Numbers.parse(w[i - 4]) {
+                    hours = Double(k) + 0.5; notMeant.insert(k)  // "one and a half hours"
+                } else {
+                    for length in stride(from: min(3, i), through: 1, by: -1) {
+                        if let k = Numbers.parse(w[(i - length)..<i].joined(separator: " ")) { hours = Double(k); notMeant.insert(k); break }
+                    }
+                }
+                guard var h = hours else { continue }
+                if i + 3 < w.count, Array(w[(i + 1)...(i + 3)]) == ["and", "a", "half"] { h += 0.5 }
+                meant.insert(Int(h * 60))
+            }
+            return (meant, notMeant.subtracting(meant))
+        case "set-volume":
+            let s = " " + w.joined(separator: " ") + " "
+            var meant = Set<Int>()
+            if [" max ", " maximum ", " full ", " all the way up ", " loudest ", " highest "].contains(where: s.contains) { meant.insert(100) }
+            if [" all the way down ", " minimum ", " lowest ", " silent "].contains(where: s.contains) { meant.insert(0) }
+            if s.contains(" half ") { meant.insert(50) }
+            return (meant, [])
+        default:
+            return ([], [])
+        }
+    }
+
     static let namedSlots: Set<String> = ["app", "app1", "app2", "browser", "engine", "pane", "assistant", "shortcut", "folder"]
     /// Slots whose value can differ from the words said: nicknames, pane starts, numbers, keys, positions.
     static let lookedUpSlots: Set<String> = ["app", "app1", "app2", "browser", "pane", "assistant", "key", "index", "ordinal", "n", "site"]

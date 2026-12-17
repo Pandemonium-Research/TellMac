@@ -41,9 +41,9 @@ enum ModelCommand {
         }
         let a = try await model.ask(text)
         // A plan missing a value its command needs can't run, so it isn't offered (T-027).
-        guard complete(a.steps, matcher) else { return ([], a.confidence, "model, incomplete", a.milliseconds) }
+        guard complete(a.steps, matcher) else { return ([], a.confidence, "model, incomplete: " + describe(a.steps), a.milliseconds) }
         // Nor is a plan with a value that wasn't said: a site, app or words the model made up (T-029).
-        guard said(a.steps, in: text, values) else { return ([], a.confidence, "model, made-up value", a.milliseconds) }
+        guard said(a.steps, in: text, values) else { return ([], a.confidence, "model, made-up value: " + describe(a.steps), a.milliseconds) }
         return (a.steps, a.confidence, "model", a.milliseconds)
     }
 
@@ -52,7 +52,13 @@ enum ModelCommand {
     }
 
     static func said(_ steps: [PlanStep], in sentence: String, _ values: SlotValues) -> Bool {
-        steps.allSatisfy { Matcher.unsaidSlots($0.slots, in: sentence, values: values).isEmpty }
+        steps.allSatisfy { Matcher.unsaidSlots($0.slots, in: sentence, values: values, command: $0.commandID).isEmpty }
+    }
+
+    /// A refused plan, for the "how" label: "keep-awake n=10".
+    static func describe(_ steps: [PlanStep]) -> String {
+        steps.map { s in s.commandID + (s.slots.isEmpty ? "" : " " + s.slots.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " ")) }
+            .joined(separator: " > ")
     }
 
     static func loadModel(_ catalog: Catalog) async -> (CommandModel, SlotValues, Double) {
@@ -118,7 +124,12 @@ enum ModelCommand {
                     }
                 }
                 guard id == step.commandID else { return false }
-                return required.allSatisfy { k, v in (step.slots[k] ?? "").lowercased().trimmingCharacters(in: .whitespaces) == v.lowercased() }
+                // Numbers as TellMac runs them: "twenty" is 20 (Runner turns spoken numbers into digits).
+                return required.allSatisfy { k, v in
+                    let got = (step.slots[k] ?? "").lowercased().trimmingCharacters(in: .whitespaces)
+                    if let a = Numbers.parse(got), let b = Numbers.parse(v) { return a == b }
+                    return got == v.lowercased()
+                }
             }
             if !ok { return false }
         }

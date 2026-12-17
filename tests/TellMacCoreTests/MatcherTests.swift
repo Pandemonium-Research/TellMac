@@ -432,9 +432,25 @@ import AppKit
     }
 
     @Test func plansUseValuesThatWereSaid() {
-        func unsaid(_ slots: [String: String], _ sentence: String) -> [String] {
-            Matcher.unsaidSlots(slots, in: sentence, values: MatcherTests.values)
+        func unsaid(_ slots: [String: String], _ sentence: String, _ command: String? = nil) -> [String] {
+            Matcher.unsaidSlots(slots, in: sentence, values: MatcherTests.values, command: command)
         }
+        // Said in the command's own unit (T-031): keep-awake counts minutes, set-volume is a percentage.
+        #expect(unsaid(["n": "60"], "keep my mac awake for an hour", "keep-awake").isEmpty)
+        #expect(unsaid(["n": "30"], "keep the mac awake for half an hour", "keep-awake").isEmpty)
+        #expect(unsaid(["n": "90"], "keep it awake for an hour and a half", "keep-awake").isEmpty)
+        #expect(unsaid(["n": "90"], "keep it awake for one and a half hours", "keep-awake").isEmpty)
+        #expect(unsaid(["n": "120"], "keep my mac awake for two hours", "keep-awake").isEmpty)
+        #expect(unsaid(["n": "20"], "keep my mac awake for twenty minutes", "keep-awake").isEmpty)
+        #expect(unsaid(["n": "100"], "set the volume to max", "set-volume").isEmpty)
+        #expect(unsaid(["n": "0"], "turn the volume all the way down", "set-volume").isEmpty)
+        #expect(unsaid(["n": "50"], "half volume please", "set-volume").isEmpty)
+        // In the wrong unit, made up, or another command's unit.
+        #expect(unsaid(["n": "2"], "keep my mac awake for two hours", "keep-awake") == ["n"])
+        #expect(unsaid(["n": "1"], "keep it awake for one and a half hours", "keep-awake") == ["n"])
+        #expect(unsaid(["n": "10"], "keep my mac awake for an hour", "keep-awake") == ["n"])
+        #expect(unsaid(["n": "60"], "keep my mac awake for an hour") == ["n"])
+        #expect(unsaid(["n": "100"], "set the volume to max", "keep-awake") == ["n"])
         // Made up by the model (T-029).
         #expect(unsaid(["site": "macbook.com"], "Open the website for OSXDaily.com") == ["site"])
         #expect(unsaid(["text": "yester"], "Show me what I was working on yesterday") == ["text"])

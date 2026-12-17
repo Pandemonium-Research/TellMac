@@ -37,6 +37,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-029 | Model plans with made-up values; a blind near-miss test | Unit tests + all test sets + a new near-miss set | 16 Dec 2026 | ✅ 12 made-up plans refused, nothing right lost; near-miss set written before round 3 |
 | T-030 | Everyday brightness and battery wording in the fast matcher; model version 3 in use | Unit tests + all test sets | 16 Dec 2026 | ✅ Battery questions right again (cases 23, near misses 50); not yet run live |
 | T-031 | Everyday volume, saving and help wording in the fast matcher | Unit tests + all test sets | 16 Dec 2026 | ✅ "save my work" and "What can you do?" right (held-out 26, public 158); nothing lost; not yet run live |
+| T-032 | Values said in another unit; the refused plan named; numbers in the scorer | Unit tests + all test sets | 17 Dec 2026 | ✅ "two hours" as 2 minutes refused; no test sentence changed; scorer: "two" = 2 |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -741,6 +742,18 @@ Recorded without the names in the log.
 - **Unit tests:** 66 pass, with 13 new phrasings and 3 near misses in the matcher's tables.
 - **Effect on the test sets,** with balanced4: held-out 25 → **26** ("save my work"), public 157 → **158** ("What can you do?"); the other six sets are unchanged (MASSIVE 2,598). 8 test sentences now go through the fast matcher instead of the model, all of them right: "make it louder please", "save my work", "Turn up the volume", "Lower the volume", "Increase the volume", "What can you do?", MASSIVE's "raise volume" and "reduce volume". As in T-030, the phrasings were chosen after seeing the models' misses; no test sentence was copied into the catalog.
 - **Still missed:** "turn the volume all the way down" (T-032), and MASSIVE's "turn off the sounds", "i can't hear you" and "do not talk", which are left to the model.
+
+## T-032 · Values said in another unit; the refused plan named; numbers in the scorer (16–17 Dec 2026)
+- **Problem:** the made-up-value check (T-029) took a number only as said. A right plan of 60 minutes for "keep my Mac awake for an hour" would be refused, and a wrong one of 2 minutes for "two hours" passed, because "two" was said.
+- **Fixed:** given the command, the check reads numbers in the command's own unit (`Matcher.convertedNumbers`):
+  - keep-awake counts minutes: "an hour" 60, "half an hour" 30, "an hour and a half" or "one and a half hours" 90, "two hours" 120; a number said with "hours" can't be minutes;
+  - set-volume is a percentage: "max", "full" or "all the way up" 100, "all the way down" or "minimum" 0, "half" 50;
+  - other commands as before.
+- **What balanced4 really plans:** "an hour" → 1 minute; "half an hour" → 2; "two hours" → 2 (0.99: before this change it would have run without asking); "turn the volume all the way down" → volume 100; "set the volume to max" → 1. All are refused now. None was a right conversion, so today's gain is the refusals; the conversions are ready for a model that makes them.
+- **The refused plan is named** in the "how" label, in `tellmac model` and in test results: "model, made-up value: keep-awake n=2", "model, incomplete: …".
+- **Scorer:** an expected value and a planned one are compared as numbers when both are ("two" = 2), as `Runner` runs them. "Go to desktop two and open Terminal" had counted as a wrong plan in every earlier comparison, and so had OVOS's "set volume to twenty" (T-033).
+- **Unit tests:** 66 pass, with 14 new value checks (9 said in another unit, 5 refused).
+- **Effect on the test sets,** with balanced4: no test sentence says hours or volume words, so the check changed nothing. The scorer fix adds "Go to desktop two and open Terminal" for every model (compound2 39 → 40 for balanced4).
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.
