@@ -341,7 +341,7 @@ final class ListenSession {
             runPlan(steps, heard: heard.best)
             return true
         }
-        guard let (match, used) = found else {
+        guard let (foundMatch, used) = found else {
             // Not a phrase TellMac knows: a sentence learned earlier, or the trained command model (D-013).
             let text = Self.afterWakeWord(heard.best).map { $0.joined(separator: " ") }.flatMap { $0.isEmpty ? nil : $0 } ?? heard.best
             if let steps = Learned.lookup(text) {
@@ -377,6 +377,13 @@ final class ListenSession {
         }
         if used != heard.best { print("  Heard \"\(heard.best)\", understood as \"\(used)\"") }
         let heardText = used
+        // "Turn it down" soon after a brightness change means brightness (D-022).
+        var match = foundMatch
+        let itMeans = Matcher.itMeans(match.command.id, in: heardText, lastChanged: recentlyChanged)
+        if itMeans != match.command.id, let other = catalog.command(itMeans) {
+            print("  (\"it\" is the brightness, changed \(Int((Self.now() - (lastChanged?.at ?? 0)) / 1000)) s ago)")
+            match = match.retargeted(to: other)
+        }
         let slots = match.slots.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: ", ")
         print("  Heard \"\(heardText)\" → \(match.command.id)\(slots.isEmpty ? "" : " (\(slots))")")
         record(heardText, match.command.id, releasedAt, transcribed)
@@ -439,6 +446,7 @@ final class ListenSession {
                 enterAfter = true
             }
             try runner.run(match.command, slots: slots)
+            noteChanged(match.command.id)
             if enterAfter, let enter = catalog.command("press-enter") {
                 RunLoop.current.run(until: Date().addingTimeInterval(0.15))
                 try runner.run(enter, slots: [:])
@@ -466,6 +474,13 @@ final class ListenSession {
 
     var conversationOn = false
     var conversationLastCommand = 0.0
+    /// The last thing a command changed ("volume" or "brightness") and when, for "turn it down" (D-022).
+    var lastChanged: (what: String, at: Double)?
+    /// What "it" can mean: the last thing changed, if that was within 30 s.
+    var recentlyChanged: String? { lastChanged.flatMap { Self.now() - $0.at < 30_000 ? $0.what : nil } }
+    func noteChanged(_ id: String) {
+        if let what = Matcher.changes(id) { lastChanged = (what, Self.now()) }
+    }
     var conversationTimer: Timer?
     var conversationKey: EventHotKeyRef?
     /// Conversation mode turns itself off after this long with no command.
@@ -769,6 +784,7 @@ final class ListenSession {
         let failure = PlanCommand.run(steps, catalog: catalog, runner: runner, say: { print("  " + $0) },
                                       onStep: steps.count > 1 ? { [weak self] i, n, command in self?.panel(.step(i, n, command.title)) } : nil)
         let ok = failure == nil
+        if ok, let last = steps.last { noteChanged(last.commandID) }
         if ok {
             let titles = steps.compactMap { catalog.command($0.commandID)?.title }.joined(separator: ", then ")
             let last = steps.last.flatMap { catalog.command($0.commandID) }

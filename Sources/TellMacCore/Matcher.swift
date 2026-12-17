@@ -16,6 +16,11 @@ public struct Match: Sendable {
     public let fixedWords: Int
 }
 
+extension Match {
+    /// The same match for another command, with no values: "turn it down" as brightness, not volume (D-022).
+    public func retargeted(to other: Command) -> Match { Match(command: other, slots: [:], phrase: phrase, fixedWords: fixedWords) }
+}
+
 /// What slot values may be. Names are compared after `Matcher.normalize`, ignoring spaces, and the
 /// real name is passed on: "text edit" means TextEdit.
 public struct SlotValues: Sendable {
@@ -425,6 +430,25 @@ public final class Matcher: Sendable {
             return (meant, [])
         default:
             return ([], [])
+        }
+    }
+
+    /// What "it" means in "turn it up" / "turn it down" (D-022): the volume, unless brightness was the last thing
+    /// changed, a short while ago. Returns the command to run; words naming the sound keep it volume.
+    public static func itMeans(_ id: String, in text: String, lastChanged: String?) -> String {
+        guard lastChanged == "brightness", id == "volume-up" || id == "volume-down" else { return id }
+        let w = Set(normalize(text))
+        guard w.contains("it"),
+              w.isDisjoint(with: ["volume", "sound", "music", "louder", "quieter", "softer", "loud", "quiet", "audio"]) else { return id }
+        return id == "volume-up" ? "brightness-up" : "brightness-down"
+    }
+
+    /// What a command changes, for "it" (D-022): "volume", "brightness", or nil.
+    public static func changes(_ id: String) -> String? {
+        switch id {
+        case "volume-up", "volume-down", "set-volume", "mute", "unmute": return "volume"
+        case "brightness-up", "brightness-down": return "brightness"
+        default: return nil
         }
     }
 

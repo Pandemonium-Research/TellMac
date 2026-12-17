@@ -42,6 +42,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-034 | Balanced3 as TellMac's model; two more brightness wordings | Unit tests + all nine test sets | 17 Dec 2026 | ✅ Six sets 363 / 394, MASSIVE 2,621, OVOS 1,245; nothing lost; not yet run live |
 | T-035 | Balanced3 and the new wordings live, the user's tenth test | `tellmac listen --wake`, conversation mode | 17 Dec 2026 | ⚠️ Nothing wrong ran; 7 real requests got no plan (brightness and volume with "a little", "pull up", "thank you so much"); feedback on help and simple replies |
 | T-036 | The live test's missed wordings in the fast matcher; values said another way | Unit tests + all nine test sets | 17 Dec 2026 | ✅ "turn the brightness down a little", "pull up {app}", "keep my mac awake for an hour" (60 minutes), "thank you so much" |
+| T-037 | "It" follows the last thing changed (D-022) | Unit tests | 17 Dec 2026 | ✅ "turn it down" after a brightness change → brightness down; not yet run live |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -820,6 +821,14 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
 - **Checked unchanged:** "exit full screen", "exit mission control", "turn off the screen" and "turn the volume up" keep their own commands. "bring up a fresh tab" and "keep my mac awake for a while" match nothing.
 - **Left to the model:** "i'd like to see my downloads".
 - **Unit tests:** 66 pass, with 18 new phrasings, 5 values said another way and 2 sentences that must not match.
+
+## T-037 · The user's answers after the live test (D-022) (17 Dec 2026)
+- **"It" follows the last thing changed:**
+  - "turn it down a little" or "turn it up" with brightness changed last → brightness down / up;
+  - with the volume changed last, or nothing → volume;
+  - "make it louder" or "turn the volume down" stay volume, whatever changed last;
+  - volume-changing commands are set-volume, mute and unmute too; brightness-changing ones are brightness up and down.
+- **Unit tests:** 67 pass, with `itFollowsTheLastChange`. The 30-second window and `tellmac listen`'s part aren't covered by them; not yet run live.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

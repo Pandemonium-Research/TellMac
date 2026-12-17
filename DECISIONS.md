@@ -394,6 +394,12 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - **Result (16 Dec 2026):** after five trainings (F-032 to F-034), the balanced set with 40% "nothing fits", near misses, and no "nothing fits" lines that are screen-brightness or sound commands (`balanced4`) is TellMac's model (the user: "do 1 sure"). It turns down far more requests it can't do than version 2, and when it fails it mostly does nothing. The everyday brightness and battery wordings moved to the fast matcher (T-030). No fifth round for now: training noise is about as large as the last changes (F-034).
   - **Changed (17 Dec 2026):** TellMac's model is `balanced3`. With the everyday wordings in the fast matcher (T-030, T-031), it is ahead on the large sets never trained on (MASSIVE, and OVOS's test file) and makes the fewest wrong plans (F-035). The user asked which would be better and went with Claude's recommendation.
 
+## D-022 · After the tenth live test: "it", the help answer, simple replies (17 Dec 2026)
+- **Decided by the user,** from Claude's options after the live test (T-035).
+- **"It" follows the last thing changed** (Claude's recommendation): within 30 s of a brightness change, "turn it up / down [a little]" changes the brightness. Otherwise, and whenever the sound is named ("make it louder", "turn the volume down"), it means the volume.
+  - Why: in T-035 the user said "Can you turn the brightness up?", then "Turn it down a little", meaning the brightness; the model guessed scroll down.
+  - Built: `Matcher.itMeans` and the last change in `tellmac listen` (volume or brightness, and when). Unit test: `itFollowsTheLastChange` (T-037). Not yet tried live.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

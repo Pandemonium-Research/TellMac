@@ -190,6 +190,19 @@ import AppKit
         #expect(match("set the volume to max")?.slots == ["n": "100"])
     }
 
+    /// "Turn it down" right after a brightness change means brightness (D-022).
+    @Test func itFollowsTheLastChange() {
+        #expect(Matcher.itMeans("volume-down", in: "turn it down a little", lastChanged: "brightness") == "brightness-down")
+        #expect(Matcher.itMeans("volume-up", in: "turn it up", lastChanged: "brightness") == "brightness-up")
+        #expect(Matcher.itMeans("volume-down", in: "turn it down", lastChanged: "volume") == "volume-down")
+        #expect(Matcher.itMeans("volume-down", in: "turn it down", lastChanged: nil) == "volume-down")
+        #expect(Matcher.itMeans("volume-up", in: "make it louder", lastChanged: "brightness") == "volume-up")
+        #expect(Matcher.itMeans("volume-down", in: "turn the volume down", lastChanged: "brightness") == "volume-down")
+        #expect(Matcher.changes("set-volume") == "volume")
+        #expect(Matcher.changes("brightness-up") == "brightness")
+        #expect(Matcher.changes("open-app") == nil)
+    }
+
     @Test(arguments: ["hello there", "open nosuchapp", "set the volume to 400", "go to desktop 20", "",
                       "Don't close the window", "do not quit safari", "open safari in notes",
                       "dim the lights", "increase the brightness in the room", "turn up the brightness of the lamp",
