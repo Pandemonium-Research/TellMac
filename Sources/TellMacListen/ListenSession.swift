@@ -106,6 +106,8 @@ public final class ListenSession {
     }
 
     public func startWake() throws {
+        // Conversation or typing mode already listens to everything: the wake words just stay on after it.
+        if listener.isContinuous { wakeOn = true; return }
         listener.setKeepSeconds(3)
         try listener.startContinuous { text in
             DispatchQueue.main.async { MainActor.assumeIsolated { ListenSession.current?.heardInBackground(text) } }
@@ -115,9 +117,10 @@ public final class ListenSession {
     }
 
     public func stopWake() {
+        wakeOn = false
+        guard !conversationOn, !typingOn else { return }  // they keep listening until they end
         listener.stopContinuous()
         listener.setKeepSeconds(0.5)
-        wakeOn = false
     }
 
     /// The recognizer's running text while always-on. Starts recording a command at a wake word.
@@ -227,7 +230,28 @@ public final class ListenSession {
 
     // MARK: Hotkey
 
+    /// The key handler is installed once; the keys themselves are registered and unregistered (Pause, D-023).
+    var keyHandlerInstalled = false
+
     public func registerHotKey() throws {
+        if !keyHandlerInstalled { installKeyHandler(); keyHandlerInstalled = true }
+        let id = EventHotKeyID(signature: OSType(0x544D_4143), id: 1)  // "TMAC"
+        let status = RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey), id, GetApplicationEventTarget(), 0, &hotKey)
+        guard status == noErr else { throw RunError.failed("couldn't register ⌥Space (\(status)); another app may be using it") }
+        let toggle = EventHotKeyID(signature: OSType(0x544D_4143), id: 2)
+        if RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey | shiftKey), toggle, GetApplicationEventTarget(), 0, &conversationKey) != noErr {
+            print("  (⌥⇧Space is taken by another app; turn conversation mode on by voice instead.)")
+        }
+    }
+
+    func unregisterHotKeys() {
+        if let hotKey { UnregisterEventHotKey(hotKey) }
+        if let conversationKey { UnregisterEventHotKey(conversationKey) }
+        hotKey = nil
+        conversationKey = nil
+    }
+
+    func installKeyHandler() {
         var types = [EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed)),
                      EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyReleased))]
         let handler: EventHandlerUPP = { _, event, _ in
@@ -251,14 +275,37 @@ public final class ListenSession {
             return noErr
         }
         InstallEventHandler(GetApplicationEventTarget(), handler, 2, &types, nil, nil)
-        let id = EventHotKeyID(signature: OSType(0x544D_4143), id: 1)  // "TMAC"
-        let status = RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey), id, GetApplicationEventTarget(), 0, &hotKey)
-        guard status == noErr else { throw RunError.failed("couldn't register ⌥Space (\(status)); another app may be using it") }
-        let toggle = EventHotKeyID(signature: OSType(0x544D_4143), id: 2)
-        if RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey | shiftKey), toggle, GetApplicationEventTarget(), 0, &conversationKey) != noErr {
-            print("  (⌥⇧Space is taken by another app; turn conversation mode on by voice instead.)")
-        }
     }
+
+    // MARK: Pause (TellMac.app, D-023)
+
+    /// Paused: no talk keys, no always-on, and the microphone off.
+    public private(set) var paused = false
+
+    /// Stops listening of every kind and turns the microphone off. Not while a command is being heard or run.
+    public func pause() {
+        guard !paused else { return }
+        if conversationOn { endConversation(why: "Conversation mode off") }
+        if typingOn { stopTyping() }
+        if wakeOn { stopWake() }
+        unregisterHotKeys()
+        listener.stopMicrophone()
+        paused = true
+        print("● Paused: the microphone is off.")
+    }
+
+    /// The microphone and talk keys on again, and always-on if `wake`.
+    public func resume(wake: Bool) throws {
+        guard paused else { return }
+        try listener.startMicrophone()
+        try registerHotKey()
+        paused = false
+        if wake { try startWake() }
+        print("● Listening again.")
+    }
+
+    /// Whether the command model has loaded (sentences in your own words need it).
+    public var modelReady: Bool { commandModel != nil }
 
     var pressedAt = 0.0
 

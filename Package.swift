@@ -7,6 +7,7 @@ let package = Package(
     products: [
         .executable(name: "tellmac-menus", targets: ["tellmac-menus"]),
         .executable(name: "tellmac", targets: ["tellmac"]),
+        .executable(name: "TellMacApp", targets: ["TellMacApp"]),
         .library(name: "TellMacCore", targets: ["TellMacCore"]),
     ],
     dependencies: [
@@ -40,6 +41,8 @@ let package = Package(
         // The listening session (D-009 to D-022), shared by the tellmac tool and TellMac.app (D-023).
         .target(name: "TellMacListen", dependencies: ["TellMacCore", "TellMacModel"], path: "Sources/TellMacListen"),
         .executableTarget(name: "tellmac", dependencies: ["TellMacCore", "TellMacModel", "TellMacListen"], path: "Sources/tellmac"),
+        // TellMac.app (D-023): the menu-bar app. scripts/make-app.sh builds it into dist/TellMac.app.
+        .executableTarget(name: "TellMacApp", dependencies: ["TellMacCore", "TellMacModel", "TellMacListen"], path: "Sources/TellMacApp"),
         .testTarget(name: "TellMacCoreTests", dependencies: ["TellMacCore"], path: "tests/TellMacCoreTests"),
     ]
 )

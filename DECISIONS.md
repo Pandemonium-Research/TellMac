@@ -418,6 +418,9 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   2. **TellMac.app:** a menu-bar app, with no Dock icon and the brand's icon and menu-bar template. Its menu: listening on or off, conversation mode, setup, quit. `scripts/make-app.sh` builds and assembles it with SwiftPM, so there's no Xcode project.
   3. **The first-run setup window,** live, light and dark (D-019).
   4. **Self-signed signing, then the .dmg** (`hdiutil`, part of macOS).
+- **Built so far (17 Dec 2026):**
+  - step 1, the shared code (T-038);
+  - step 2, the app (T-039). The bundle identifier is `app.tellmac.TellMac`. macOS keeps permissions by identifier, so it shouldn't change. The app needs macOS 26 and is signed with the hardened runtime, with entitlements for the microphone and System Events, ready for notarization later.
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.

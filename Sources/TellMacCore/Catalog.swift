@@ -117,6 +117,9 @@ public struct Catalog: Codable, Sendable {
     public enum LoadError: Error { case missing }
 
     /// The list shipped with TellMac.
+    /// Where TellMac's resources were found: inside TellMac.app, or next to the tellmac tool (D-023).
+    public static var resourceBundlePath: String { Bundle.module.bundlePath }
+
     public static func bundled() throws -> Catalog {
         guard let url = Bundle.module.url(forResource: "commands", withExtension: "json") else { throw LoadError.missing }
         return try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: url))

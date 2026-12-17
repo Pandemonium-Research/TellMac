@@ -174,6 +174,19 @@ public final class Listener: @unchecked Sendable {
         try engine.start()
     }
 
+    /// Turns the microphone off (TellMac.app's Pause, D-023), so macOS's microphone indicator goes away.
+    /// `startMicrophone()` turns it on again.
+    public func stopMicrophone() {
+        stopContinuous()
+        engine.inputNode.removeTap(onBus: 0)
+        engine.stop()
+        lock.lock()
+        preroll.removeAll()
+        prerollFrames = 0
+        recentLevels.removeAll()
+        lock.unlock()
+    }
+
     /// Key down: start a recognizer and feed it the half-second before the press, then live audio.
     /// `onWords` gets the words heard so far, as they come (the pill's live words, D-017).
     public func begin(prerollSeconds: Double = 0.5, onWords: (@Sendable (String) -> Void)? = nil) throws {

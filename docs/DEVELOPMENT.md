@@ -29,6 +29,20 @@ Then hold ⌥Space and say "open Safari", or just say "Hey Mac, open Safari".
 - **The command model** isn't in this repo. Sentences TellMac doesn't know need it. TellMac uses version 3 (`tellmac-functiongemma-v3-balanced3-8bit`): its data and its training on a free Colab T4 (about 45 minutes) are in [training/README.md](../training/README.md#version-3-d-021-part-c-training). Version 2 is quicker to make, with the steps in the same file: a Python setup, about 1.3 GB of downloads, and about 15 minutes of training on an M3. TellMac uses it when version 3 isn't there. Both are kept in `~/Library/Caches/TellMac/models`. Without either, `listen` says so, and known phrases still work.
 - **A debug build** (`swift build`) works too, but the model runs 3–4 times slower in it.
 
+### TellMac.app (in progress, D-023)
+
+```sh
+scripts/make-app.sh      # builds dist/TellMac.app, signs it, and runs its self-test
+open dist/TellMac.app
+```
+
+- **Menu bar only,** with no Dock icon. The menu shows TellMac's state, with "Listen for “Hey Mac”", Conversation Mode, Pause Listening (which turns the microphone off), About, and Quit.
+- **It runs the same listening session as `tellmac listen`** (`Sources/TellMacListen`). The command model comes from the same folder.
+- **Its own permissions:** Microphone and Accessibility are asked for TellMac.app itself, separately from Terminal.
+- **Signed ad hoc** until the self-signed certificate (D-023 step 4), so macOS asks for the permissions again after each rebuild.
+- **The self-test** (`TellMac.app/Contents/MacOS/TellMac --self-test`) checks that the commands and MLX's GPU library load from inside the app and that the command model answers. It opens no window and asks for nothing.
+- **Nothing unasked is written:** the session's progress lines go to standard output, which nothing keeps when the app is opened from Finder.
+
 ### Every command
 
 Run these as `.build/release/tellmac …`.
@@ -93,6 +107,7 @@ The menu lister from Part 1 is a separate tool:
 - `Sources/TellMacModel/`: the command model;
 - `Sources/TellMacListen/`: the listening session (hotkey, wake words, conversation and typing modes, the model's plans), shared by `tellmac listen` and TellMac.app (D-023);
 - `Sources/tellmac/`: the `tellmac` command and its options;
+- `Sources/TellMacApp/`, `app/` (Info.plist, entitlements) and `scripts/make-app.sh`: TellMac.app;
 - `Sources/tellmac-menus/`: the menu lister;
 - `training/`: how the model's training data is made, and the training steps.
 

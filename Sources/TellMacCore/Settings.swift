@@ -1,5 +1,5 @@
 // The user's settings (DECISIONS.md D-017), kept in ~/Library/Application Support/TellMac/settings.json.
-// TellMac.app's Settings window will show them; until then `tellmac settings` lists and changes them.
+// TellMac.app's menu and Settings window show them; `tellmac settings` lists and changes them too.
 
 import Foundation
 
@@ -13,12 +13,15 @@ public struct Settings: Codable, Sendable {
     }
 
     public var caption: Caption = .words
+    /// Listen for "Hey Mac" and "TellMac" as well as the talk key (TellMac.app; `tellmac listen --wake`).
+    public var wakeWord = false
 
     public init() {}
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         caption = (try? c.decodeIfPresent(Caption.self, forKey: .caption)) ?? .words
+        wakeWord = (try? c.decodeIfPresent(Bool.self, forKey: .wakeWord)) ?? false
     }
 
     public static var url: URL {
@@ -40,7 +43,8 @@ public struct Settings: Codable, Sendable {
     /// Each setting with its value and choices, for `tellmac settings`.
     public var described: [(name: String, value: String, choices: String, about: String)] {
         [("caption", caption.rawValue, Caption.allCases.map(\.rawValue).joined(separator: "|"),
-          "what the pill shows while you speak: your words, or the command they match so far")]
+          "what the pill shows while you speak: your words, or the command they match so far"),
+         ("wake-word", wakeWord ? "on" : "off", "on|off", "TellMac.app also listens for “Hey Mac” and “TellMac”")]
     }
 
     /// Sets one setting from text; returns an error message when the name or value isn't known.
@@ -50,8 +54,12 @@ public struct Settings: Codable, Sendable {
             guard let c = Caption(rawValue: value) else { return "caption is one of: \(Caption.allCases.map(\.rawValue).joined(separator: ", "))" }
             caption = c
             return nil
+        case "wake-word":
+            guard ["on", "off"].contains(value) else { return "wake-word is on or off" }
+            wakeWord = value == "on"
+            return nil
         default:
-            return "no setting called \(name); there is: caption"
+            return "no setting called \(name); there are: caption, wake-word"
         }
     }
 }

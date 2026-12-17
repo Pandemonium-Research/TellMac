@@ -44,6 +44,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-036 | The live test's missed wordings in the fast matcher; values said another way | Unit tests + all nine test sets | 17 Dec 2026 | ✅ "turn the brightness down a little", "pull up {app}", "keep my mac awake for an hour" (60 minutes), "thank you so much" |
 | T-037 | The user's answers after the live test: "it", the help answer, simple replies (D-022) | Unit tests + `tellmac run` | 17 Dec 2026 | ✅ "turn it down" after a brightness change → brightness down; help in plain sentences; "are you there?" answered; not yet run live |
 | T-038 | The listening session moved into a shared library (D-023 step 1) | Unit tests, two scored sets, spoken files | 17 Dec 2026 | ✅ Same results as before the move |
+| T-039 | TellMac.app in the menu bar (D-023 step 2) | `scripts/make-app.sh`, self-test | 17 Dec 2026 | ✅ Builds, signs, loads its resources and the model from inside the app; not yet opened |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -844,6 +845,12 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - unit tests: 67 pass;
   - `tellmac model-test` on held-out and compound2: every line the same as the run before the move;
   - spoken files (`say -o`, `tellmac listen --file … --dry-run`): "Turn up the volume" → volume up; "Keep my Mac awake for an hour" → keep-awake, 60 minutes; "Are you there?" → the reply; "Open Safari and put it on the left" → two steps; "Make it a bit quieter, please" → volume down; "Could you make the screen a little dimmer" → nothing with `--file` (it doesn't load the model; in `listen` it goes to the model, F-037).
+
+## T-039 · TellMac.app in the menu bar (D-023 step 2) (17 Dec 2026)
+- **Built:** `scripts/make-app.sh` → `dist/TellMac.app`, 46 MB without the model, signed ad hoc with the hardened runtime. `codesign --verify --strict` passes.
+- **Self-test, from inside the app:** the commands bundle and MLX's GPU library are found in `Contents/Resources`; 180 commands; the command model plans "make it a bit quieter please" → volume down (89%).
+- **Also:** the `tellmac` tool still builds and runs (a spoken "Turn up the volume" → volume up, dry run); unit tests: 67 pass.
+- **Not yet checked:** the app hasn't been opened. Opening it is the user's step, because macOS asks for its permissions on screen: the menu, Pause turning the microphone indicator off, the "Hey Mac" switch, conversation mode, and quitting.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

@@ -17,3 +17,6 @@ __pycache__/
 
 # Editor settings (VS Code's Swift extension writes launch.json)
 .vscode/
+
+# TellMac.app and the .dmg (scripts/make-app.sh)
+dist/
