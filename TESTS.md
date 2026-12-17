@@ -41,6 +41,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-033 | OVOS's test file as another test set | 1,385 voice-assistant requests never trained on | 17 Dec 2026 | ✅ Balanced3 1,245, balanced4 and version 2 1,201; the fast matcher misreads some noisy requests |
 | T-034 | Balanced3 as TellMac's model; two more brightness wordings | Unit tests + all nine test sets | 17 Dec 2026 | ✅ Six sets 363 / 394, MASSIVE 2,621, OVOS 1,245; nothing lost; not yet run live |
 | T-035 | Balanced3 and the new wordings live, the user's tenth test | `tellmac listen --wake`, conversation mode | 17 Dec 2026 | ⚠️ Nothing wrong ran; 7 real requests got no plan (brightness and volume with "a little", "pull up", "thank you so much"); feedback on help and simple replies |
+| T-036 | The live test's missed wordings in the fast matcher; values said another way | Unit tests + all nine test sets | 17 Dec 2026 | ✅ "turn the brightness down a little", "pull up {app}", "keep my mac awake for an hour" (60 minutes), "thank you so much" |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -801,11 +802,24 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - "Okay, that's it. thank you so much.": no "thank you so much", and the last-sentence fallback tried only "thank you so much";
   - "Exit WhatsApp" needed the model: no "exit {app}".
 - **Ran from a mishearing:** "Better." → battery, through the matcher's tolerance for small mishearings. Harmless here; a one-word request matched this loosely could be another command.
-- **The first model request took 1,870 ms;** later ones 100–220 ms. The model is loaded at start but not run until the first request.
+- **The first model request took 1,870 ms;** later ones 100–220 ms. The model already answers one sentence when it loads, to warm it up, so the slow first request has another cause, not yet found.
 - **The user's feedback, said during the test:**
   - the help answer should be written better (it prints every phrase pattern, brackets and all);
   - simple exchanges such as "are you active?", "can you hear me?", "are you working?" should get an answer;
   - "the transcript" isn't working very well (not yet clear which part).
+
+## T-036 · The live test's missed wordings in the fast matcher; values said another way (17 Dec 2026)
+- **Change:** the fast matcher takes the wordings the live test (T-035) and the large test sets (T-032, T-033) showed it missing:
+  - "a bit", "a little" or "a little bit" with the volume and brightness commands ("turn the brightness down a little", "a little louder", "make it a bit quieter"), and "turn the brightness up / down";
+  - "pull up / bring up / fire up {app}" and "exit {app}";
+  - "that's it, thank you so much" ends conversation mode;
+  - "keep my mac awake", with "for an hour", "for two hours" or "for half an hour";
+  - "shutdown", "power off the mac" and "reboot" (they still ask first), "unpause", "mute the system", "show me my downloads / documents", "make this window take up the whole screen".
+- **Values said another way:** a number slot takes a value said in another unit, read as the command's own: keep-awake's minutes ("an hour" → 60, "an hour and a half" → 90) and set-volume's percent ("turn the volume all the way down" → 0, "set the volume to max" → 100). It reads them as the made-up-value check does (T-032).
+- **"Turn it down"** means volume, as before. D-022 makes it follow the last thing changed.
+- **Checked unchanged:** "exit full screen", "exit mission control", "turn off the screen" and "turn the volume up" keep their own commands. "bring up a fresh tab" and "keep my mac awake for a while" match nothing.
+- **Left to the model:** "i'd like to see my downloads".
+- **Unit tests:** 66 pass, with 18 new phrasings, 5 values said another way and 2 sentences that must not match.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

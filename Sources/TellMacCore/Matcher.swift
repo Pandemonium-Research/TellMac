@@ -101,8 +101,9 @@ public struct SlotValues: Sendable {
     /// The words without a leading "the", joined.
     func rest(of w: [String]) -> String { (w.first == "the" ? Array(w.dropFirst()) : w).joined(separator: " ") }
 
-    /// The value to pass on for a slot, or nil when the words can't be that slot.
-    public func value(_ slot: String, _ words: String, range: [Int]?) -> String? {
+    /// The value to pass on for a slot, or nil when the words can't be that slot. `command` lets a number be said
+    /// another way: "an hour" for keep-awake's minutes, "all the way down" for set-volume (T-036).
+    public func value(_ slot: String, _ words: String, range: [Int]?, command: String? = nil) -> String? {
         switch slot {
         case "app", "app1", "app2", "browser":
             if let found = Self.find(words, in: apps, prefix: false) { return found }
@@ -164,8 +165,12 @@ public struct SlotValues: Sendable {
         case "assistant":
             return ["chatgpt": "ChatGPT", "chat gpt": "ChatGPT", "claude": "Claude", "gemini": "Gemini"][words]
         case "n":
-            guard let n = Numbers.parse(words) else { return nil }
-            return range.map { n >= $0[0] && n <= $0[1] } ?? true ? words : nil
+            let inRange = { (n: Int) in range.map { n >= $0[0] && n <= $0[1] } ?? true }
+            if let n = Numbers.parse(words) { return inRange(n) ? words : nil }
+            guard let command else { return nil }
+            let meant = Matcher.convertedNumbers(command, in: words.split(separator: " ").map(String.init)).meant
+            guard meant.count == 1, let n = meant.first, inRange(n) else { return nil }
+            return String(n)
         default:
             return words  // free text: {text}, {device}, {focus}, {name}
         }
@@ -600,7 +605,7 @@ public final class Matcher: Sendable {
         guard !words.isEmpty else { return nil }
         var best: (pattern: Pattern, slots: [String: String], slotWords: Int)?
         for p in patterns {
-            guard let slots = fit(p.tokens, words, values: values, ranges: commands[p.command].ranges, soundAlike: soundAlike) else { continue }
+            guard let slots = fit(p.tokens, words, values: values, command: commands[p.command], soundAlike: soundAlike) else { continue }
             let slotWords = words.count - p.fixedWords
             if let b = best {
                 if p.fixedWords < b.pattern.fixedWords { continue }
@@ -613,7 +618,7 @@ public final class Matcher: Sendable {
     }
 
     /// Fits the words to the tokens; each slot takes one or more words. Returns the slot values.
-    func fit(_ tokens: [Token], _ words: [String], values: SlotValues, ranges: [String: [Int]]?, soundAlike: Int = 0) -> [String: String]? {
+    func fit(_ tokens: [Token], _ words: [String], values: SlotValues, command: Command, soundAlike: Int = 0) -> [String: String]? {
         var budget = soundAlike
         func go(_ t: Int, _ w: Int, _ slots: [String: String]) -> [String: String]? {
             if t == tokens.count { return w == words.count ? slots : nil }
@@ -635,7 +640,7 @@ public final class Matcher: Sendable {
                 for end in (w + 1)...(words.count - after) {
                     let value = words[w..<end].joined(separator: " ")
                     if let earlier = slots[name], Matcher.normalizedText(earlier) != value { continue }
-                    var accepted = values.value(name, value, range: ranges?[name])
+                    var accepted = values.value(name, value, range: command.ranges?[name], command: command.id)
                     if accepted == nil, budget > 0, let alike = values.soundAlike(name, value) { accepted = alike; budget -= 1 }
                     guard let accepted else { continue }
                     var next = slots

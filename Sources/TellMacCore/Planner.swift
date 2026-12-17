@@ -103,7 +103,7 @@ public final class Planner: @unchecked Sendable {
         var out: [String: String] = [:]
         for (name, raw) in slots {
             guard command.slots.contains(name) else { return .failure(.badSlot("\(id) has no {\(name)}")) }
-            guard let v = values.value(name, Matcher.normalize(raw).joined(separator: " "), range: command.ranges?[name]) else {
+            guard let v = values.value(name, Matcher.normalize(raw).joined(separator: " "), range: command.ranges?[name], command: command.id) else {
                 return .failure(.badSlot("\"\(raw)\" isn't a \(name) TellMac knows"))
             }
             out[name] = v

@@ -87,7 +87,8 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
     - done: balanced3 in real use (T-035): nothing wrong ran; the misses were wordings with "a little", "pull up", "exit" and "thank you so much";
     - done: OVOS's test file is a test set (T-033);
     - the fast matcher misreads some noisy requests: "kite weather" → quit the Weather app, "clock 90 seconds for me" → click a button (T-033);
-    - wordings the fast matcher doesn't know: "shutdown", "reboot", "unpause", "mute the system" (T-033; restart and shut down always ask first), "keep my mac awake" and "for an hour" (only "keep the mac awake for {n} minutes", T-032);
+    - done: "shutdown", "reboot", "unpause", "mute the system", "keep my mac awake for an hour", and the live test's misses ("turn the brightness down a little", "pull up {app}", "exit {app}", "thank you so much") are in the fast matcher (T-036);
+    - "i'd like to see my downloads" and other "I'd like to / I want to …" openings still go to the model;
     - done: the made-up-value check reads values said in another unit ("an hour" as 60 minutes) and refuses wrong units (T-032);
     - if training again: two or three copies with different random seeds, averaged, since two trainings on nearly the same data differ by about 20 test sentences (F-034).
 - **First-run setup (D-019, proposed 13 Dec 2026):** six steps, pictured in docs/images/setup/, waiting for the user's OK. It's built as part of TellMac.app. Light and dark, following the system (the user, 17 Dec 2026). Still open: the free self-signed .dmg or a Developer ID ($99 a year); the free routes are in F-036.

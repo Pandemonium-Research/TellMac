@@ -53,9 +53,9 @@ Rules for commands found automatically, such as menu items:
 ## 1. Apps
 | Command | Say | How | Safety | Seen in |
 |---|---|---|---|---|
-| Open an app | open\|launch {app} | `sh open -a` | run | VC Ta At Ra Al In |
+| Open an app | open\|launch {app}, pull\|bring up {app} (T-036) | `sh open -a` | run | VC Ta At Ra Al In |
 | Switch to an app | switch to\|show\|focus {app} | activate app | run | VC Ta At |
-| Quit an app | quit\|close {app} | quit Apple event; the app asks to save | run | VC At Al |
+| Quit an app | quit\|close\|exit {app} | quit Apple event; the app asks to save | run | VC At Al |
 | Quit this app | quit [this] app | quit Apple event | run | VC |
 | Hide an app / this app | hide {app}\|hide [this] app | hide | run | VC Al |
 | Hide all other apps | hide [all] other apps | `key ⌥⌘H` | run | Ra |
@@ -75,7 +75,7 @@ Rules for commands found automatically, such as menu items:
 | New window | new window | `key ⌘N` | run | VC Ta |
 | Next / previous window | next\|previous window | `key ⌘\`` / `key ⇧⌘\`` | run | VC Ta |
 | Full screen on / off | [enter\|exit] full screen | `menu Window > Enter/Exit Full Screen` | run | VC At |
-| Fill the screen | maximize\|fill [the] screen | `menu Window > Fill` (🌐⌃F) | run | VC Re Ta At |
+| Fill the screen | maximize\|fill [the] screen, make this window take up the whole screen (T-036) | `menu Window > Fill` (🌐⌃F) | run | VC Re Ta At |
 | Center | center [the] window | `menu Window > Centre` (🌐⌃C) | run | Re Ta At |
 | Halves (4) | left\|right\|top\|bottom half | `menu Move & Resize` (🌐⌃←→↑↓) | run | Re Ta At |
 | Quarters (4) | top left\|top right\|bottom left\|bottom right | `menu Move & Resize` | run | Re Ta |
@@ -114,10 +114,10 @@ Rules for commands found automatically, such as menu items:
 ## 5. Sound and media
 | Command | Say | How | Safety | Seen in |
 |---|---|---|---|---|
-| Volume up / down | [turn] [the] volume up\|down, louder\|quieter, turn up\|down\|increase\|lower the volume, make it louder\|quieter, it's too quiet\|loud (T-031) | `osa set volume output volume` ±10 | run | VC Ta Ra |
-| Set volume | [set] volume [to] {n} [percent] | `osa` | run | Ta Ra |
-| Mute / unmute | mute\|unmute [the sound], turn off the sound (T-031) | `osa` | run | VC Ta Ra |
-| Play / pause | play\|pause\|resume [music] | media key event | run | Ta Ra At |
+| Volume up / down | [turn] [the] volume up\|down, louder\|quieter, turn up\|down\|increase\|lower the volume, make it louder\|quieter, it's too quiet\|loud (T-031); … a bit\|a little\|a little bit, a little louder (T-036) | `osa set volume output volume` ±10 | run | VC Ta Ra |
+| Set volume | [set\|turn] volume [to] {n} [percent]; max, all the way up\|down, half (T-036) | `osa` | run | Ta Ra |
+| Mute / unmute | mute\|unmute [the sound], turn off the sound (T-031), mute the system (T-036) | `osa` | run | VC Ta Ra |
+| Play / pause | play\|pause\|resume\|unpause [music] | media key event | run | Ta Ra At |
 | Next / previous track | next\|previous track\|song, skip | media key event | run | Ta Ra |
 | Sound output | switch sound\|audio to {device} | CoreAudio from Swift (no extra tool) | run | RS RE |
 | Microphone mute | mute\|unmute [the] mic[rophone] | input volume to 0 / back | run | RS |
@@ -125,7 +125,7 @@ Rules for commands found automatically, such as menu items:
 ## 6. Display
 | Command | Say | How | Safety | Seen in |
 |---|---|---|---|---|
-| Brightness up / down | brighter\|dimmer, brightness up\|down, turn up\|down the brightness, increase\|lower the screen brightness, dim the screen, the screen is too dark\|bright, … brightness a bit (T-030, T-034) | brightness key event ✅ built-in display (external not tried) | run | RS RE |
+| Brightness up / down | brighter\|dimmer, brightness up\|down, turn up\|down the brightness, increase\|lower the screen brightness, dim the screen, the screen is too dark\|bright, … brightness a bit (T-030, T-034); turn the brightness up\|down a little [bit], a little brighter\|dimmer (T-036) | brightness key event ✅ built-in display (external not tried) | run | RS RE |
 | Dark mode | dark mode [on\|off]\|light mode\|toggle dark mode | Control Center switch ✅ (no System Events permission needed) | run | VC Ra RS In |
 | Night Shift | night shift on\|off | private `CBBlueLightClient` ✅ | run | RS RE |
 | Turn off the displays | turn off [the] screen\|sleep displays | `sh pmset displaysleepnow` | run | Ra Al |
@@ -150,10 +150,10 @@ Rules for commands found automatically, such as menu items:
 |---|---|---|---|---|
 | Lock screen | lock [the] screen\|lock [my] mac | `menu Apple > Lock Screen` | run | VC Ra Al |
 | Sleep | [go to] sleep\|sleep [the] mac | `sh pmset sleepnow` | run | Ra Al |
-| Keep awake | keep [the mac] awake [for {n} minutes]\|stop keeping awake | `sh caffeinate -di [-t]` / stop it | run | RS RE |
+| Keep awake | keep [the\|my] mac awake [for {n} minutes\|an hour\|two hours\|half an hour] (T-036)\|stop keeping awake | `sh caffeinate -di [-t]` / stop it | run | RS RE |
 | Battery | battery [level\|percentage], how much battery\|charge [is left\|do I have left], what's my battery [at] (T-030) | `sh pmset -g batt` (answer only) | run | RS RE |
-| Restart | restart [the] mac | System Events restart | **confirm** | Ra Al RS |
-| Shut down | shut down [the] mac | System Events shut down | **confirm** | Ra Al RS |
+| Restart | restart [the] mac, reboot (T-036) | System Events restart | **confirm** | Ra Al RS |
+| Shut down | shut down [the] mac, shutdown, power off the mac (T-036) | System Events shut down | **confirm** | Ra Al RS |
 | Log out | log out | System Events log out | **confirm** | Ra Al |
 | Low Power Mode | low power mode on\|off | needs an admin password, so open Battery settings instead | **hands-only** | RS |
 
@@ -170,7 +170,7 @@ Rules for commands found automatically, such as menu items:
 ## 11. Files and Finder
 | Command | Say | How | Safety | Seen in |
 |---|---|---|---|---|
-| Open a folder | open downloads\|documents\|desktop\|home\|applications\|icloud drive | `sh open ~/…` | run | At Ta RS |
+| Open a folder | open downloads\|documents\|desktop\|home\|applications\|icloud drive; show me\|go to my downloads\|documents (T-036) | `sh open ~/…` | run | At Ta RS |
 | New Finder window | new finder window | Finder | run | RE |
 | Open last download | open [the] last download | newest file in ~/Downloads | run | RS |
 | Open Trash | open [the] trash\|bin | Finder | run | Ra |
@@ -264,7 +264,7 @@ Where `commands.json` differs from the approved tables above, and why:
   - **Apps** can be named by nickname ("VS Code", "Zoom", "Settings") and with words around the name ("the Chrome window"). Switching to an app also accepts "go to / take me to / bring … to the front".
   - **Battery** answers in one line on the panel: "Battery 100%, charged, on the power adapter."
   - **Find on the page** needs an on-page wording ("find X on this page", "search this page for X", "find the word X"). Bare "find X" took "Find my AirPods" as find-on-page.
-  - **Two new listening commands:** "keep listening" turns conversation mode on; "that's all" or "thanks" turns it off.
+  - **Two new listening commands:** "keep listening" turns conversation mode on; "that's all" or "thanks" turns it off ("that's it, thank you so much" too, T-036).
   - **In "X and then Y",** a short Y borrows the start of X ("open Safari and then YouTube").
 - **Typing (D-016, 12 Dec 2026):**
   - new commands: type text, type text into a named field, press Return ("press enter", "send it"), ask an AI assistant;

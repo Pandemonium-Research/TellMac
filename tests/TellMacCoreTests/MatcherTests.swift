@@ -151,6 +151,25 @@ import AppKit
         ("save the changes", "save"),
         ("what can you do", "help"),
         ("list all commands", "help"),
+        // Wordings the user's live test missed, and earlier gaps (T-035, T-036):
+        ("can you turn the brightness up a bit", "brightness-up"),
+        ("turn down the brightness a little bit", "brightness-down"),
+        ("turn the brightness down a little", "brightness-down"),
+        ("a little louder", "volume-up"),
+        ("make it a little louder", "volume-up"),
+        ("make it a bit quieter please", "volume-down"),
+        ("turn it down a little", "volume-down"),
+        ("pull up safari for me", "open-app"),
+        ("exit safari", "quit-app"),
+        ("exit full screen", "full-screen"),
+        ("okay, that's it. thank you so much.", "end-conversation"),
+        ("keep my mac awake", "keep-awake"),
+        ("shutdown", "shut-down"),
+        ("reboot", "restart-mac"),
+        ("unpause the music", "play-pause"),
+        ("mute the system", "mute"),
+        ("show me my downloads", "open-downloads"),
+        ("make this window take up the whole screen", "fill-screen"),
     ])
     func matches(text: String, id: String) {
         #expect(match(text)?.command.id == id, "\(text)")
@@ -163,12 +182,19 @@ import AppKit
         #expect(match("Open YouTube in Safari, please.")?.slots == ["site": "youtube", "browser": "Safari"])
         #expect(match("search youtube for lo-fi beats")?.slots == ["engine": "youtube", "text": "lo fi beats"])
         #expect(match("open bluetooth settings")?.slots == ["pane": "Bluetooth"])
+        // Said in another unit (T-036): keep-awake counts minutes, set-volume is a percentage.
+        #expect(match("keep my mac awake for an hour")?.slots == ["n": "60"])
+        #expect(match("keep the mac awake for half an hour")?.slots == ["n": "30"])
+        #expect(match("keep the mac awake for 30 minutes")?.slots == ["n": "30"])
+        #expect(match("turn the volume all the way down")?.slots == ["n": "0"])
+        #expect(match("set the volume to max")?.slots == ["n": "100"])
     }
 
     @Test(arguments: ["hello there", "open nosuchapp", "set the volume to 400", "go to desktop 20", "",
                       "Don't close the window", "do not quit safari", "open safari in notes",
                       "dim the lights", "increase the brightness in the room", "turn up the brightness of the lamp",
-                      "turn up the volume on the tv", "save this song", "what can you do about the weather"])
+                      "turn up the volume on the tv", "save this song", "what can you do about the weather",
+                      "keep my mac awake for a while", "bring up a fresh tab"])
     func noMatch(_ text: String) {
         #expect(match(text) == nil, "\(text)")
     }
