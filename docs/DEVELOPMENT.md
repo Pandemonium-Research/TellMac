@@ -36,9 +36,12 @@ scripts/make-app.sh      # builds dist/TellMac.app, signs it, and runs its self-
 open dist/TellMac.app
 ```
 
-- **Menu bar only,** with no Dock icon. The menu shows TellMac's state, with "Listen for “Hey Mac”", Conversation Mode, Pause Listening (which turns the microphone off), About, and Quit.
+- **Menu bar only,** with no Dock icon. The menu shows TellMac's state, with "Listen for “Hey Mac”", Conversation Mode, Pause Listening (which turns the microphone off), Set Up TellMac…, About, and Quit.
+- **The first-run setup window** (D-019) opens at the first launch, and at the permissions step if a permission goes missing (as after a rebuild, below). The menu and the window both read `Engine` (`Sources/TellMacApp/Engine.swift`). `tellmac setup-preview <folder>` draws its pictures in dark and light.
 - **It runs the same listening session as `tellmac listen`** (`Sources/TellMacListen`). The command model comes from the same folder.
-- **Its own permissions:** Microphone and Accessibility are asked for TellMac.app itself, separately from Terminal. At the first launch macOS's App control alert adds it to the Accessibility list; after that, the menu's "Allow App Control…" opens System Settings. Listening starts by itself once it's allowed.
+- **Its own permissions:** Microphone and Accessibility are asked for TellMac.app itself, separately from Terminal, in the setup window. Listening starts by itself once they're allowed.
+- **Quit TellMac before rebuilding it.** `scripts/make-app.sh` refuses while it runs from `dist/`. On an 8 GB Mac a release build with TellMac and its model running can take ten minutes instead of three, because the Mac swaps.
+- **To see the first launch again:** `tellmac settings` doesn't show it, but deleting `"setupDone"` from `~/Library/Application Support/TellMac/settings.json` does.
 - **Apple silicon and macOS 26 only,** like the `tellmac` tool. It needs nothing from Xcode.
 - **Signed ad hoc** until the self-signed certificate (D-023 step 4), so macOS asks for the permissions again after each rebuild.
 - **The self-test** (`TellMac.app/Contents/MacOS/TellMac --self-test`) checks that the commands and MLX's GPU library load from inside the app and that the command model answers. It opens no window and asks for nothing.
@@ -108,7 +111,7 @@ The menu lister from Part 1 is a separate tool:
 - `Sources/TellMacModel/`: the command model;
 - `Sources/TellMacListen/`: the listening session (hotkey, wake words, conversation and typing modes, the model's plans), shared by `tellmac listen` and TellMac.app (D-023);
 - `Sources/tellmac/`: the `tellmac` command and its options;
-- `Sources/TellMacApp/`, `app/` (Info.plist, entitlements) and `scripts/make-app.sh`: TellMac.app;
+- `Sources/TellMacApp/`, `app/` (Info.plist, entitlements) and `scripts/make-app.sh`: TellMac.app: the menu bar, the setup window, and the engine both read;
 - `Sources/tellmac-menus/`: the menu lister;
 - `training/`: how the model's training data is made, and the training steps.
 

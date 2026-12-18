@@ -44,7 +44,8 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-036 | The live test's missed wordings in the fast matcher; values said another way | Unit tests + all nine test sets | 17 Dec 2026 | ✅ "turn the brightness down a little", "pull up {app}", "keep my mac awake for an hour" (60 minutes), "thank you so much" |
 | T-037 | The user's answers after the live test: "it", the help answer, simple replies (D-022) | Unit tests + `tellmac run` | 17 Dec 2026 | ✅ "turn it down" after a brightness change → brightness down; help in plain sentences; "are you there?" answered; not yet run live |
 | T-038 | The listening session moved into a shared library (D-023 step 1) | Unit tests, two scored sets, spoken files | 17 Dec 2026 | ✅ Same results as before the move |
-| T-039 | TellMac.app in the menu bar (D-023 step 2) | `scripts/make-app.sh`, self-test | 17 Dec 2026 | ✅ Builds, signs, loads its resources and the model from inside the app; not yet opened |
+| T-039 | TellMac.app in the menu bar (D-023 step 2) | `scripts/make-app.sh`, self-test; the user opened it | 17–18 Dec 2026 | ✅ Builds, signs, loads its resources and the model from inside the app; ⌥Space worked for the user. "Hey Mac" was off by default, with no setup to say so |
+| T-040 | The first-run setup window, live, in light and dark (D-019, D-023 step 3) | build, self-test, pictures of every step | 18 Dec 2026 | ✅ Builds and draws; four bugs found by reading the flows and fixed; not yet opened on screen |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -852,7 +853,28 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
 - **Runs without Xcode:** the build's links to Swift libraries inside Xcode are removed. The one Swift library it loads, `libswiftCompatibilitySpan`, is part of macOS 26 (`/usr/lib/swift`). `scripts/make-app.sh` fails if the app links any library outside macOS.
 - **Signature:** ad hoc with the hardened runtime (`flags=adhoc,runtime`), entitlements for the microphone and Apple Events only, Apple silicon only (`arm64`; MLX needs it).
 - **Also:** the `tellmac` tool still builds and runs (a spoken "Turn up the volume" → volume up, dry run); unit tests: 67 pass.
-- **Not yet checked:** the app hasn't been opened. Opening it is the user's step, because macOS asks for its permissions on screen: the menu, Pause turning the microphone indicator off, the "Hey Mac" switch, conversation mode, and quitting.
+- **The user opened it (18 Dec 2026):** five ⌥Space commands ran (the listen log). "Hey Mac" seemed not to work: it was off, the default, and nothing said so. The menu's switch was never turned on, since `settings.json` was never written. The setup window (T-040) now turns it on at its shortcut step.
+
+## T-040 · The first-run setup window (D-019, D-023 step 3) (18 Dec 2026)
+- **Built:** `scripts/make-app.sh` passes; the self-test from inside the app is the same as T-039. The `tellmac` tool builds, and unit tests: 67 pass.
+- **Pictures:** `tellmac setup-preview` draws all six steps in dark and light (docs/images/setup/). Checked by eye:
+  - the layout and copy are the approved ones;
+  - light mode keeps the shapes, with white cards on TellMac's white and darker green and orange for text;
+  - a keycap's label wrapped and its shadow fell on the letters; fixed.
+- **Read through every flow** (first launch, a later launch with a permission missing, reopening setup, Pause, "stop listening") and fixed four bugs:
+  - Pause was undone within half a second: the check that retries a taken ⌥Space registered it again;
+  - "Hey Mac" didn't start at the shortcut step when the setting was already on;
+  - a failed speech-model install left the menu at "Getting ready…" with no Try Again;
+  - the window was redrawn twice a second even when nothing changed.
+- **Build time:** one release build took 627 s instead of about 80 s. The file type-checks in 7 s. This Mac has 8 GB and was using 7.7 GB of swap with TellMac and its model running. With TellMac quit, the next build took 172 s.
+- **Not yet checked (the user's step, because macOS asks for permissions on screen):**
+  - the window in both appearances, and that its step dots line up with the close button;
+  - each permission's Allow, and the window coming back to the front;
+  - the microphone test's live wave and words;
+  - ⌥Space showing "Works", and the "Hey Mac" switch;
+  - the try-it ticks;
+  - Done turning on open at login;
+  - Back, Return and ⌘W.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

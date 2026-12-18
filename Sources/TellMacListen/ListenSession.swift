@@ -244,7 +244,7 @@ public final class ListenSession {
         }
     }
 
-    func unregisterHotKeys() {
+    public func unregisterHotKeys() {
         if let hotKey { UnregisterEventHotKey(hotKey) }
         if let conversationKey { UnregisterEventHotKey(conversationKey) }
         hotKey = nil
@@ -294,11 +294,11 @@ public final class ListenSession {
         print("● Paused: the microphone is off.")
     }
 
-    /// The microphone and talk keys on again, and always-on if `wake`.
+    /// The microphone on again, and always-on if `wake`. The caller registers the talk keys again
+    /// (`registerHotKey`), so a key another app has taken doesn't stop the rest.
     public func resume(wake: Bool) throws {
         guard paused else { return }
         try listener.startMicrophone()
-        try registerHotKey()
         paused = false
         if wake { try startWake() }
         print("● Listening again.")
@@ -306,6 +306,15 @@ public final class ListenSession {
 
     /// Whether the command model has loaded (sentences in your own words need it).
     public var modelReady: Bool { commandModel != nil }
+    /// Why the command model didn't load, if it didn't.
+    public private(set) var commandModelError: String?
+
+    // MARK: Hooks for TellMac.app's setup window (D-019)
+
+    /// The talk key went down (true) or up (false): the setup's "press it to try".
+    public var onTalkKey: ((Bool) -> Void)?
+    /// Commands ran without error, with what the pill said: the setup's "try it" ticks.
+    public var onRan: (([String], String) -> Void)?
 
     var pressedAt = 0.0
 
@@ -315,6 +324,7 @@ public final class ListenSession {
             try listener.begin(onWords: liveWordsHandler())
             held = true
             pressedAt = Self.now()
+            onTalkKey?(true)
             print("● Listening… (let go of ⌥Space when done)")
             panel(.listening)
         } catch {
@@ -325,6 +335,7 @@ public final class ListenSession {
     func released() {
         guard held else { return }
         held = false
+        onTalkKey?(false)
         busy = true
         let releasedAt = Self.now()
         let heldSeconds = (releasedAt - pressedAt) / 1000
@@ -513,8 +524,9 @@ public final class ListenSession {
                 }
                 print("  (\(times) times)")
             }
-            panel(.done(heard: heardText, did: lastSaid.isEmpty ? match.command.title : lastSaid.components(separatedBy: "\n")[0],
-                        icon: NotchPanel.symbol(commandID: match.command.id, group: match.command.group)))
+            let did = lastSaid.isEmpty ? match.command.title : lastSaid.components(separatedBy: "\n")[0]
+            panel(.done(heard: heardText, did: did, icon: NotchPanel.symbol(commandID: match.command.id, group: match.command.group)))
+            onRan?([match.command.id], did)
         } catch RunError.notConfirmed(_) {
             print("  Not confirmed, so nothing was done.")
             panel(.nothing(heard: heardText, why: "Not confirmed, so nothing was done"))
@@ -778,8 +790,10 @@ public final class ListenSession {
                 let model = try await CommandModel.load(catalog: catalog, values: values)
                 _ = try? await model.ask("open safari")  // warm-up
                 self.commandModel = model
+                self.commandModelError = nil
                 print(String(format: "Command model ready (%.1f s): sentences TellMac doesn't know go to it.", (Self.now() - start) / 1000))
             } catch {
+                self.commandModelError = "\(error)"
                 print("  The command model isn't available (\(error)); only known phrases work.")
             }
         }
@@ -843,8 +857,9 @@ public final class ListenSession {
         if ok {
             let titles = steps.compactMap { catalog.command($0.commandID)?.title }.joined(separator: ", then ")
             let last = steps.last.flatMap { catalog.command($0.commandID) }
-            panel(.done(heard: heard, did: lastSaid.isEmpty ? titles : lastSaid.components(separatedBy: "\n")[0],
-                        icon: last.map { NotchPanel.symbol(commandID: $0.id, group: $0.group) }))
+            let did = lastSaid.isEmpty ? titles : lastSaid.components(separatedBy: "\n")[0]
+            panel(.done(heard: heard, did: did, icon: last.map { NotchPanel.symbol(commandID: $0.id, group: $0.group) }))
+            onRan?(steps.map(\.commandID), did)
         } else if let failure, !failure.hasPrefix("Not confirmed"), !failure.contains("wasn't confirmed") {
             panel(.error(failure))
         } else {

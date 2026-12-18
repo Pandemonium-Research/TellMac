@@ -109,7 +109,8 @@ public final class Listener: @unchecked Sendable {
     }
 
     /// Microphone permission, the speech model, and one warm-up recognition so the first command is fast.
-    public func prepare(microphone: Bool = true) async throws {
+    /// `progress` hears how far a download of Apple's speech model has got (0…1), for TellMac.app's setup.
+    public func prepare(microphone: Bool = true, progress: (@Sendable (Double) -> Void)? = nil) async throws {
         if microphone {
             switch AVCaptureDevice.authorizationStatus(for: .audio) {
             case .authorized: break
@@ -123,6 +124,15 @@ public final class Listener: @unchecked Sendable {
         _ = try? await AssetInventory.reserve(locale: locale)
         if await AssetInventory.status(forModules: [transcriber]) != .installed,
            let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
+            let watcher = progress.map { report in
+                Task {
+                    while !Task.isCancelled {
+                        report(request.progress.fractionCompleted)
+                        try? await Task.sleep(for: .milliseconds(200))
+                    }
+                }
+            }
+            defer { watcher?.cancel() }
             try await request.downloadAndInstall()
         }
         let status = await AssetInventory.status(forModules: [transcriber])

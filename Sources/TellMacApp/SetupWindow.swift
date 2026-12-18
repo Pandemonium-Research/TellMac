@@ -1,0 +1,212 @@
+// TellMac.app's first-run setup window (DECISIONS.md D-019): the six steps from SetupViews, driven live.
+// Each step turns on only what it needs: the microphone test listens without the talk keys, the
+// shortcut step turns the talk keys and "Hey Mac" on, and Done (or closing the window) starts everything.
+
+import AppKit
+import Observation
+import SwiftUI
+import TellMacCore
+
+/// Where the setup is, and the two choices it holds until Done.
+@available(macOS 26.0, *)
+@MainActor
+@Observable
+final class SetupFlow {
+    var step = SetupStep.welcome
+    var forward = true
+    var openAtLogin = true
+}
+
+@available(macOS 26.0, *)
+@MainActor
+final class SetupWindow: NSObject, NSWindowDelegate {
+    static var shared: SetupWindow?
+
+    let engine: Engine
+    let flow = SetupFlow()
+    let window: NSWindow
+    var keyMonitor: Any?
+    /// First run: "Hey Mac" starts on, as in the approved design; it's saved when the shortcut step is reached.
+    var choseWakeDefault = false
+
+    init(engine: Engine) {
+        self.engine = engine
+        window = NSWindow(contentRect: NSRect(origin: .zero, size: SetupWindowView.size),
+                          styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
+        super.init()
+        window.title = "Set Up TellMac"
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.isMovableByWindowBackground = true
+        window.isReleasedWhenClosed = false
+        window.standardWindowButton(.miniaturizeButton)?.isHidden = true
+        window.standardWindowButton(.zoomButton)?.isHidden = true
+        window.delegate = self
+        // The step dots line up with the window's close button, wherever this macOS puts it.
+        var center: CGFloat = 22
+        if let close = window.standardWindowButton(.closeButton) {
+            center = SetupWindowView.size.height - close.convert(close.bounds, to: nil).midY
+        }
+        window.contentView = NSHostingView(rootView: SetupRoot(engine: engine, flow: flow, setup: self, buttonsCenter: center))
+        window.center()
+        engine.wantsAttention = { [weak self] in self?.comeForward() }
+    }
+
+    /// Opens the window (once), at `step` if given.
+    static func show(engine: Engine, at step: SetupStep? = nil) {
+        let setup = shared ?? SetupWindow(engine: engine)
+        shared = setup
+        setup.show(at: step)
+    }
+
+    func show(at step: SetupStep?) {
+        if engine.paused { engine.resume() }
+        if !window.isVisible {
+            flow.openAtLogin = engine.settings.setupDone ? engine.opensAtLogin : true
+            if !engine.settings.setupDone, !choseWakeDefault {
+                choseWakeDefault = true
+                engine.wakeWord = true
+            }
+            if let step { flow.step = step }
+            entered(flow.step, from: nil)
+            keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                // ⌘W closes the window (TellMac has no menu bar of its own to do it).
+                guard let self, event.window === self.window, event.modifierFlags.contains(.command),
+                      event.charactersIgnoringModifiers == "w" else { return event }
+                self.window.performClose(nil)
+                return nil
+            }
+        } else if let step, step != flow.step {
+            go(step)
+        }
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    /// Back to the front after a permission is allowed in System Settings, or once every try-it command ran.
+    func comeForward() {
+        guard window.isVisible else { return }
+        let after: Double = flow.step == .tryIt ? 1.2 : 0.2
+        DispatchQueue.main.asyncAfter(deadline: .now() + after) { [weak self] in
+            guard let self, self.window.isVisible else { return }
+            NSApp.activate()
+            self.window.makeKeyAndOrderFront(nil)
+        }
+    }
+
+    // MARK: Moving between steps
+
+    func next() {
+        guard let next = SetupStep(rawValue: flow.step.rawValue + 1) else { finish(); return }
+        go(next)
+    }
+
+    func back() {
+        if let back = SetupStep(rawValue: flow.step.rawValue - 1) { go(back) }
+    }
+
+    func go(_ step: SetupStep) {
+        let from = flow.step
+        withAnimation(.smooth(duration: 0.32)) {
+            flow.forward = step.rawValue >= from.rawValue
+            flow.step = step
+        }
+        entered(step, from: from)
+    }
+
+    /// Turns on what the step needs.
+    func entered(_ step: SetupStep, from: SetupStep?) {
+        if from == .micTest, step != .micTest {
+            engine.endMicTest(keep: false)
+            engine.collectLevels = false
+        }
+        switch step {
+        case .welcome, .permissions:
+            engine.checkPermissions()
+        case .models:
+            engine.prepareSpeech()
+            engine.loadCommandModel()
+        case .micTest:
+            engine.setTalkKeys(false)  // so pressing ⌥Space doesn't start a command mid-test
+            engine.levels = []
+            engine.collectLevels = true
+            engine.micTest = .waiting
+            engine.startMicTest()
+        case .shortcut, .tryIt:
+            try? engine.startMicrophone()
+            engine.setTalkKeys(true)
+            engine.setWakeWord(engine.wakeWord)  // what the switch shows is what runs
+        }
+    }
+
+    func setWakeWord(_ on: Bool) { engine.setWakeWord(on) }
+
+    /// Done: setup is finished, open at login as chosen, and everything listens.
+    func finish() {
+        engine.settings.setupDone = true
+        try? engine.settings.save()
+        engine.setOpenAtLogin(flow.openAtLogin)
+        window.performClose(nil)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
+        keyMonitor = nil
+        engine.endMicTest(keep: false)
+        engine.collectLevels = false
+        // Closed early too: listen once the permissions allow it; setup can be opened again from the menu.
+        engine.wantsListening = true
+        if engine.listening { engine.setTalkKeys(true) } else { engine.startListening() }
+    }
+}
+
+/// The live window's content: the setup views with the engine's state and the flow's step.
+@available(macOS 26.0, *)
+struct SetupRoot: View {
+    let engine: Engine
+    let flow: SetupFlow
+    let setup: SetupWindow
+    let buttonsCenter: CGFloat
+
+    var body: some View {
+        SetupWindowView(state: state, actions: actions, chrome: false, buttonsCenter: buttonsCenter)
+            .ignoresSafeArea()
+    }
+
+    var state: SetupState {
+        var s = SetupState()
+        s.step = flow.step
+        s.forward = flow.forward
+        s.microphone = engine.microphone
+        s.appControl = engine.appControl
+        s.menuBarIcon = engine.menuBarIcon
+        s.speech = engine.speech
+        s.commandModel = engine.commandModel
+        s.modelSize = engine.modelSize
+        s.levels = engine.levels
+        s.micTest = engine.micTest
+        s.micName = engine.micName
+        s.talkKeyDown = engine.talkKeyDown
+        s.talkKeyWorks = engine.talkKeyWorks
+        s.talkKeyTaken = engine.talkKeyTaken
+        s.wakeWord = engine.wakeWord
+        s.tried = engine.tried
+        s.lastDid = engine.lastDid
+        s.openAtLogin = flow.openAtLogin
+        return s
+    }
+
+    var actions: SetupActions {
+        var a = SetupActions()
+        a.next = { setup.next() }
+        a.back = { setup.back() }
+        a.allowMicrophone = { engine.allowMicrophone() }
+        a.allowAppControl = { engine.allowAppControl() }
+        a.showMenuBarSettings = { Engine.openSettings("com.apple.ControlCenter-Settings.extension") }
+        a.openSoundSettings = { Engine.openSettings("com.apple.Sound-Settings.extension") }
+        a.retryMicTest = { engine.retryMicTest() }
+        a.setWakeWord = { setup.setWakeWord($0) }
+        a.setOpenAtLogin = { flow.openAtLogin = $0 }
+        return a
+    }
+}

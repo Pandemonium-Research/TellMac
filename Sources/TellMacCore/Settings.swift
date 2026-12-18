@@ -15,6 +15,8 @@ public struct Settings: Codable, Sendable {
     public var caption: Caption = .words
     /// Listen for "Hey Mac" and "TellMac" as well as the talk key (TellMac.app; `tellmac listen --wake`).
     public var wakeWord = false
+    /// TellMac.app's first-run setup was finished (D-019); until then the app opens it at launch.
+    public var setupDone = false
 
     public init() {}
 
@@ -22,6 +24,7 @@ public struct Settings: Codable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         caption = (try? c.decodeIfPresent(Caption.self, forKey: .caption)) ?? .words
         wakeWord = (try? c.decodeIfPresent(Bool.self, forKey: .wakeWord)) ?? false
+        setupDone = (try? c.decodeIfPresent(Bool.self, forKey: .setupDone)) ?? false
     }
 
     public static var url: URL {

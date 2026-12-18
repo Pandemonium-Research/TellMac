@@ -15,6 +15,12 @@ BUILD="$(git rev-list --count HEAD)"
 IDENTITY="${TELLMAC_SIGN_IDENTITY:--}"
 export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
 
+# Replacing the app under a running copy would break it: quit TellMac first.
+if pgrep -f "dist/TellMac.app/Contents/MacOS/TellMac" > /dev/null; then
+  echo "TellMac is running from dist/; quit it first (menu bar icon → Quit TellMac)."
+  exit 1
+fi
+
 echo "Building (release)…"
 swift build -c release --product TellMacApp
 BIN="$(swift build -c release --show-bin-path)"

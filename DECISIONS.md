@@ -321,9 +321,26 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   5. **Shortcut and wake word:** ⌥Space (press it to test; change it), a switch for "Hey Mac" with its privacy note, and the conversation-mode tip.
   6. **Try it:** three commands ticked off as you say them, open at login (on), and "TellMac lives in the menu bar".
 - **Screen Recording** is asked only when a screenshot command is first used.
-- **Built so far:** only the screens as pictures (`Sources/TellMacCore/SetupViews.swift`, drawn with shapes so pictures and app match). They become the real window in TellMac.app.
+- **Built (18 Dec 2026, T-040):** the live window in TellMac.app (`Sources/TellMacApp/SetupWindow.swift`), with the screens in `Sources/TellMacCore/SetupViews.swift`. Pictures of both appearances are in docs/images/setup/ (`-light` for light).
+  - **When it opens:** at the first launch; at the permissions step when a permission has gone missing; and from the menu's "Set Up TellMac…".
+  - **Each step turns on only what it needs:**
+    - the permissions are checked twice a second and when TellMac comes to the front;
+    - the models step installs Apple's speech model with its progress, and loads the command model;
+    - the microphone test listens to one sentence, with the talk keys off;
+    - the shortcut step turns on ⌥Space and "Hey Mac";
+    - Done starts everything; closing the window early does too.
+  - **Defaults as in the approved pictures:**
+    - "Hey Mac" is on; it takes effect at the shortcut step;
+    - open at login is on; it takes effect at Done.
+  - **Different from the pictures:**
+    - no "Change" for the shortcut yet: it's always ⌥Space;
+    - the microphone line links to Sound settings instead of a picker;
+    - the command model isn't downloaded yet (D-023): the step shows "Ready" when it's in `~/Library/Caches/TellMac/models`, and "Not yet" when it isn't;
+    - App control: macOS's alert the first time, System Settings after that;
+    - the menu-bar row checks whether the icon is on screen.
+  - **Not checked:** macOS 27.3's new page for app control (this Mac runs 27.2.1).
 - **The user's answers (17 Dec 2026):**
-  - light and dark, following the system's setting ("both"); the pictures are dark only so far;
+  - light and dark, following the system's setting ("both"): built 18 Dec 2026, with white cards on TellMac's white in light;
   - signing: the user asked whether there's a way around the $99; the free routes and their limits are in FINDINGS F-036. Then: self-signed for now (D-023).
   - building it: the user chose "setup screens from the start": TellMac.app's first version has this setup (D-023).
 
@@ -421,6 +438,7 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Built so far (17 Dec 2026):**
   - step 1, the shared code (T-038);
   - step 2, the app (T-039). The bundle identifier is `app.tellmac.TellMac`. macOS keeps permissions by identifier, so it shouldn't change. The app needs macOS 26 and is signed with the hardened runtime, with entitlements for the microphone and System Events, ready for notarization later.
+  - step 3, the setup window (T-040, D-019). The menu and the window read one shared engine (`Sources/TellMacApp/Engine.swift`), so they never disagree.
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.

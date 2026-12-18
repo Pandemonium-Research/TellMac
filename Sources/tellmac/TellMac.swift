@@ -19,7 +19,7 @@ struct TellMac {
           tellmac samples                                      one example sentence per command (for speech tests)
           tellmac match "<text>"                               which command a sentence means, and its slots
           tellmac panel-preview [<folder>]                     pictures of every kind of pill, drawn off screen
-          tellmac setup-preview [<folder>]                     pictures of the proposed first-run setup, drawn off screen
+          tellmac setup-preview [<folder>]                     pictures of the first-run setup, dark and light, drawn off screen
           tellmac panel-demo                                   every kind of pill, live on screen (45 s; nothing runs)
           tellmac targets <app> ["<click command>"] [--click]  what clicking would find in that app's window (--click: press it)
           tellmac listen [--wake] [--pause <s>] [--caption words|intent] [--dry-run] [--no-panel] [--no-model] [--file <audio>]  hold ⌥Space and speak; --wake: also "Hey Mac, …"
@@ -171,7 +171,7 @@ struct TellMac {
                 }
             }
         case "setup-preview":
-            // Pictures of the proposed first-run setup, drawn off screen (proposal, F-026).
+            // Pictures of the first-run setup (D-019), drawn off screen in dark and light.
             let folder = URL(fileURLWithPath: args.first ?? "setup-preview")
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             NSApplication.shared.setActivationPolicy(.prohibited)

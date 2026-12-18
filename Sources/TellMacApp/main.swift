@@ -1,4 +1,5 @@
-// TellMac.app (DECISIONS.md D-023): TellMac in the menu bar, with no Dock icon (LSUIElement in app/Info.plist).
+// TellMac.app (DECISIONS.md D-023): TellMac in the menu bar, with no Dock icon (LSUIElement in app/Info.plist),
+// and its first-run setup window (D-019).
 // `TellMac.app/Contents/MacOS/TellMac --self-test` checks the app's resources and command model without any
 // window or permission prompt (scripts/make-app.sh runs it).
 
@@ -45,8 +46,18 @@ MainActor.assumeIsolated {
     }
     let app = NSApplication.shared
     app.setActivationPolicy(.accessory)
-    let menuBar = MenuBar()
-    MenuBar.shared = menuBar
-    menuBar.start()
+    let engine = Engine()
+    Engine.current = engine
+    MenuBar.shared = MenuBar(engine: engine)
+    engine.start()
+    // The first time, the setup window (D-019). After that it listens at once, or as soon as a permission
+    // that went missing is allowed again; the setup then opens at the permissions step to say so.
+    let missing = engine.microphone != .allowed || engine.appControl != .allowed
+    if !engine.settings.setupDone {
+        SetupWindow.show(engine: engine)
+    } else {
+        engine.wantsListening = true
+        if missing { SetupWindow.show(engine: engine, at: .permissions) } else { engine.startListening() }
+    }
     app.run()
 }

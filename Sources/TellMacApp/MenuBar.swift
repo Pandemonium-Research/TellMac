@@ -1,6 +1,6 @@
-// TellMac.app in the menu bar (DECISIONS.md D-023). It runs the same listening session as `tellmac listen`
-// (TellMacListen): hold ⌥Space and speak, or say "Hey Mac, …". The menu shows whether TellMac is ready,
-// and turns on "Hey Mac", conversation mode and Pause. Pause turns the microphone off.
+// TellMac.app in the menu bar (DECISIONS.md D-023). It shows the shared engine's state: hold ⌥Space and
+// speak, or say "Hey Mac, …". The menu turns on "Hey Mac", conversation mode and Pause (which turns the
+// microphone off), and opens the setup window (D-019) when something needs you.
 //
 // The session's progress lines go to standard output, which nothing keeps when the app is opened from
 // Finder, so speech that isn't a command is still never written anywhere (D-014).
@@ -12,26 +12,12 @@ import TellMacListen
 @available(macOS 26.0, *)
 @MainActor
 final class MenuBar: NSObject, NSMenuDelegate {
-    enum State: Equatable {
-        case starting
-        case needsAppControl
-        case needsMicrophone
-        case ready
-        case paused
-        case failed(String)
-    }
-
+    let engine: Engine
     let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     let menu = NSMenu()
-    var settings = Settings.load()
-    var session: ListenSession?
-    var state = State.starting { didSet { refresh() } }
-    var permissionTimer: Timer?
-    var levelTimer: Timer?
-    /// macOS's own App control alert is shown once; after that the menu opens System Settings directly.
-    var askedForAppControl = false
 
-    override init() {
+    init(engine: Engine) {
+        self.engine = engine
         super.init()
         if let button = statusItem.button {
             button.image = Self.icon()
@@ -40,7 +26,9 @@ final class MenuBar: NSObject, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         statusItem.menu = menu
-        refresh()
+        engine.menuBarIconShowing = { [weak self] in self?.iconShowing ?? false }
+        engine.onTick = { [weak self] in self?.refreshIcon() }
+        refreshIcon()
     }
 
     /// The brand's menu-bar mark (docs/brand/MenuBarIconTemplate.png): a template, so macOS tints it.
@@ -52,108 +40,36 @@ final class MenuBar: NSObject, NSMenuDelegate {
         return image
     }
 
-    // MARK: Starting
-
-    /// Listens once App control (Accessibility) is allowed; until then the menu says what's missing.
-    /// The first time, macOS's alert adds TellMac to the Accessibility list and offers to open System Settings.
-    func start() {
-        let prompt = !askedForAppControl
-        askedForAppControl = true
-        guard AX.isTrusted(prompt: prompt) else {
-            state = .needsAppControl
-            waitForAppControl()
-            return
-        }
-        state = .starting
-        Task { await self.startSession() }
+    /// Whether the icon is on screen: macOS 26 hides it until it's allowed in System Settings → Menu Bar,
+    /// and a notch can hide it when the menu bar is full.
+    var iconShowing: Bool {
+        guard let window = statusItem.button?.window, window.occlusionState.contains(.visible) else { return false }
+        return NSScreen.screens.contains { $0.frame.intersects(window.frame) }
     }
 
-    func waitForAppControl() {
-        permissionTimer?.invalidate()
-        permissionTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
-            MainActor.assumeIsolated {
-                guard let me = MenuBar.shared, AX.isTrusted(prompt: false) else { return }
-                me.permissionTimer?.invalidate()
-                me.permissionTimer = nil
-                me.start()
-            }
-        }
-    }
-
-    func startSession() async {
-        do {
-            let catalog = try Catalog.bundled()
-            let session = ListenSession(catalog: catalog, dryRun: false, usePanel: true)
-            ListenSession.current = session
-            session.onStopListening = { MenuBar.shared?.pause() }
-            self.session = session
-            // The pill's wave follows the microphone (D-017).
-            levelTimer?.invalidate()
-            levelTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 20, repeats: true) { _ in
-                MainActor.assumeIsolated { NotchPanel.shared.setLevel(session.listener.loudness) }
-            }
-            try await session.listener.prepare()  // asks for the microphone the first time
-            try session.listener.startMicrophone()
-            try session.registerHotKey()
-            if settings.wakeWord { try session.startWake() }
-            session.loadCommandModel()
-            state = .ready
-        } catch ListenerError.microphoneNotAllowed {
-            state = .needsMicrophone
-        } catch {
-            state = .failed("\(error)")
-        }
+    /// The icon dims while TellMac isn't listening.
+    func refreshIcon() {
+        let dim = !engine.listening
+        if statusItem.button?.appearsDisabled != dim { statusItem.button?.appearsDisabled = dim }
+        statusItem.button?.toolTip = "TellMac: " + status.title
     }
 
     // MARK: Actions
 
-    @objc func allowAppControl() { Self.openSettings("Privacy_Accessibility") }
-
-    @objc func openMicrophoneSettings() { Self.openSettings("Privacy_Microphone") }
-
-    static func openSettings(_ anchor: String) {
-        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(anchor)") {
-            NSWorkspace.shared.open(url)
-        }
+    @objc func openSetup() {
+        let needsPermission = engine.microphone != .allowed || engine.appControl != .allowed
+        SetupWindow.show(engine: engine, at: needsPermission ? .permissions : (engine.settings.setupDone ? .welcome : nil))
     }
 
-    @objc func tryAgain() { start() }
+    @objc func tryAgain() { engine.tryAgain() }
 
-    @objc func toggleWakeWord() {
-        settings.wakeWord.toggle()
-        try? settings.save()
-        guard state == .ready, let session else { refresh(); return }
-        if settings.wakeWord {
-            do { try session.startWake() } catch { state = .failed("\(error)") }
-        } else {
-            session.stopWake()
-        }
-        refresh()
-    }
+    @objc func toggleWakeWord() { engine.setWakeWord(!engine.settings.wakeWord) }
 
-    @objc func toggleConversation() {
-        session?.toggleConversation()
-        refresh()
-    }
+    @objc func toggleConversation() { engine.session?.toggleConversation() }
 
     @objc func togglePause() {
-        if state == .paused { resume() } else { pause() }
-    }
-
-    func pause() {
-        guard state == .ready, let session else { return }
-        session.pause()
-        state = .paused
-    }
-
-    func resume() {
-        guard state == .paused, let session else { return }
-        do {
-            try session.resume(wake: settings.wakeWord)
-            state = .ready
-        } catch {
-            state = .failed("\(error)")
-        }
+        if engine.paused { engine.resume() } else { engine.pause() }
+        refreshIcon()
     }
 
     @objc func showAbout() {
@@ -167,35 +83,25 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) { rebuild() }
 
-    /// The menu-bar icon dims while TellMac isn't listening; the menu is rebuilt each time it opens.
-    func refresh() {
-        statusItem.button?.appearsDisabled = state != .ready
-        statusItem.button?.toolTip = "TellMac: " + status.title
-        rebuild()
-    }
-
     /// Signal, the brand's one accent (docs/brand): what needs you, and the listening colour.
     static let signal = NSColor(srgbRed: 1, green: 0x9F / 255, blue: 0x0A / 255, alpha: 1)
 
-    /// The status line. Its dot: green when ready, Signal when TellMac needs you or listens to everything.
-    var status: (title: String, detail: String, dot: NSColor) {
-        switch state {
-        case .starting:
-            return ("Getting ready…", "Preparing the microphone and speech recognition", .systemGray)
-        case .needsAppControl:
-            return ("App control is off", "TellMac needs it to press, type and arrange windows", Self.signal)
-        case .needsMicrophone:
-            return ("The microphone is off", "Allow TellMac in Privacy & Security → Microphone", Self.signal)
-        case .ready:
-            if session?.conversationOn == true { return ("Listening to everything", "Say “that's all” to stop", Self.signal) }
-            let how = settings.wakeWord ? "Hold ⌥Space, or say “Hey Mac, …”" : "Hold ⌥Space and speak"
-            let model = session?.modelReady == false ? " · loading the command model" : ""
-            return ("Ready", how + model, .systemGreen)
-        case .paused:
-            return ("Paused", "The microphone is off", .systemGray)
-        case .failed(let why):
-            return ("Can't listen", why, .systemRed)
+    /// The status line, with a fix when something needs you. Its dot: green when ready, Signal when
+    /// TellMac needs you or listens to everything, grey when paused or getting ready, red when it can't listen.
+    var status: (title: String, detail: String, dot: NSColor, fix: String?) {
+        if let failure = engine.failure { return ("Can't listen", failure, .systemRed, nil) }
+        if engine.paused { return ("Paused", "The microphone is off", .systemGray, nil) }
+        if engine.microphone != .allowed { return ("The microphone is off", "TellMac can't hear you until it's allowed", Self.signal, "Allow the Microphone…") }
+        if engine.appControl != .allowed { return ("App control is off", "TellMac needs it to press, type and arrange windows", Self.signal, "Allow App Control…") }
+        if !engine.settings.setupDone, !engine.listening { return ("Finish setting up", "About 2 minutes", Self.signal, "Continue Setup…") }
+        if !engine.listening { return ("Getting ready…", "Preparing the microphone and speech recognition", .systemGray, nil) }
+        if engine.session?.conversationOn == true { return ("Listening to everything", "Say “that's all” to stop", Self.signal, nil) }
+        if engine.talkKeyTaken {
+            return ("⌥Space is taken", engine.settings.wakeWord ? "Another app is using it; “Hey Mac” still works" : "Another app is using it", Self.signal, nil)
         }
+        let how = engine.settings.wakeWord ? "Hold ⌥Space, or say “Hey Mac, …”" : "Hold ⌥Space and speak"
+        let model = engine.commandModel == .loading ? " · loading the command model" : ""
+        return ("Ready", how + model, .systemGreen, nil)
     }
 
     func rebuild() {
@@ -207,36 +113,25 @@ final class MenuBar: NSObject, NSMenuDelegate {
         header.image = Self.dot(s.dot)
         header.isEnabled = false
         menu.addItem(header)
-
-        switch state {
-        case .needsAppControl:
-            menu.addItem(item("Allow App Control…", #selector(allowAppControl)))
-        case .needsMicrophone:
-            menu.addItem(item("Open Microphone Settings…", #selector(openMicrophoneSettings)))
-            menu.addItem(item("Try Again", #selector(tryAgain)))
-        case .failed:
-            menu.addItem(item("Try Again", #selector(tryAgain)))
-        default:
-            break
-        }
+        if let fix = s.fix { menu.addItem(item(fix, #selector(openSetup))) }
+        if engine.failure != nil { menu.addItem(item("Try Again", #selector(tryAgain))) }
 
         menu.addItem(.separator())
-        let listening = state == .ready
         let wake = item("Listen for “Hey Mac”", #selector(toggleWakeWord))
-        wake.state = settings.wakeWord ? .on : .off
-        wake.isEnabled = listening || state == .paused || state == .needsAppControl
+        wake.state = engine.settings.wakeWord ? .on : .off
         menu.addItem(wake)
         let conversation = item("Conversation Mode", #selector(toggleConversation), key: " ", modifiers: [.option, .shift])
-        conversation.state = session?.conversationOn == true ? .on : .off
-        conversation.isEnabled = listening
+        conversation.state = engine.session?.conversationOn == true ? .on : .off
+        conversation.isEnabled = engine.listening
         menu.addItem(conversation)
 
         menu.addItem(.separator())
-        let pause = item(state == .paused ? "Resume Listening" : "Pause Listening", #selector(togglePause))
-        pause.isEnabled = state == .ready || state == .paused
+        let pause = item(engine.paused ? "Resume Listening" : "Pause Listening", #selector(togglePause))
+        pause.isEnabled = engine.listening || engine.paused
         menu.addItem(pause)
 
         menu.addItem(.separator())
+        menu.addItem(item("Set Up TellMac…", #selector(openSetup)))
         menu.addItem(item("About TellMac", #selector(showAbout)))
         menu.addItem(item("Quit TellMac", #selector(quit), key: "q", modifiers: [.command]))
     }
