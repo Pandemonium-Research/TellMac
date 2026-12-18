@@ -79,6 +79,7 @@ open "site/index.html?frame=confirm"     # hold the animation on one scene: list
   It runs only while on screen. Reduce Motion, or no JavaScript, shows a still frame. On a phone, the screen zooms into the pill.
 - **The text follows the README:** its claims, commands and FAQ. When those change, change both.
 - **The icons in `site/assets/`** are copies from `docs/brand/`.
+- **The link-preview picture** (`site/assets/og.png`, 1200 × 630) is the site's own screen, held on the listening scene: `docs/brand/make-social-card.sh` remakes it. Its words are part of an app-screen mock-up, which the SF Pro licence allows; marketing pictures with other text need an open-licence font (docs/brand/README.md).
 - **Pictures of the page:** Chrome can draw it without opening a window: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=<a new folder> --window-size=1440,1400 --screenshot=<file> "file://$PWD/site/index.html?frame=answer"`. Add `--blink-settings=preferredColorScheme=1` for light. Chrome won't make a window narrower than about 500 px, so for a phone, put the page in a 390 px `<iframe>`.
 
 ### Every command

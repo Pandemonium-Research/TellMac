@@ -45,6 +45,7 @@ Two curved quote marks: **what you say**. The pill shows the words it heard in q
 | `menubar-template.svg`, `MenuBarIconTemplate.png`, `@2x` | The menu-bar icon, 18 × 18 points. |
 | `make_svgs.py`, `make-icons.sh` | How all of the above are made. |
 | `../../site/assets/` | Copies of `icon-inline.svg`, `icon-256.png` and `icon-1024.png` for the website (D-026). Copy them again if the icon changes. |
+| `social-card.html`, `make-social-card.sh` | Make `site/assets/og.png`, the website's link-preview picture (1200 × 630): its own Mac screen with the pill listening, cropped to the middle 720 × 378 points. |
 
 ## How it's made
 

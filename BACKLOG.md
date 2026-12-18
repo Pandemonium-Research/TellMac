@@ -73,7 +73,6 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 - **The website** (D-026): live at https://tellmac.vercel.app since 18 Dec 2026 (T-044). It's linked from the README and from the GitHub repo's About box, which also has the tagline as its description and six topics (macos, voice-commands, speech-recognition, swift, on-device-ai, accessibility). Next:
   - **optionally, skip Vercel builds** for commits that don't touch `site/` (Vercel's "Ignored Build Step");
   - **before announcing it,** someone on another Apple silicon Mac tries download, Open Anyway and the setup;
-  - **a social preview picture** (1200 × 630) instead of the bare icon. `?frame=answer` gives a still to start from;
   - **a domain of its own** (such as `tellmac.app`) if wanted later: it's added to the same Vercel project.
 - **Done (D-017): the pill design pass,** with all five ideas (T-017), plus heard words and live words (two styles). Next:
   - the user watches `tellmac panel-demo` and a real session;

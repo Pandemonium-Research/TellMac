@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- The social preview card (1200 × 630 at 2×): the website's Mac screen, held on the
+     "listening" scene, cropped to its middle 720 × 378 points: the notch, the pill and the windows. Made by make-social-card.sh,
+     which serves the repo on 127.0.0.1 so this page can measure the site inside the frame. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 600px; height: 315px; overflow: hidden; background: #0b0b0e; }
+  iframe { border: 0; width: 1440px; height: 1400px; transform-origin: 0 0; visibility: hidden; }
+</style>
+</head>
+<body>
+<iframe id="site" src="/site/index.html?frame=listening"></iframe>
+<script>
+  const frame = document.getElementById('site');
+  frame.addEventListener('load', () => setTimeout(() => {
+    const doc = frame.contentDocument;
+    doc.documentElement.style.scrollBehavior = 'auto';
+    const screen = doc.querySelector('.screen');
+    const r = screen.getBoundingClientRect();
+    const s = r.width / 960;                  // the site's own scale for its 960 × 600 screen
+    const cropW = 720;                        // crop: the middle 720 points of the screen, from the top (720 × 378)
+    const left = r.left + (960 - cropW) / 2 * s;
+    frame.style.transform = `scale(${600 / (cropW * s)}) translate(${-left}px, ${-r.top}px)`;
+    frame.style.visibility = 'visible';
+    document.title = 'ready';
+  }, 600));
+</script>
+</body>
+</html>

@@ -946,7 +946,8 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - the page's code loads nothing from other sites. Its only outside links are to GitHub and the Gemma terms;
   - a render of the live page shows the animation running (the "Side by side" scene).
 - **The Download button:** `releases/latest/download/TellMac.dmg` leads to v0.1.0's `TellMac.dmg` and serves the file. That asset is identical to `TellMac-0.1.0.dmg`: the same 288,185,127 bytes and SHA-256.
-- **Not yet checked:** Safari and Firefox (only Chrome so far), and a real phone.
+- **The link-preview picture** (`site/assets/og.png`, added the same day): 1200 × 630, checked by `make-social-card.sh`. Scaled to 500 px wide, the size many apps show it at, the pill's words are still readable. The tags: `og:image` (with its size and alt text), `og:url`, `twitter:card` = `summary_large_image`.
+- **Not yet checked:** Safari and Firefox (only Chrome so far), a real phone, and how each app (Messages, Slack, X) shows the preview.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.
