@@ -34,9 +34,9 @@ TellMac turns what you say into actions on your Mac. It opens apps, snaps window
 
 ## How you talk to it
 
-- **Hold ⌥Space,** say the command, let go.
+- **Hold ⌥Space,** say the command, let go. You can change the key (Change Talk Key… in the menu), for example if another app such as Raycast uses ⌥Space.
 - **Say "Hey Mac, …"** or "TellMac, …" without touching the keyboard.
-- **Conversation mode:** say "Hey Mac, keep listening", or press ⌥⇧Space. Everything you say is then a command, with no wake word, until you say "that's all".
+- **Conversation mode:** say "Hey Mac, keep listening", or press ⌥⇧Space (your talk key plus ⇧). Everything you say is then a command, with no wake word, until you say "that's all".
 - **Typing mode:** say "start typing", and what you say is typed where the cursor is, until "stop typing". Password fields are never typed into.
 - **Numbers on screen:** say "show numbers" to put a number on everything clickable, then "click 7", or just "seven".
 

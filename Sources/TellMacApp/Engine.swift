@@ -29,8 +29,16 @@ final class Engine {
     var paused = false
     /// Why listening couldn't start, if it couldn't.
     var failure: String?
-    /// The talk keys are wanted, but another app holds ⌥Space.
+    /// The talk keys are wanted, but another app holds the talk key.
     var talkKeyTaken = false
+    /// The key held to speak (D-027).
+    var talkKey: TalkKey
+    /// The setup window is waiting for a new talk key to be pressed.
+    var recordingKey = false
+    /// Why the last key pressed while recording can't be the talk key.
+    var keyProblem: String?
+    /// The modifiers held so far while recording (Carbon flags), shown as they're pressed.
+    var heldModifiers: UInt32 = 0
     var wakeWord: Bool
     /// The microphone's recent loudness, for the setup's live wave (kept only while it's on screen).
     var levels: [Float] = []
@@ -64,6 +72,7 @@ final class Engine {
 
     init() {
         wakeWord = settings.wakeWord
+        talkKey = settings.talkKey
         if let catalog = try? Catalog.bundled() {
             session = ListenSession(catalog: catalog, dryRun: false, usePanel: true)
             ListenSession.current = session
@@ -115,7 +124,7 @@ final class Engine {
         if commandModel == .loading, let session {
             if session.modelReady { commandModel = .ready } else if let why = session.commandModelError { commandModel = .failed(why) }
         }
-        if keysWanted, !keysOn { setTalkKeys(true) }  // another app may have let go of ⌥Space
+        if keysWanted, !keysOn, !recordingKey { setTalkKeys(true) }  // another app may have let go of the key
         if wantsListening, !listening, !paused, failure == nil, microphone == .allowed, appControl == .allowed { startListening() }
         onTick()
     }
@@ -232,7 +241,8 @@ final class Engine {
         micOn = true
     }
 
-    /// The talk keys (⌥Space, ⌥⇧Space) on or off. If another app holds ⌥Space, they're tried again twice a second.
+    /// The talk keys (⌥Space and ⌥⇧Space, or the user's) on or off. If another app holds the key, it's tried
+    /// again twice a second.
     func setTalkKeys(_ on: Bool) {
         keysWanted = on
         if let session {
@@ -240,6 +250,57 @@ final class Engine {
             if !on, keysOn { session.unregisterHotKeys(); keysOn = false }
         }
         talkKeyTaken = keysWanted && !keysOn
+    }
+
+    // MARK: Changing the talk key (D-027)
+
+    @ObservationIgnored var keysWantedBeforeRecording = false
+
+    /// Waits for a new key: the current one is let go of, so pressing it doesn't start a command.
+    func beginRecordingKey() {
+        guard !recordingKey else { return }
+        keysWantedBeforeRecording = keysWanted
+        setTalkKeys(false)
+        keyProblem = nil
+        heldModifiers = 0
+        recordingKey = true
+    }
+
+    func cancelRecordingKey() {
+        guard recordingKey else { return }
+        recordingKey = false
+        keyProblem = nil
+        heldModifiers = 0
+        setTalkKeys(keysWantedBeforeRecording && !paused)
+    }
+
+    /// A key pressed while recording. Kept only if the rules allow it and no other app holds it; otherwise
+    /// the reason shows and recording goes on.
+    func recordedKey(_ key: TalkKey) {
+        guard recordingKey, let session else { return }
+        if let problem = key.problem { keyProblem = problem; return }
+        let old = session.talkKey
+        session.talkKey = key
+        do {
+            try session.registerHotKey()
+        } catch {
+            session.unregisterHotKeys()
+            session.talkKey = old
+            keyProblem = "Another app is using \(key.text). Pick another, or quit that app."
+            return
+        }
+        // It works: keep it on if the keys were on, and save it.
+        keysOn = true
+        if !keysWantedBeforeRecording || paused { session.unregisterHotKeys(); keysOn = false }
+        keysWanted = keysWantedBeforeRecording && !paused
+        talkKeyTaken = false
+        settings.talkKey = key
+        try? settings.save()
+        talkKey = key
+        talkKeyWorks = false  // press the new one to try it
+        recordingKey = false
+        keyProblem = nil
+        heldModifiers = 0
     }
 
     func setWakeWord(_ on: Bool) {

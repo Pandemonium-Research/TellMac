@@ -50,6 +50,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-042 | The whole history checked before going public (D-025) | `git grep` over every commit, commit messages | 18 Dec 2026 | ✅ No secrets, key files or personal data in any version; the commit email rewritten to GitHub's noreply address |
 | T-043 | The first release, v0.1.0, on GitHub | `gh release create`, the GitHub API | 18 Dec 2026 | ✅ Published as the latest release; the .dmg on GitHub matches the local one byte for byte |
 | T-044 | The website, live on Vercel | `curl`, headless Chrome | 18 Dec 2026 | ✅ Every file the same as the repo; the animation runs; the Download button reaches TellMac.dmg; no outside requests |
+| T-045 | Changing the talk key (D-027) | unit tests, `tellmac settings`, setup pictures, `make-app.sh`; the user's on-screen try | 18 Dec 2026 | ✅ 13 new unit tests pass (80 in all); refused keys are refused from the terminal; the user tried it on screen: "it works" |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -948,6 +949,27 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
 - **The Download button:** `releases/latest/download/TellMac.dmg` leads to v0.1.0's `TellMac.dmg` and serves the file. That asset is identical to `TellMac-0.1.0.dmg`: the same 288,185,127 bytes and SHA-256.
 - **The link-preview picture** (`site/assets/og.png`, added the same day): 1200 × 630, checked by `make-social-card.sh`. Scaled to 500 px wide, the size many apps show it at, the pill's words are still readable. The tags: `og:image` (with its size and alt text), `og:url`, `twitter:card` = `summary_large_image`.
 - **Not yet checked:** Safari and Firefox (only Chrome so far), a real phone, and how each app (Messages, Slack, X) shows the preview.
+
+## T-045 · Changing the talk key (D-027) (18 Dec 2026)
+- **Unit tests** (`tests/TellMacCoreTests/TalkKeyTests.swift`), 13 new, 80 in all, all passing:
+  - ⌥Space is the default, written "⌥Space", with conversation mode "⌥⇧Space";
+  - allowed: ⌃⌥T, ⌥⌘K, ⌃Space (by the fixed rules), ⌥F5, ⌃T, ⌃⌥Return;
+  - refused, each for the right reason: ⌥⇧Space, T alone, ⌘Space, ⌥Return, ⌥Esc, ⌥A, ⌥2, ⌥←, ⌥Delete, a modifier on its own;
+  - text: "ctrl + opt + T", "cmd+alt+k", "opt+f5", "ctrl+opt+slash" read right; "opt", "opt+banana" and two keys are rejected;
+  - settings: no saved key means ⌥Space; a saved key comes back; a saved ⌥⇧Space falls back to ⌥Space; `set("talk-key", …)` takes a good key and refuses a bad one without changing the saved key;
+  - the menu's Conversation Mode key for Space, F5 and T; ⌃⌘Space is refused as macOS's Emoji & Symbols.
+- **From the terminal** (only refused values, so the real settings file wasn't changed):
+  - `tellmac settings` lists `talk-key = ⌥Space`;
+  - `tellmac settings talk-key opt+a` → "⌥ with A types a character (like é or ß). Add ⌃ or ⌘, or use Space.", exit 1;
+  - `tellmac settings talk-key ctrl+cmd+space` → "macOS uses ⌃⌘Space for Emoji & Symbols. Pick another.", exit 1.
+- **Pictures** (`tellmac setup-preview`): the shortcut step in dark and light, and the recorder (`5-shortcut-change`, with ⌃⌥ held after ⌥A was refused). Fixed along the way: the dashed key sat 2 points above the held keys, which show pressed.
+- **`make-app.sh`:** builds, signs and passes its self-test (build 105).
+- **The user's try on screen** (build 105, 18 Dec 2026): "opened it, tested and it works". What was asked:
+  1. Change… in the setup's shortcut step; a refused key shows its reason; Esc and Cancel leave the key as it was;
+  2. a new key works, and so does the new key plus ⇧ for conversation mode;
+  3. the pill and the menu name the new key, and it's kept after quitting and opening TellMac again;
+  4. Change Talk Key… in the menu;
+  5. a key another app has (⌥Space with Raycast, if installed).
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

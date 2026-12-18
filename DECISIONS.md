@@ -486,6 +486,29 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Before announcing it:** someone on another Apple silicon Mac should go through download, Open Anyway and the setup.
 - **Live on 18 Dec 2026 at https://tellmac.vercel.app.** It's a Vercel project named `tellmac` in the user's Hobby account, built from `main` with root folder `site` and the preset "Other" (no build). Each push to `main` updates it.
 
+## D-027 · A talk key you can change (18 Dec 2026)
+- **Why:** Raycast's default hotkey is also ⌥Space (F-026), so with Raycast installed, holding ⌥Space opened Raycast rather than TellMac. ChatGPT's Mac app may use it too (not checked).
+- **Decided by the user:**
+  - which keys: **a modifier plus a key** ("Modifier + key (Recommended)"), rather than also allowing one modifier held alone, such as the right ⌥ or Fn. Holding a modifier alone would need macOS's Input Monitoring permission and a seventh setup step;
+  - where to change it: **the menu opens the setup's shortcut step** ("Menu opens setup step (Recommended)"), rather than a recorder inside the menu. It moves to the Settings window once there is one.
+- **The rules** (`Sources/TellMacCore/TalkKey.swift`):
+  - ⌃ or ⌥ must be held; ⌘ may be added. ⌘ alone isn't allowed: it would take that shortcut from every app;
+  - ⇧ isn't allowed: conversation mode is always the talk key plus ⇧;
+  - refused, each with a reason in plain words:
+    - ⌥↩ and ⌥⎋, which answer TellMac's questions (D-007);
+    - ⌥ with a letter, digit or punctuation key, which types a character (é, ß);
+    - ⌥ with an arrow or Delete, which moves or deletes by word while typing;
+    - macOS's own shortcuts: the ones turned on in System Settings → Keyboard Shortcuts (Spotlight, input sources, Mission Control and others), and a few in every app's menus (Emoji & Symbols, Force Quit, Lock Screen).
+  - **A key another app already has** is found by trying it: if macOS won't let TellMac register it, the old key stays and the setup says so. If the other app catches the key first (Raycast does), pressing it opens that app instead and nothing is recorded, which also shows it's taken.
+  - **⌥Space stays the default.**
+- **How it's changed:**
+  - In the setup's shortcut step, **Change…** waits for the new key. The modifiers being held show as pressed keycaps next to an empty dashed key. Esc or Cancel stops without changing anything. Pictures: `docs/images/setup/5-shortcut-change.png` and its light version.
+  - In the menu, **Change Talk Key…** opens that step and starts waiting straight away.
+  - From the terminal: `tellmac settings talk-key ctrl+opt+t` (US key names, as in `Keys`), checked by the same rules. TellMac.app and `tellmac listen` use it the next time they start.
+- **What follows the key:** conversation mode (the key plus ⇧), the setup's keycaps, the pill's messages ("Too short: hold ⌃⌥T while you speak"), the menu's status line and Conversation Mode shortcut, and `tellmac listen`'s messages.
+- **Saved** in `settings.json` as `talkKey`: the key's position, its modifiers, and the label printed on it. A missing or broken value, or one the rules no longer allow, falls back to ⌥Space.
+- **Not changed:** the confirm and cancel keys, ⌥↩ and ⌥⎋. The backlog item asked for those too; they're taken only while a question is open, so they clash with nothing for long.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

@@ -82,9 +82,11 @@ final class SetupWindow: NSObject, NSWindowDelegate {
             }
             if let step { flow.step = step }
             entered(flow.step, from: nil)
-            keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
+                guard let self, event.window === self.window else { return event }
+                if self.engine.recordingKey { return self.record(event) }
                 // ⌘W closes the window (TellMac has no menu bar of its own to do it).
-                guard let self, event.window === self.window, event.modifierFlags.contains(.command),
+                guard event.type == .keyDown, event.modifierFlags.contains(.command),
                       event.charactersIgnoringModifiers == "w" else { return event }
                 self.window.performClose(nil)
                 return nil
@@ -94,6 +96,28 @@ final class SetupWindow: NSObject, NSWindowDelegate {
         }
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+    }
+
+    /// While a new talk key is being recorded (D-027), every key goes to the recorder: the modifiers show as
+    /// they're held, Esc alone cancels, and any other key is tried as the new talk key.
+    func record(_ event: NSEvent) -> NSEvent? {
+        if event.type == .flagsChanged {
+            engine.heldModifiers = TalkKey.carbonModifiers(event.modifierFlags)
+            return event
+        }
+        guard !event.isARepeat else { return nil }
+        if event.keyCode == 53, TalkKey.carbonModifiers(event.modifierFlags) == 0 {  // kVK_Escape
+            engine.cancelRecordingKey()
+        } else {
+            engine.recordedKey(TalkKey(event: event))
+        }
+        return nil
+    }
+
+    /// Opens the shortcut step, waiting for a new talk key (the menu's Change Talk Key…).
+    static func changeTalkKey(engine: Engine) {
+        show(engine: engine, at: .shortcut)
+        engine.beginRecordingKey()
     }
 
     /// Back to the front after a permission is allowed in System Settings, or once every try-it command ran.
@@ -129,6 +153,7 @@ final class SetupWindow: NSObject, NSWindowDelegate {
 
     /// Turns on what the step needs.
     func entered(_ step: SetupStep, from: SetupStep?) {
+        if from == .shortcut, step != .shortcut { engine.cancelRecordingKey() }
         if from == .micTest, step != .micTest {
             engine.endMicTest(keep: false)
             engine.collectLevels = false
@@ -140,7 +165,7 @@ final class SetupWindow: NSObject, NSWindowDelegate {
             engine.prepareSpeech()
             engine.loadCommandModel()
         case .micTest:
-            engine.setTalkKeys(false)  // so pressing ⌥Space doesn't start a command mid-test
+            engine.setTalkKeys(false)  // so pressing the talk key doesn't start a command mid-test
             engine.levels = []
             engine.collectLevels = true
             engine.micTest = .waiting
@@ -167,6 +192,7 @@ final class SetupWindow: NSObject, NSWindowDelegate {
         keyMonitor = nil
         engine.endMicTest(keep: false)
         engine.collectLevels = false
+        engine.cancelRecordingKey()
         // Closed early too: listen once the permissions allow it; setup can be opened again from the menu.
         engine.wantsListening = true
         if engine.listening { engine.setTalkKeys(true) } else { engine.startListening() }
@@ -203,6 +229,10 @@ struct SetupRoot: View {
         s.talkKeyDown = engine.talkKeyDown
         s.talkKeyWorks = engine.talkKeyWorks
         s.talkKeyTaken = engine.talkKeyTaken
+        s.talkKey = engine.talkKey
+        s.recordingKey = engine.recordingKey
+        s.keyProblem = engine.keyProblem
+        s.heldModifiers = engine.heldModifiers
         s.wakeWord = engine.wakeWord
         s.tried = engine.tried
         s.lastDid = engine.lastDid
@@ -221,6 +251,8 @@ struct SetupRoot: View {
         a.retryMicTest = { engine.retryMicTest() }
         a.setWakeWord = { setup.setWakeWord($0) }
         a.setOpenAtLogin = { flow.openAtLogin = $0 }
+        a.changeTalkKey = { engine.beginRecordingKey() }
+        a.cancelTalkKeyChange = { engine.cancelRecordingKey() }
         return a
     }
 }

@@ -37,9 +37,10 @@ scripts/make-dmg.sh      # dist/TellMac-<version>.dmg: the app and a link to App
 open dist/TellMac.app
 ```
 
-- **Menu bar only,** with no Dock icon. The menu shows TellMac's state, with "Listen for “Hey Mac”", Conversation Mode, Pause Listening (which turns the microphone off), Set Up TellMac…, About, and Quit.
+- **Menu bar only,** with no Dock icon. The menu shows TellMac's state, with "Listen for “Hey Mac”", Conversation Mode, Pause Listening (which turns the microphone off), Change Talk Key…, Set Up TellMac…, About, and Quit.
 - **The first-run setup window** (D-019) opens at the first launch, and at the permissions step if a permission goes missing (as after a rebuild, below). The menu and the window both read `Engine` (`Sources/TellMacApp/Engine.swift`). `tellmac setup-preview <folder>` draws its pictures in dark and light.
 - **It runs the same listening session as `tellmac listen`** (`Sources/TellMacListen`).
+- **The talk key** (D-027) is ⌥Space unless changed: Change… in the setup's shortcut step, Change Talk Key… in the menu, or `tellmac settings talk-key ctrl+opt+t`. The rules for which keys are allowed are in `Sources/TellMacCore/TalkKey.swift`. Conversation mode is always the talk key plus ⇧.
 - **The command model is inside the app** (D-024): `make-app.sh` copies it from `~/Library/Caches/TellMac/models` (or `TELLMAC_MODEL_SOURCE`), with `app/NOTICE.txt`, the notice the Gemma Terms of Use ask for.
 - **Its own permissions:** Microphone and Accessibility are asked for TellMac.app itself, separately from Terminal, in the setup window. Listening starts by itself once they're allowed.
 - **Quit TellMac before rebuilding it.** `scripts/make-app.sh` refuses while it runs from `dist/`. On an 8 GB Mac a release build with TellMac and its model running can take ten minutes instead of three, because the Mac swaps.
@@ -90,11 +91,11 @@ Run these as `.build/release/tellmac …`.
 
 ```sh
 # Listening
-tellmac listen                              # hold ⌥Space, say a command, let go
+tellmac listen                              # hold ⌥Space (or your talk key), say a command, let go
 tellmac listen --wake                       # also always-on: "Hey Mac, …" / "TellMac, …"
 #   --pause <s>  end-of-speech pause (default 0.75)    --caption words|intent  what the live words show
 #   --dry-run    run nothing                           --no-panel  --no-model  --file <audio> (a recording instead of the microphone)
-tellmac settings [<name> <value>]           # TellMac's settings, e.g. tellmac settings caption intent
+tellmac settings [<name> <value>]           # TellMac's settings: caption, wake-word, talk-key (e.g. talk-key ctrl+opt+t)
 
 # Commands
 tellmac list [--group <g>] [--status <s>]   # every command: id, safety, status, first phrase
@@ -120,7 +121,7 @@ tellmac plan-test tests/planner/heldout.tsv # score Apple's model on the frozen 
 tellmac targets Notes "open the top note on the left"   # what a click command would press, without pressing it (--click to press)
 tellmac try-confirm --panel                 # try the pill's confirm question; runs nothing
 tellmac panel-demo                          # every kind of pill, live on screen for 45 s; runs nothing
-tellmac setup-preview <folder>              # pictures of the proposed first-run setup, drawn off screen
+tellmac setup-preview <folder>              # pictures of the first-run setup and the talk-key recorder, drawn off screen
 tellmac panel-preview <folder>              # pictures of every kind of pill, drawn off screen
 
 # Tests

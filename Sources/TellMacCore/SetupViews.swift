@@ -134,8 +134,16 @@ public struct SetupState {
     public var micName = "Microphone"
     public var talkKeyDown = false
     public var talkKeyWorks = false
-    /// Another app holds ⌥Space.
+    /// Another app holds the talk key.
     public var talkKeyTaken = false
+    /// The key held to speak (D-027).
+    public var talkKey = TalkKey.standard
+    /// Waiting for a new talk key to be pressed.
+    public var recordingKey = false
+    /// Why the last key pressed while recording can't be the talk key.
+    public var keyProblem: String?
+    /// The modifiers held while recording (Carbon flags).
+    public var heldModifiers: UInt32 = 0
     public var wakeWord = true
     /// The try-it commands that have run (`SetupState.tryIt`).
     public var tried: Set<String> = []
@@ -185,6 +193,8 @@ public struct SetupActions {
     public var retryMicTest: @MainActor () -> Void = {}
     public var setWakeWord: @MainActor (Bool) -> Void = { _ in }
     public var setOpenAtLogin: @MainActor (Bool) -> Void = { _ in }
+    public var changeTalkKey: @MainActor () -> Void = {}
+    public var cancelTalkKeyChange: @MainActor () -> Void = {}
     public init() {}
     public static var none: SetupActions { SetupActions() }
 }
@@ -334,6 +344,24 @@ struct Keycap: View {
             .overlay(key.stroke(down ? p.accent : p.keyBorder, lineWidth: down ? 1.5 : 1))
             .offset(y: down ? 2 : 0)
             .animation(.easeOut(duration: 0.08), value: down)
+    }
+}
+
+/// The recorder's empty key, waiting to be pressed.
+struct BlankKey: View {
+    @Environment(\.colorScheme) var scheme
+    let text: String
+    var body: some View {
+        let p = Palette.of(scheme)
+        let key = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        Text(text)
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(p.secondary)
+            .lineLimit(1).fixedSize()
+            .padding(.horizontal, 16)
+            .frame(minWidth: 56, minHeight: 44)
+            .overlay(key.strokeBorder(p.accent, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])))
+            .offset(y: 2)  // level with the held keys, which show pressed
     }
 }
 
@@ -794,24 +822,35 @@ public struct SetupWindowView: View {
         VStack(alignment: .leading, spacing: 12) {
             heading("How you'll talk to it", "Hold the shortcut, say a command, let go.")
             Card(padding: 16) {
-                HStack(spacing: 14) {
-                    HStack(spacing: 8) {
-                        Keycap(label: "⌥ option", down: state.talkKeyDown)
-                        Text("+").foregroundStyle(p.secondary)
-                        Keycap(label: "space", wide: true, down: state.talkKeyDown)
-                    }
-                    Spacer()
-                    Group {
-                        if state.talkKeyTaken {
-                            Text("Another app is using ⌥Space.\nQuit it, and it works here.").font(.system(size: 12)).foregroundStyle(p.note)
-                                .multilineTextAlignment(.trailing)
-                        } else if state.talkKeyWorks {
-                            Tick(text: "Works")
-                        } else {
-                            Text("Press it to try").font(.system(size: 13, weight: .medium)).foregroundStyle(p.secondary)
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack(spacing: 14) {
+                        if state.recordingKey { recorder } else { keyRow(state.talkKey.keycaps, down: state.talkKeyDown) }
+                        Spacer()
+                        if !state.recordingKey {
+                            Group {
+                                if state.talkKeyTaken {
+                                    Text("Another app is using it").font(.system(size: 12.5, weight: .medium)).foregroundStyle(p.note)
+                                } else if state.talkKeyWorks {
+                                    Tick(text: "Works")
+                                } else {
+                                    Text("Press it to try").font(.system(size: 13, weight: .medium)).foregroundStyle(p.secondary)
+                                }
+                            }
+                            .animation(.easeOut(duration: 0.2), value: state.talkKeyWorks)
                         }
                     }
-                    .animation(.easeOut(duration: 0.2), value: state.talkKeyWorks)
+                    .frame(minHeight: 48)
+                    Rectangle().fill(p.line).frame(height: 1)
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(keyNote.text).font(.system(size: 12)).foregroundStyle(keyNote.warning ? p.note : p.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer()
+                        if state.recordingKey {
+                            Button("Cancel", action: actions.cancelTalkKeyChange).buttonStyle(TextButtonStyle())
+                        } else {
+                            Button("Change…", action: actions.changeTalkKey).buttonStyle(TextButtonStyle(accent: true))
+                        }
+                    }
                 }
             }
             Card(padding: 16) {
@@ -830,11 +869,43 @@ public struct SetupWindowView: View {
         }
     }
 
+    /// The talk key's keycaps, joined by "+".
+    func keyRow(_ caps: [String], down: Bool) -> some View {
+        HStack(spacing: 8) {
+            ForEach(Array(caps.enumerated()), id: \.offset) { i, cap in
+                if i > 0 { Text("+").foregroundStyle(p.secondary) }
+                Keycap(label: cap, wide: cap == "space", down: down)
+            }
+        }
+    }
+
+    /// While recording: the modifiers being held, and an empty key for the rest.
+    var recorder: some View {
+        let held = TalkKey.modifierCaps(state.heldModifiers)
+        return HStack(spacing: 8) {
+            ForEach(Array(held.enumerated()), id: \.offset) { _, cap in
+                Keycap(label: cap, down: true)
+                Text("+").foregroundStyle(p.secondary)
+            }
+            BlankKey(text: held.isEmpty ? "Press the new shortcut" : "key")
+        }
+    }
+
+    /// The line under the keys: conversation mode, the recorder's hint, or why a key can't be used.
+    var keyNote: (text: String, warning: Bool) {
+        if state.recordingKey {
+            if let problem = state.keyProblem { return (problem, true) }
+            return ("Hold ⌃ or ⌥ (and ⌘ if you like), then press a key. Esc cancels.", false)
+        }
+        if state.talkKeyTaken { return ("Quit the app that's using \(state.talkKey.text), or change the shortcut.", true) }
+        return ("\(state.talkKey.conversationText) turns conversation mode on or off, to talk without holding a key.", false)
+    }
+
     var tryIt: some View {
         VStack(alignment: .leading, spacing: 12) {
             heading("Try it", state.wakeWord
-                    ? "Hold ⌥Space, or say “Hey Mac”, then each of these. Watch the pill at the top of the screen."
-                    : "Hold ⌥Space and say each of these. Watch the pill at the top of the screen.")
+                    ? "Hold \(state.talkKey.text), or say “Hey Mac”, then each of these. Watch the pill at the top of the screen."
+                    : "Hold \(state.talkKey.text) and say each of these. Watch the pill at the top of the screen.")
             HStack(alignment: .top, spacing: 18) {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(SetupState.tryIt, id: \.id) { item in tryRow(item.say, done: state.tried.contains(item.id)) }
@@ -907,12 +978,25 @@ public enum SetupPreview {
         return s
     }
 
-    /// Every step drawn off screen at 2×, dark and light, as PNG data with a name ("2-permissions", "2-permissions-light").
+    /// The shortcut step while a new talk key is being recorded (D-027): ⌥A was refused, ⌃⌥ is held.
+    static var recordingSample: SetupState {
+        var s = sample(.shortcut)
+        s.recordingKey = true
+        s.heldModifiers = TalkKey.control | TalkKey.option
+        s.keyProblem = TalkKey(keyCode: 0, modifiers: TalkKey.option, keyLabel: "A").ruleProblem
+        return s
+    }
+
+    /// Every step drawn off screen at 2×, dark and light, as PNG data with a name ("2-permissions", "2-permissions-light"),
+    /// and the talk-key recorder ("5-shortcut-change").
     public static func images() -> [(name: String, png: Data)] {
-        SetupStep.allCases.flatMap { step in
+        let pictures = SetupStep.allCases.map { step in
+            (name: "\(step.rawValue + 1)-\(step.title.lowercased().replacingOccurrences(of: " ", with: "-"))", state: sample(step))
+        } + [(name: "5-shortcut-change", state: recordingSample)]
+        return pictures.flatMap { picture in
             [ColorScheme.dark, .light].compactMap { scheme -> (name: String, png: Data)? in
                 // A quiet light-grey backdrop (docs/brand/README.md).
-                let view = SetupWindowView(state: sample(step), chrome: true)
+                let view = SetupWindowView(state: picture.state, chrome: true)
                     .environment(\.colorScheme, scheme)
                     .padding(36)
                     .background(LinearGradient(colors: [Color(red: 0xF2 / 255, green: 0xF2 / 255, blue: 0xF4 / 255),
@@ -922,8 +1006,7 @@ public enum SetupPreview {
                 renderer.scale = 2
                 guard let image = renderer.nsImage, let tiff = image.tiffRepresentation,
                       let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else { return nil }
-                let name = "\(step.rawValue + 1)-\(step.title.lowercased().replacingOccurrences(of: " ", with: "-"))"
-                return (scheme == .dark ? name : name + "-light", png)
+                return (scheme == .dark ? picture.name : picture.name + "-light", png)
             }
         }
     }

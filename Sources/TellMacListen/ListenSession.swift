@@ -1,4 +1,4 @@
-// The listening session: hold ⌥Space, speak a command, let go (DECISIONS.md D-009). What it hears and does also
+// The listening session: hold the talk key (⌥Space unless changed, D-027), speak a command, let go (D-009). What it hears and does also
 // shows on TellMac's panel at the top of the screen, where confirm-level commands are confirmed (D-014).
 // The key is a Carbon global hotkey, which reports both press and release and needs no extra permission.
 // Used by tellmac listen and by TellMac.app (D-023).
@@ -70,6 +70,8 @@ public final class ListenSession {
     public var pauseSeconds = 0.75
     /// What the pill's caption shows while you speak (`tellmac settings caption`, or `--caption`).
     public var captionStyle = Settings.load().caption
+    /// The key held to speak (D-027); conversation mode is the same with ⇧. Set before `registerHotKey`.
+    public var talkKey = Settings.load().talkKey
     var wakeCount = 0
     /// Recording a command after a wake word: when it started, and whether we're still waiting for speech
     /// (after a wake word said on its own).
@@ -235,12 +237,13 @@ public final class ListenSession {
 
     public func registerHotKey() throws {
         if !keyHandlerInstalled { installKeyHandler(); keyHandlerInstalled = true }
+        unregisterHotKeys()  // a key registered before (the old talk key) is let go of first
         let id = EventHotKeyID(signature: OSType(0x544D_4143), id: 1)  // "TMAC"
-        let status = RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey), id, GetApplicationEventTarget(), 0, &hotKey)
-        guard status == noErr else { throw RunError.failed("couldn't register ⌥Space (\(status)); another app may be using it") }
+        let status = RegisterEventHotKey(talkKey.keyCode, talkKey.modifiers, id, GetApplicationEventTarget(), 0, &hotKey)
+        guard status == noErr else { throw RunError.failed("couldn't register \(talkKey.text) (\(status)); another app may be using it") }
         let toggle = EventHotKeyID(signature: OSType(0x544D_4143), id: 2)
-        if RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey | shiftKey), toggle, GetApplicationEventTarget(), 0, &conversationKey) != noErr {
-            print("  (⌥⇧Space is taken by another app; turn conversation mode on by voice instead.)")
+        if RegisterEventHotKey(talkKey.keyCode, talkKey.conversationModifiers, toggle, GetApplicationEventTarget(), 0, &conversationKey) != noErr {
+            print("  (\(talkKey.conversationText) is taken by another app; turn conversation mode on by voice instead.)")
         }
     }
 
@@ -325,7 +328,7 @@ public final class ListenSession {
             held = true
             pressedAt = Self.now()
             onTalkKey?(true)
-            print("● Listening… (let go of ⌥Space when done)")
+            print("● Listening… (let go of \(talkKey.text) when done)")
             panel(.listening)
         } catch {
             print("  Couldn't start listening: \(error)")
@@ -343,8 +346,8 @@ public final class ListenSession {
         Task { @MainActor in
             let heard = (try? await self.listener.end())?.0 ?? Heard(candidates: [])
             guard heldSeconds >= 0.15 else {
-                print("  Too short (\(String(format: "%.1f", heldSeconds)) s); hold ⌥Space while you speak.")
-                self.panel(.nothing(heard: "", why: "Too short: hold ⌥Space while you speak"))
+                print("  Too short (\(String(format: "%.1f", heldSeconds)) s); hold \(self.talkKey.text) while you speak.")
+                self.panel(.nothing(heard: "", why: "Too short: hold \(self.talkKey.text) while you speak"))
                 self.finish()
                 return
             }
@@ -466,8 +469,8 @@ public final class ListenSession {
             return true
         case "stop-listening" where wakeOn:
             stopWake()
-            print("  Always-on is off; holding ⌥Space still works.")
-            panel(.done(heard: heardText, did: "Stopped listening for the wake words; ⌥Space still works"))
+            print("  Always-on is off; holding \(talkKey.text) still works.")
+            panel(.done(heard: heardText, did: "Stopped listening for the wake words; \(talkKey.text) still works"))
             return true
         case "stop-listening":
             if let onStopListening {
@@ -554,7 +557,7 @@ public final class ListenSession {
     let conversationTimeout = 60.0
 
     public func toggleConversation() {
-        if conversationOn { endConversation(why: "Conversation mode off (⌥⇧Space)") } else { startConversation(heard: "") }
+        if conversationOn { endConversation(why: "Conversation mode off (\(talkKey.conversationText))") } else { startConversation(heard: "") }
     }
 
     public func startConversation(heard: String) {
@@ -572,7 +575,7 @@ public final class ListenSession {
         }
         conversationOn = true
         conversationLastCommand = Self.now()
-        print("● Conversation mode on: everything heard is a command, no \"Hey Mac\" needed. Say \"that's all\", click Stop or press ⌥⇧Space to stop; it stops by itself after a minute with no command.")
+        print("● Conversation mode on: everything heard is a command, no \"Hey Mac\" needed. Say \"that's all\", click Stop or press \(talkKey.conversationText) to stop; it stops by itself after a minute with no command.")
         if usePanel {
             NotchPanel.shared.onStop = { ListenSession.current?.endConversation(why: "Conversation mode off (Stop clicked)") }
             NotchPanel.shared.setConversation("Say “that's all” or click Stop")

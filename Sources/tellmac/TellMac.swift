@@ -22,8 +22,8 @@ struct TellMac {
           tellmac setup-preview [<folder>]                     pictures of the first-run setup, dark and light, drawn off screen
           tellmac panel-demo                                   every kind of pill, live on screen (45 s; nothing runs)
           tellmac targets <app> ["<click command>"] [--click]  what clicking would find in that app's window (--click: press it)
-          tellmac listen [--wake] [--pause <s>] [--caption words|intent] [--dry-run] [--no-panel] [--no-model] [--file <audio>]  hold ⌥Space and speak; --wake: also "Hey Mac, …"
-          tellmac settings [<name> <value>]                    TellMac's settings (caption: words|intent)
+          tellmac listen [--wake] [--pause <s>] [--caption words|intent] [--dry-run] [--no-panel] [--no-model] [--file <audio>]  hold ⌥Space (or your talk key) and speak; --wake: also "Hey Mac, …"
+          tellmac settings [<name> <value>]                    TellMac's settings (caption, wake-word, talk-key)
           tellmac plan "<sentence>" [--run]                    free-form sentence → commands, via Apple's on-device model
           tellmac learned | forget "<sentence>"                sentences learned from the model
           tellmac model "<sentence>" [--run]                           the trained command model (D-013): plan and confidence
@@ -114,7 +114,11 @@ struct TellMac {
             if args.count >= 2 {
                 if let problem = s.set(args[0], args[1]) { fail(problem) }
                 do { try s.save() } catch { fail("couldn't save the settings: \(error)") }
-                print("\(args[0]) is now \(args[1]).")
+                if args[0] == "talk-key" {
+                    print("talk-key is now \(s.talkKey.text) (conversation mode: \(s.talkKey.conversationText)). TellMac.app and tellmac listen use it the next time they start.")
+                } else {
+                    print("\(args[0]) is now \(args[1]).")
+                }
             } else {
                 for d in s.described { print("\(d.name) = \(d.value)   (\(d.choices): \(d.about))") }
                 print("Change one with: tellmac settings <name> <value>")

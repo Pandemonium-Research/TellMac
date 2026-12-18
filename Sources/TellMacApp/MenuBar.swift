@@ -1,6 +1,7 @@
-// TellMac.app in the menu bar (DECISIONS.md D-023). It shows the shared engine's state: hold ⌥Space and
-// speak, or say "Hey Mac, …". The menu turns on "Hey Mac", conversation mode and Pause (which turns the
-// microphone off), and opens the setup window (D-019) when something needs you.
+// TellMac.app in the menu bar (DECISIONS.md D-023). It shows the shared engine's state: hold the talk key
+// (⌥Space unless changed, D-027) and speak, or say "Hey Mac, …". The menu turns on "Hey Mac", conversation
+// mode and Pause (which turns the microphone off), changes the talk key, and opens the setup window (D-019)
+// when something needs you.
 //
 // The session's progress lines go to standard output, which nothing keeps when the app is opened from
 // Finder, so speech that isn't a command is still never written anywhere (D-014).
@@ -63,6 +64,8 @@ final class MenuBar: NSObject, NSMenuDelegate {
 
     @objc func tryAgain() { engine.tryAgain() }
 
+    @objc func changeTalkKey() { SetupWindow.changeTalkKey(engine: engine) }
+
     @objc func toggleWakeWord() { engine.setWakeWord(!engine.settings.wakeWord) }
 
     @objc func toggleConversation() { engine.session?.toggleConversation() }
@@ -97,9 +100,9 @@ final class MenuBar: NSObject, NSMenuDelegate {
         if !engine.listening { return ("Getting ready…", "Preparing the microphone and speech recognition", .systemGray, nil) }
         if engine.session?.conversationOn == true { return ("Listening to everything", "Say “that's all” to stop", Self.signal, nil) }
         if engine.talkKeyTaken {
-            return ("⌥Space is taken", engine.settings.wakeWord ? "Another app is using it; “Hey Mac” still works" : "Another app is using it", Self.signal, nil)
+            return ("\(engine.talkKey.text) is taken", engine.settings.wakeWord ? "Another app is using it; “Hey Mac” still works" : "Another app is using it", Self.signal, nil)
         }
-        let how = engine.settings.wakeWord ? "Hold ⌥Space, or say “Hey Mac, …”" : "Hold ⌥Space and speak"
+        let how = engine.settings.wakeWord ? "Hold \(engine.talkKey.text), or say “Hey Mac, …”" : "Hold \(engine.talkKey.text) and speak"
         let model = engine.commandModel == .loading ? " · loading the command model" : ""
         return ("Ready", how + model, .systemGreen, nil)
     }
@@ -120,7 +123,9 @@ final class MenuBar: NSObject, NSMenuDelegate {
         let wake = item("Listen for “Hey Mac”", #selector(toggleWakeWord))
         wake.state = engine.settings.wakeWord ? .on : .off
         menu.addItem(wake)
-        let conversation = item("Conversation Mode", #selector(toggleConversation), key: " ", modifiers: [.option, .shift])
+        let conversationKey = engine.talkKey.conversationMenuKey
+        let conversation = item("Conversation Mode", #selector(toggleConversation), key: conversationKey?.key ?? "",
+                                modifiers: conversationKey?.modifiers ?? [])
         conversation.state = engine.session?.conversationOn == true ? .on : .off
         conversation.isEnabled = engine.listening
         menu.addItem(conversation)
@@ -131,6 +136,7 @@ final class MenuBar: NSObject, NSMenuDelegate {
         menu.addItem(pause)
 
         menu.addItem(.separator())
+        menu.addItem(item("Change Talk Key…", #selector(changeTalkKey)))
         menu.addItem(item("Set Up TellMac…", #selector(openSetup)))
         menu.addItem(item("About TellMac", #selector(showAbout)))
         menu.addItem(item("Quit TellMac", #selector(quit), key: "q", modifiers: [.command]))

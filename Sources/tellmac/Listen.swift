@@ -94,7 +94,7 @@ enum Listen {
                 if wake { try session.startWake() }
                 if useModel { session.loadCommandModel() }
                 print("""
-                    Ready\(dryRun ? " (dry run: commands are described, not run)" : ""). Hold ⌥Space, say a command, let go.
+                    Ready\(dryRun ? " (dry run: commands are described, not run)" : ""). Hold \(session.talkKey.text), say a command, let go.
                     Commands act on the app in front. \(wake ? "Or say \"Hey Mac, …\" or \"TellMac, …\". \"Hey Mac, stop listening\" turns that off." : "Say \"start listening\" for always-on with \"Hey Mac\" / \"TellMac\".") Ctrl-C quits.
                     The microphone stays on while this runs; only the half-second before each press and the press itself are used.
                     """)

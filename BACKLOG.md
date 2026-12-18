@@ -63,7 +63,8 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 
 ## Candidates
 - **Customizable hotkeys** (user, 12 Dec 2026): let the user choose the talk key and the confirm/cancel keys.
-  - **Sooner than planned:** Raycast's default hotkey is ⌥Space (F-026), and the marketing session recalls ChatGPT's Mac app using ⌥Space for its chat bar (not yet checked). Either installed would clash with TellMac's talk key. The setup's "press it to test" step (D-019) should notice a clash and offer another key.
+  - **The talk key: built (D-027, 18 Dec 2026, T-045).** Change… in the setup's shortcut step, Change Talk Key… in the menu, or `tellmac settings talk-key`. The user tried it on screen: it works. It reaches people with the next release.
+  - **Still to do:** the confirm and cancel keys (⌥↩, ⌥⎋), only if someone needs them; and holding a single modifier, such as the right ⌥ or Fn, which needs the Input Monitoring permission (D-027).
 - **Configurable wake words** (D-014): "TellMac" and "Hey Mac" first.
 - **Fewer wrong actions when nothing fits** (F-015, public set): more varied "no command" training (music and Mac-info questions, Voice Control commands), then test on a new unseen set. Also two matcher rules: "show {app}" shouldn't take Voice Control's "show numbers"; "find {text}" shouldn't take requests like "find me a good restaurant".
 - **TellMac.app and a .dmg** (D-014, D-023, started 17 Dec 2026): a menu-bar app with its own permissions and the first-run setup (D-019), signed with the self-signed certificate, the command model inside the app (D-024). Steps: shared code (done, T-038), the app (built, T-039; tried by the user), the setup window (built, T-040; finished by the user on the signed build, T-041), signing and the .dmg (done, T-041; permissions survive rebuilds), the first release (v0.1.0 on GitHub, T-043). Next:
@@ -104,7 +105,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
     - if training again: with the requests that reach the model in real use and fail (from the user's use, with their OK), and two or three copies with different random seeds, averaged, since two trainings on nearly the same data differ by about 20 test sentences (F-034, F-037).
 - **First-run setup (D-019, built 18 Dec 2026, T-040):** six steps in light and dark, pictured in docs/images/setup/. Next:
   - the user tries it;
-  - "Change" for the shortcut (a key recorder, and the pill's "⌥Space" texts following it);
+  - done: "Change…" for the shortcut, a key recorder, with every "⌥Space" text following the key (D-027);
   - a microphone picker, and what happens when the input device changes while TellMac listens (not tested);
   - macOS 27.3's new app-control page: which page TellMac needs, and whether the System Settings link still lands there;
   - Restyled in the brand on 13 Dec 2026 (D-020): orange buttons and current step, the icon on the welcome step, and a light-grey backdrop for the pictures.
