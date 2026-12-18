@@ -899,6 +899,7 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - the `tellmac` tool still loads its model from `~/Library/Caches/TellMac/models` ("make the screen a little dimmer" → brightness down);
   - unit tests: 67 pass;
   - the models step's pictures say "comes with TellMac".
+- **The user's run (18 Dec 2026):** after removing the old ad-hoc TellMac from Accessibility, the user opened the signed build and went through the setup: "yup working". Afterwards the app ran from `dist/`, with setup marked done and "Hey Mac" on.
 - **Not yet checked:**
   - the permissions surviving a rebuild on screen;
   - opening the .dmg and dragging to Applications;
