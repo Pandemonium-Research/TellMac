@@ -55,13 +55,13 @@ open dist/TellMac.app
 - **The menu-bar icon** shows only once TellMac is allowed in System Settings → Menu Bar (macOS 26+).
 - **The self-test** (`TellMac.app/Contents/MacOS/TellMac --self-test`) checks that the commands and MLX's GPU library load from inside the app and that the command model answers. It opens no window and asks for nothing.
 - **Nothing unasked is written:** the session's progress lines go to standard output, which nothing keeps when the app is opened from Finder.
-- **Making a release** (the first: v0.1.0, 18 Dec 2026):
+- **Making a release** (so far: v0.1.0 and v0.1.1, both 18 Dec 2026):
   1. Raise `VERSION` in `scripts/make-app.sh` for a new version. The build number is the commit count, so it goes up by itself.
   2. Quit TellMac, then run `scripts/make-app.sh` and `scripts/make-dmg.sh`. Note the .dmg's SHA-256 (`shasum -a 256 dist/TellMac-<version>.dmg`) for the notes.
   3. Tag it (`git tag -a v<version> -m "…"`), then push `main` and the tag.
-  4. `gh release create v<version> dist/TellMac-<version>.dmg --repo Pandemonium-Research/TellMac --title "TellMac <version>" --notes-file <notes> --verify-tag --latest`. Not a pre-release: the README links to the latest release.
-  5. Attach the same file again as plain `TellMac.dmg` (copy it to a folder under that name, then `gh release upload v<version> <folder>/TellMac.dmg`). The website's Download button and the README link to `releases/latest/download/TellMac.dmg`, so they always get the newest version.
-  6. Update the version and size on the website (`site/index.html`: the hero's line under the button, and the Download section).
+  4. Copy the .dmg to a folder under the plain name `TellMac.dmg` (`cp -c`, which takes no extra space). The website's Download button and the README link to `releases/latest/download/TellMac.dmg`, so they always get the newest version.
+  5. `gh release create v<version> dist/TellMac-<version>.dmg <folder>/TellMac.dmg --repo Pandemonium-Research/TellMac --title "TellMac <version>" --notes-file <notes> --verify-tag --latest`. Not a pre-release: the README links to the latest release. **Give both files in this one command:** `gh` keeps the release a draft until every file is up, so the Download button never points at a release without `TellMac.dmg`. For v0.1.1 the plain copy was uploaded afterwards, and the button gave a 404 for about 10 minutes. At about 0.5 MB/s, the two uploads take about 20 minutes.
+  6. Update the version and size on the website (`site/index.html`: the hero's line under the button, and the Download section). Give sizes in decimal megabytes (bytes ÷ 1,000,000), as Finder and Safari show them, not the binary ones GitHub and `ls -h` show.
   - **The notes say how to open a self-signed app:** Done, then System Settings → Privacy & Security → Open Anyway. They also give the requirements, the SHA-256, and the Gemma notice.
   - **Every release must be signed with the same certificate,** or people's permissions don't carry over to the new version.
 

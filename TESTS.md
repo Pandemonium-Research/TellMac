@@ -48,7 +48,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-040 | The first-run setup window, live, in light and dark (D-019, D-023 step 3) | build, self-test, pictures of every step; the user's first try | 18 Dec 2026 | ⚠️ Builds and draws. The user's try: the window was a title bar too tall (fixed), and App control wasn't seen, most likely an older build's entry (the step now explains it) |
 | T-041 | Signing with the self-signed certificate, the model inside the app, and the .dmg (D-023 step 4, D-024) | `make-app.sh`, `make-dmg.sh`, codesign | 18 Dec 2026 | ✅ Signed by "TellMac Self-Signed" with a stable requirement; self-test loads the model from inside the app; the .dmg checks itself |
 | T-042 | The whole history checked before going public (D-025) | `git grep` over every commit, commit messages | 18 Dec 2026 | ✅ No secrets, key files or personal data in any version; the commit email rewritten to GitHub's noreply address |
-| T-043 | The first release, v0.1.0, on GitHub | `gh release create`, the GitHub API | 18 Dec 2026 | ✅ Published as the latest release; the .dmg on GitHub matches the local one byte for byte |
+| T-043 | Releases on GitHub: v0.1.0, then v0.1.1 | `gh release create`, the GitHub API, `curl` | 18 Dec 2026 | ✅ v0.1.1 is the latest release; both .dmg files on GitHub match the local one byte for byte; the Download link serves it |
 | T-044 | The website, live on Vercel | `curl`, headless Chrome | 18 Dec 2026 | ✅ Every file the same as the repo; the animation runs; the Download button reaches TellMac.dmg; no outside requests |
 | T-045 | Changing the talk key (D-027) | unit tests, `tellmac settings`, setup pictures, `make-app.sh`; the user's on-screen try | 18 Dec 2026 | ✅ 13 new unit tests pass (80 in all); refused keys are refused from the terminal; the user tried it on screen: "it works" |
 
@@ -923,7 +923,8 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - this repo's `user.email` is now the noreply address, for later commits.
   - The commit hashes changed, as they must. Nothing had been pushed.
 
-## T-043 · The first release, v0.1.0 (18 Dec 2026)
+## T-043 · Releases on GitHub (18 Dec 2026)
+**v0.1.0, the first release:**
 - **What's published:** `v0.1.0` (an annotated tag on the README commit; the app's code is build 97's), with `TellMac-0.1.0.dmg`. The notes cover the requirements, installing, opening a self-signed app (Open Anyway), the SHA-256 and the Gemma notice.
 - **Checked through the GitHub API:**
   - it's published, not a draft or a pre-release, and `releases/latest` is v0.1.0, which the README's Download link needs;
@@ -931,6 +932,15 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - the repository is public, and GitHub detects the GPL-3.0 licence.
 - **The upload** took about four minutes, at about 1 MB/s. The first `git push` had timed out (HTTP 408); a retry with a bigger `http.postBuffer` worked.
 - **Not yet checked:** downloading it on another Mac, including Gatekeeper's warning and Open Anyway, and the setup there.
+
+**v0.1.1, the changeable talk key (D-027):**
+- **Published:** the tag `v0.1.1` on the version commit, build 107, with `TellMac-0.1.1.dmg` and the same file as plain `TellMac.dmg`. The notes add "What's new" and how to update from 0.1.0. Sizes are now in decimal megabytes, as Finder shows them: the .dmg is 287 MB, and the app needs about 370 MB.
+- **Signed** by "TellMac Self-Signed", with the same designated requirement as v0.1.0 (certificate root `994502fa…`), so permissions carry over to the update.
+- **Checked through the GitHub API and `curl`:**
+  - published, not a draft or a pre-release, and `releases/latest` is v0.1.1;
+  - both files are 287,293,121 bytes with SHA-256 `8872f6b2…d4b51fe3`, the same as the local file;
+  - `releases/latest/download/TellMac.dmg` leads to v0.1.1's file and serves all 287,293,121 bytes.
+- **A gap, fixed in the release steps:** the plain `TellMac.dmg` was uploaded after the release was published, so for about 10 minutes the website's Download button gave a 404. From now on both files go in the one `gh release create`, which keeps the release a draft until every file is up.
 
 ## T-044 · The website, live (18 Dec 2026)
 - **Before it went live,** in headless Chrome (pictures only, nothing kept):
