@@ -82,7 +82,7 @@ To be announced.
 
 ## License
 
-TellMac is free software under the [GNU General Public License v3.0](LICENSE). You can use it, change it and share it. If you share a changed version, it must be under the GPL too, with its source.
+Copyright © 2026 Pranav Hemanth. TellMac is free software under the [GNU General Public License v3.0](LICENSE). You can use it, change it and share it. If you share a changed version, it must be under the GPL too, with its source.
 
 - **The command model isn't under the GPL.** It's a fine-tuned FunctionGemma under the Gemma Terms of Use; see [app/NOTICE.txt](app/NOTICE.txt).
 - **The license covers the code,** not the name "TellMac" or its icon.
@@ -95,3 +95,7 @@ TellMac is free software under the [GNU General Public License v3.0](LICENSE). Y
 - TellMac isn't affiliated with or endorsed by Google or Apple. Mac and macOS are trademarks of Apple Inc.
 
 Full credits, with the libraries TellMac uses: [developer guide](docs/DEVELOPMENT.md#credits).
+
+---
+
+Made by [Pranav Hemanth](https://github.com/Pranavh-2004).
