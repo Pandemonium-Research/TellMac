@@ -48,7 +48,9 @@ open dist/TellMac.app
 - **Signing:** with the "TellMac Self-Signed" certificate when it's in the login keychain (D-023 step 4). macOS then keeps TellMac's permissions across rebuilds. `TELLMAC_SIGN_IDENTITY` names another certificate.
   - **Without one** (a new Mac), the app is signed ad hoc, and each rebuild is a new app to macOS. Remove the old TellMac from Accessibility with − (System Settings → Privacy & Security), then press Open Settings in the setup window, which adds the new build.
   - **Making one:** a self-signed certificate for code signing only (keyUsage digitalSignature, extendedKeyUsage codeSigning, not a CA), made with `/usr/bin/openssl` and imported with `security import … -T /usr/bin/codesign`. It doesn't need to be trusted. The first signing asks for the login keychain's password: choose **Always Allow**, or every build asks.
-  - **Keep it:** a new certificate makes the next build a different app to macOS, for everyone. Export it with its key from Keychain Access, with a password, as a backup.
+  - **Keep it:** a new certificate makes the next build a different app to macOS, for everyone. Keep a password-protected .p12 of it, with its key, outside the repo (one was made on 18 Dec 2026). The repo ignores `*.p12`.
+    - **Back it up with care:** `security export -t identities` exports *every* identity in the keychain. Export only this one, either from Keychain Access (select "TellMac Self-Signed" → File → Export Items…) or with `SecItemExport` on that identity alone.
+    - **On a new Mac,** double-click the .p12 (or `security import file.p12 -k ~/Library/Keychains/login.keychain-db -T /usr/bin/codesign`), then choose Always Allow at the first signing.
 - **The menu-bar icon** shows only once TellMac is allowed in System Settings → Menu Bar (macOS 26+).
 - **The self-test** (`TellMac.app/Contents/MacOS/TellMac --self-test`) checks that the commands and MLX's GPU library load from inside the app and that the command model answers. It opens no window and asks for nothing.
 - **Nothing unasked is written:** the session's progress lines go to standard output, which nothing keeps when the app is opened from Finder.

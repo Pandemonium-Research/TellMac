@@ -439,7 +439,7 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - step 4, signing and the .dmg (18 Dec 2026, T-041):
     - **The certificate:** the user said "sure", asked what it means for them and their keychain, then "ok go ahead and sign it". It is "TellMac Self-Signed": RSA 2048, valid to 2036, for code signing only. It isn't a certificate authority and isn't marked trusted. It lives only in the user's login keychain, and only `codesign` may use its key ("Always Allow").
     - **What it gives:** macOS's designated requirement is now `identifier "app.tellmac.TellMac" and certificate root = H"9945…4ba9"`, the same for every build, so permissions survive rebuilds and updates. Gatekeeper still warns on other Macs (F-036).
-    - **If the certificate is lost,** later builds are a new app to macOS, and everyone allows TellMac once more. A password-protected backup is worth making.
+    - **If the certificate is lost,** later builds are a new app to macOS, and everyone allows TellMac once more. A password-protected backup is worth making. **Made on 18 Dec 2026** (the user: "do it"): a .p12 with this one certificate and its key, protected by a password the user chose in macOS's own dialog. It's kept on the user's Mac, outside the repo.
     - **The .dmg:** `scripts/make-dmg.sh` makes it, with the app and a link to Applications, signed the same way.
 
 ## D-024 · The command model comes inside the app (18 Dec 2026)

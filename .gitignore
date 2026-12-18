@@ -20,3 +20,6 @@ __pycache__/
 
 # TellMac.app and the .dmg (scripts/make-app.sh)
 dist/
+
+# Signing keys never go in the repo (D-023)
+*.p12
