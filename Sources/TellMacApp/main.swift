@@ -32,8 +32,8 @@ func selfTest() async -> Int32 {
         let values = SlotValues.onThisMac(catalog: catalog)
         let model = try await CommandModel.load(catalog: catalog, values: values)
         let answer = try await model.ask("make it a bit quieter please")
-        print("Command model: \(answer.steps.map(\.commandID).joined(separator: " > ")) (\(Int(answer.confidence * 100))%)")
-        return hasMetallib && windowOK && answer.steps.first?.commandID == "volume-down" ? 0 : 1
+        print("Command model: \(CommandModel.isBuiltIn ? "inside the app" : "OUTSIDE the app"), \(answer.steps.map(\.commandID).joined(separator: " > ")) (\(Int(answer.confidence * 100))%)")
+        return hasMetallib && windowOK && CommandModel.isBuiltIn && answer.steps.first?.commandID == "volume-down" ? 0 : 1
     } catch {
         print("Failed: \(error)")
         return 1

@@ -426,10 +426,7 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Decided by the user,** from Claude's options:
   - **Order:** the first-run setup (D-019) from the start, then signing and the .dmg.
   - **Signing:** self-signed for now (F-036). A code-signing certificate goes in the user's login keychain, added with the user's OK at that step. It keeps the Microphone and Accessibility permissions across rebuilds. A Developer ID comes later, for sharing widely.
-  - **The command model:** downloaded at setup from Hugging Face, rather than put inside the app. The user: "if we train better model we could republish if on hf". The .dmg is about 30 MB instead of 330 MB, and a better model needs only a new upload.
-    - Publishing the model needs the user's OK at that step: a public repository under the user's account, with a model card carrying Gemma's licence notice and the training-data credits. Until then the app uses the copy in `~/Library/Caches/TellMac/models`.
-    - Checking for a newer model happens only when the user asks.
-    - The README's privacy line ("TellMac makes no network requests of its own") changes when the download is built: the model download will be its one request.
+  - **The command model:** first, downloaded at setup from Hugging Face. **Replaced on 18 Dec 2026 by D-024:** it comes inside the app.
 - **Plan (Claude):**
   1. **Shared code:** the listening session moves from the `tellmac` tool into a library (`TellMacListen`) used by both. `tellmac listen` keeps its options and terminal output.
   2. **TellMac.app:** a menu-bar app, with no Dock icon and the brand's icon and menu-bar template. Its menu: listening on or off, conversation mode, setup, quit. `scripts/make-app.sh` builds and assembles it with SwiftPM, so there's no Xcode project.
@@ -437,8 +434,27 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   4. **Self-signed signing, then the .dmg** (`hdiutil`, part of macOS).
 - **Built so far (17 Dec 2026):**
   - step 1, the shared code (T-038);
-  - step 2, the app (T-039). The bundle identifier is `app.tellmac.TellMac`. macOS keeps permissions by identifier, so it shouldn't change. The app needs macOS 26 and is signed with the hardened runtime, with entitlements for the microphone and System Events, ready for notarization later.
+  - step 2, the app (T-039). The bundle identifier is `app.tellmac.TellMac`. macOS keeps permissions by identifier and signing certificate, so neither should change. The app needs macOS 26 and is signed with the hardened runtime, with entitlements for the microphone and System Events, ready for notarization later.
   - step 3, the setup window (T-040, D-019). The menu and the window read one shared engine (`Sources/TellMacApp/Engine.swift`), so they never disagree.
+  - step 4, signing and the .dmg (18 Dec 2026, T-041):
+    - **The certificate:** the user said "sure", asked what it means for them and their keychain, then "ok go ahead and sign it". It is "TellMac Self-Signed": RSA 2048, valid to 2036, for code signing only. It isn't a certificate authority and isn't marked trusted. It lives only in the user's login keychain, and only `codesign` may use its key ("Always Allow").
+    - **What it gives:** macOS's designated requirement is now `identifier "app.tellmac.TellMac" and certificate root = H"9945…4ba9"`, the same for every build, so permissions survive rebuilds and updates. Gatekeeper still warns on other Macs (F-036).
+    - **If the certificate is lost,** later builds are a new app to macOS, and everyone allows TellMac once more. A password-protected backup is worth making.
+    - **The .dmg:** `scripts/make-dmg.sh` makes it, with the app and a link to Applications, signed the same way.
+
+## D-024 · The command model comes inside the app (18 Dec 2026)
+- **Decided by the user:** "can we package the model and make dmg and have option to download non default model like speaktype allows and only those improved versions go to hf for download if we ever do that". They then asked whether shipping with the model or without is better. Claude recommended with it, for the reasons below.
+- **Why inside:**
+  - the model is trained on the app's own command list, so the two change together anyway;
+  - nothing to download at setup, and it works offline;
+  - TellMac still makes no network requests of its own, so the README's privacy line stays true;
+  - nothing needs publishing.
+- **The cost:** the app grows from 47 MB to about 350 MB, and the .dmg is about 300 MB: 8-bit weights barely compress.
+- **How:**
+  - `scripts/make-app.sh` copies the model (`CommandModel.defaultName`) into `TellMac.app/Contents/Resources/Models`, with `NOTICE.txt`, the notice the Gemma Terms of Use ask for;
+  - the app loads it from there first (`CommandModel.defaultFolder`), and the `tellmac` tool still uses `~/Library/Caches/TellMac/models`;
+  - the setup's models step says it "comes with TellMac", and the self-test fails if the model isn't inside.
+- **Later, if ever:** optional or improved models to download, as SpeakType offers. Only those would go to Hugging Face, and only with the user's OK then. The default stays built in.
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.

@@ -126,6 +126,8 @@ public struct SetupState {
     public var commandModel = Download.checking
     /// The command model's size on disk, e.g. "304 MB".
     public var modelSize = ""
+    /// The command model comes with TellMac.app (D-024), rather than being downloaded.
+    public var modelBuiltIn = true
     /// Recent microphone loudness (0…1), oldest first.
     public var levels: [Float] = []
     public var micTest = MicTest.waiting
@@ -690,7 +692,9 @@ public struct SetupWindowView: View {
 
     var models: some View {
         VStack(alignment: .leading, spacing: 10) {
-            heading("Getting the models", "Both run on your Mac. They download once.")
+            heading("Getting the models", state.modelBuiltIn
+                    ? "Both run on your Mac. TellMac's comes with the app; Apple's downloads once if needed."
+                    : "Both run on your Mac. They download once.")
             ProgressRow(symbol: "waveform", title: "Speech recognition (English)", detail: speechDetail, state: state.speech)
             ProgressRow(symbol: "sparkles", title: "TellMac's command model", detail: modelDetail, state: state.commandModel)
             Text(modelNote).font(.system(size: 12)).foregroundStyle(p.secondary).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
@@ -710,11 +714,12 @@ public struct SetupWindowView: View {
 
     var modelDetail: String {
         let size = state.modelSize.isEmpty ? "" : state.modelSize + " · "
+        let place = state.modelBuiltIn ? "comes with TellMac" : "on this Mac"
         switch state.commandModel {
         case .checking: return "Checking"
         case .downloading: return size + "downloading"
-        case .loading: return size + "loading"
-        case .ready: return size + "on this Mac"
+        case .loading: return size + place + " · loading"
+        case .ready: return size + place
         case .missing: return "Not on this Mac yet"
         case .failed: return "Couldn't be loaded"
         }
@@ -886,7 +891,7 @@ public enum SetupPreview {
             s.appControl = .notAllowed
         case .models:
             s.appControl = .allowed
-            s.commandModel = .downloading(0.62)
+            s.commandModel = .ready
         case .micTest:
             s.levels = [0.15, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0, 0.75, 0.9, 0.6, 0.4, 0.55, 0.7, 0.5, 0.35, 0.3, 0.45, 0.6, 0.4, 0.25, 0.2, 0.15, 0.1, 0.1]
             s.micTest = .heard("Testing, one, two, three")

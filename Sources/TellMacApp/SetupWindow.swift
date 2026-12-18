@@ -196,6 +196,7 @@ struct SetupRoot: View {
         s.speech = engine.speech
         s.commandModel = engine.commandModel
         s.modelSize = engine.modelSize
+        s.modelBuiltIn = engine.modelBuiltIn
         s.levels = engine.levels
         s.micTest = engine.micTest
         s.micName = engine.micName

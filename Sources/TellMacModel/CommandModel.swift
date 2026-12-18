@@ -69,16 +69,28 @@ public struct ModelAnswer: Sendable {
 }
 
 public final class CommandModel: @unchecked Sendable {
-    /// Version 3, set balanced3 (D-021 part C, F-035), since 17 Dec 2026; version 2 (D-015, T-014) on a Mac that has
-    /// only that one. `TELLMAC_MODEL=<folder>` loads another, for comparing trained models.
+    /// The model TellMac uses: version 3, set balanced3 (D-021 part C, F-035), since 17 Dec 2026.
+    public static let defaultName = "tellmac-functiongemma-v3-balanced3-8bit"
+
+    /// Where the model is loaded from:
+    /// - `TELLMAC_MODEL=<folder>`, for comparing trained models;
+    /// - inside TellMac.app, which comes with it (D-024);
+    /// - ~/Library/Caches/TellMac/models, for the `tellmac` tool; version 2 (D-015, T-014) on a Mac that has only that one.
     public static let defaultFolder: URL = {
         if let folder = ProcessInfo.processInfo.environment["TELLMAC_MODEL"] { return URL(fileURLWithPath: folder) }
+        if let resources = Bundle.main.resourceURL {
+            let inApp = resources.appendingPathComponent("Models").appendingPathComponent(defaultName)
+            if FileManager.default.fileExists(atPath: inApp.path) { return inApp }
+        }
         let models = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Caches/TellMac/models")
-        let v3 = models.appendingPathComponent("tellmac-functiongemma-v3-balanced3-8bit")
+        let v3 = models.appendingPathComponent(defaultName)
         let v2 = models.appendingPathComponent("tellmac-functiongemma-v2-8bit")
         let has = { (folder: URL) in FileManager.default.fileExists(atPath: folder.path) }
         return !has(v3) && has(v2) ? v2 : v3
     }()
+    /// Whether the model comes with TellMac.app, rather than from a folder on this Mac.
+    public static var isBuiltIn: Bool { defaultFolder.path.hasPrefix(Bundle.main.bundlePath + "/") }
+
     static let system = "You are a model that can do function calling with the following functions"
 
     let container: ModelContainer

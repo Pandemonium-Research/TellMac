@@ -66,7 +66,11 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - **Sooner than planned:** Raycast's default hotkey is ⌥Space (F-026), and the marketing session recalls ChatGPT's Mac app using ⌥Space for its chat bar (not yet checked). Either installed would clash with TellMac's talk key. The setup's "press it to test" step (D-019) should notice a clash and offer another key.
 - **Configurable wake words** (D-014): "TellMac" and "Hey Mac" first.
 - **Fewer wrong actions when nothing fits** (F-015, public set): more varied "no command" training (music and Mac-info questions, Voice Control commands), then test on a new unseen set. Also two matcher rules: "show {app}" shouldn't take Voice Control's "show numbers"; "find {text}" shouldn't take requests like "find me a good restaurant".
-- **TellMac.app and a .dmg** (D-014, D-023, started 17 Dec 2026): a menu-bar app with its own permissions and the first-run setup (D-019), self-signed, the model downloaded from Hugging Face at setup. Steps: shared code (done, T-038), the app (built, T-039; tried by the user), the setup window (built, T-040; not yet tried), signing and the .dmg. Developer ID and notarization later, to share it widely.
+- **TellMac.app and a .dmg** (D-014, D-023, started 17 Dec 2026): a menu-bar app with its own permissions and the first-run setup (D-019), self-signed, the model downloaded from Hugging Face at setup. Steps: shared code (done, T-038), the app (built, T-039; tried by the user), the setup window (built, T-040; first try fixed, not yet finished by the user), signing and the .dmg (done, T-041). Next:
+  - the user goes through the setup on the signed build;
+  - the .dmg's window: a background picture and icon positions. That needs `dmgbuild`, an install the user OKs, or Finder scripting, which opens windows;
+  - the Gemma terms ask for "a copy of this Agreement" to go to everyone who gets the model. `NOTICE.txt` has the required notice and links; decide whether to include the full text before sharing the .dmg widely;
+  - optional models to download (D-024), only if improved ones are ever made. Developer ID and notarization later, to share it widely.
 - **Done (D-017): the pill design pass,** with all five ideas (T-017), plus heard words and live words (two styles). Next:
   - the user watches `tellmac panel-demo` and a real session;
   - check that live words don't slow the time from the end of speech to the text;
@@ -100,7 +104,6 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - "Change" for the shortcut (a key recorder, and the pill's "⌥Space" texts following it);
   - a microphone picker, and what happens when the input device changes while TellMac listens (not tested);
   - macOS 27.3's new app-control page: which page TellMac needs, and whether the System Settings link still lands there;
-  - the command model's download in the models step, once the user OKs publishing it (D-023).
   - Restyled in the brand on 13 Dec 2026 (D-020): orange buttons and current step, the icon on the welcome step, and a light-grey backdrop for the pictures.
 - **Brand (D-020, done 13 Dec 2026):** the icon, mark, colours and rules are in [docs/brand/](docs/brand/). Next:
   - TellMac.app uses `docs/brand/AppIcon.icns` and the menu-bar template `MenuBarIconTemplate.png`, with the packaging work;

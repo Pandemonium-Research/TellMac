@@ -46,6 +46,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-038 | The listening session moved into a shared library (D-023 step 1) | Unit tests, two scored sets, spoken files | 17 Dec 2026 | ✅ Same results as before the move |
 | T-039 | TellMac.app in the menu bar (D-023 step 2) | `scripts/make-app.sh`, self-test; the user opened it | 17–18 Dec 2026 | ✅ Builds, signs, loads its resources and the model from inside the app; ⌥Space worked for the user. "Hey Mac" was off by default, with no setup to say so |
 | T-040 | The first-run setup window, live, in light and dark (D-019, D-023 step 3) | build, self-test, pictures of every step; the user's first try | 18 Dec 2026 | ⚠️ Builds and draws. The user's try: the window was a title bar too tall (fixed), and App control wasn't seen, most likely an older build's entry (the step now explains it) |
+| T-041 | Signing with the self-signed certificate, the model inside the app, and the .dmg (D-023 step 4, D-024) | `make-app.sh`, `make-dmg.sh`, codesign | 18 Dec 2026 | ✅ Signed by "TellMac Self-Signed" with a stable requirement; self-test loads the model from inside the app; the .dmg checks itself |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -882,6 +883,25 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - the try-it ticks;
   - Done turning on open at login;
   - Back, Return and ⌘W.
+
+## T-041 · Signing, the model inside the app, and the .dmg (D-023 step 4, D-024) (18 Dec 2026)
+- **The certificate** ("TellMac Self-Signed", in the user's login keychain): a test copy signed with it showed `Authority=TellMac Self-Signed`.
+  - Its designated requirement is `identifier … and certificate root = H"9945…4ba9"` instead of a `cdhash`, so it's the same for every build.
+  - The first signings asked for the keychain password, several times. Importing the key with `-T /usr/bin/codesign` wasn't enough, and Claude's time limits stopped attempts while the prompt waited.
+  - After the user chose Always Allow, a signing took 0.2 s with no prompt.
+- **TellMac.app (build 92, 350 MB):** signed by the certificate with the hardened runtime (`flags=runtime`). The self-test passes:
+  - the commands and the GPU library load from inside the app;
+  - the setup window is 680×520;
+  - the command model loads from inside the app and plans "make it a bit quieter please" → volume down (89%).
+- **The .dmg** (`dist/TellMac-0.1.0.dmg`, 290 MB, compressed with LZFSE): signed the same way. `make-dmg.sh` mounts it out of Finder's sight, checks the app's signature inside, and checks the Applications link.
+- **Also:**
+  - the `tellmac` tool still loads its model from `~/Library/Caches/TellMac/models` ("make the screen a little dimmer" → brightness down);
+  - unit tests: 67 pass;
+  - the models step's pictures say "comes with TellMac".
+- **Not yet checked:**
+  - the permissions surviving a rebuild on screen;
+  - opening the .dmg and dragging to Applications;
+  - Gatekeeper's warning on another Mac.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

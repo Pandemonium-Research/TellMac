@@ -1,0 +1,22 @@
+TellMac
+Say what you want, and your Mac does it.
+
+THE COMMAND MODEL
+
+TellMac.app includes a command model (in Contents/Resources/Models). It is a modified version of
+Google's FunctionGemma 270M: TellMac fine-tuned it to turn spoken requests into TellMac's commands,
+and converted it to 8-bit for Apple's MLX.
+
+Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms
+
+The model, and anything made from it, may be used only as those terms allow, including the
+use restrictions in the Gemma Prohibited Use Policy: ai.google.dev/gemma/prohibited_use_policy
+
+Its training data includes:
+- Amazon's MASSIVE (github.com/alexa/massive), licensed CC BY 4.0;
+- Google's mobile-actions (huggingface.co/datasets/google/mobile-actions), licensed CC BY 4.0.
+
+OTHER
+
+Speech recognition is Apple's, built into macOS.
+TellMac isn't affiliated with or endorsed by Google or Apple. Mac and macOS are trademarks of Apple Inc.

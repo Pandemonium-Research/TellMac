@@ -32,18 +32,23 @@ Then hold ⌥Space and say "open Safari", or just say "Hey Mac, open Safari".
 ### TellMac.app (in progress, D-023)
 
 ```sh
-scripts/make-app.sh      # builds dist/TellMac.app, signs it, and runs its self-test
+scripts/make-app.sh      # builds dist/TellMac.app with the model inside, signs it, and runs its self-test
+scripts/make-dmg.sh      # dist/TellMac-<version>.dmg: the app and a link to Applications
 open dist/TellMac.app
 ```
 
 - **Menu bar only,** with no Dock icon. The menu shows TellMac's state, with "Listen for “Hey Mac”", Conversation Mode, Pause Listening (which turns the microphone off), Set Up TellMac…, About, and Quit.
 - **The first-run setup window** (D-019) opens at the first launch, and at the permissions step if a permission goes missing (as after a rebuild, below). The menu and the window both read `Engine` (`Sources/TellMacApp/Engine.swift`). `tellmac setup-preview <folder>` draws its pictures in dark and light.
-- **It runs the same listening session as `tellmac listen`** (`Sources/TellMacListen`). The command model comes from the same folder.
+- **It runs the same listening session as `tellmac listen`** (`Sources/TellMacListen`).
+- **The command model is inside the app** (D-024): `make-app.sh` copies it from `~/Library/Caches/TellMac/models` (or `TELLMAC_MODEL_SOURCE`), with `app/NOTICE.txt`, the notice the Gemma Terms of Use ask for.
 - **Its own permissions:** Microphone and Accessibility are asked for TellMac.app itself, separately from Terminal, in the setup window. Listening starts by itself once they're allowed.
 - **Quit TellMac before rebuilding it.** `scripts/make-app.sh` refuses while it runs from `dist/`. On an 8 GB Mac a release build with TellMac and its model running can take ten minutes instead of three, because the Mac swaps.
 - **To see the first launch again:** `tellmac settings` doesn't show it, but deleting `"setupDone"` from `~/Library/Application Support/TellMac/settings.json` does.
 - **Apple silicon and macOS 26 only,** like the `tellmac` tool. It needs nothing from Xcode.
-- **Signed ad hoc** until the self-signed certificate (D-023 step 4), so each rebuild is a new app to macOS. The TellMac already switched on in Accessibility is the old build. Remove it with − (System Settings → Privacy & Security → Accessibility), then press Open Settings in the setup window, which adds the new build. The microphone is asked for again too.
+- **Signing:** with the "TellMac Self-Signed" certificate when it's in the login keychain (D-023 step 4). macOS then keeps TellMac's permissions across rebuilds. `TELLMAC_SIGN_IDENTITY` names another certificate.
+  - **Without one** (a new Mac), the app is signed ad hoc, and each rebuild is a new app to macOS. Remove the old TellMac from Accessibility with − (System Settings → Privacy & Security), then press Open Settings in the setup window, which adds the new build.
+  - **Making one:** a self-signed certificate for code signing only (keyUsage digitalSignature, extendedKeyUsage codeSigning, not a CA), made with `/usr/bin/openssl` and imported with `security import … -T /usr/bin/codesign`. It doesn't need to be trusted. The first signing asks for the login keychain's password: choose **Always Allow**, or every build asks.
+  - **Keep it:** a new certificate makes the next build a different app to macOS, for everyone. Export it with its key from Keychain Access, with a password, as a backup.
 - **The menu-bar icon** shows only once TellMac is allowed in System Settings → Menu Bar (macOS 26+).
 - **The self-test** (`TellMac.app/Contents/MacOS/TellMac --self-test`) checks that the commands and MLX's GPU library load from inside the app and that the command model answers. It opens no window and asks for nothing.
 - **Nothing unasked is written:** the session's progress lines go to standard output, which nothing keeps when the app is opened from Finder.

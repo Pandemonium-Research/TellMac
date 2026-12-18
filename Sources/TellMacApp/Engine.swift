@@ -22,6 +22,7 @@ final class Engine {
     var speech = SetupState.Download.checking
     var commandModel = SetupState.Download.checking
     var modelSize = ""
+    var modelBuiltIn = true
     var micName = "Microphone"
     /// The microphone, the talk keys and (if chosen) "Hey Mac" are on.
     var listening = false
@@ -203,12 +204,13 @@ final class Engine {
         }
     }
 
-    /// Loads TellMac's command model from ~/Library/Caches/TellMac/models (D-023: downloaded at setup later).
+    /// Loads TellMac's command model, which comes with the app (D-024).
     func loadCommandModel() {
         guard let session, ![.loading, .ready].contains(commandModel) else { return }
         let folder = CommandModel.defaultFolder
         guard FileManager.default.fileExists(atPath: folder.path) else { commandModel = .missing; return }
         modelSize = Self.size(of: folder)
+        modelBuiltIn = CommandModel.isBuiltIn
         commandModel = .loading
         session.loadCommandModel()
     }
