@@ -47,7 +47,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-039 | TellMac.app in the menu bar (D-023 step 2) | `scripts/make-app.sh`, self-test; the user opened it | 17–18 Dec 2026 | ✅ Builds, signs, loads its resources and the model from inside the app; ⌥Space worked for the user. "Hey Mac" was off by default, with no setup to say so |
 | T-040 | The first-run setup window, live, in light and dark (D-019, D-023 step 3) | build, self-test, pictures of every step; the user's first try | 18 Dec 2026 | ⚠️ Builds and draws. The user's try: the window was a title bar too tall (fixed), and App control wasn't seen, most likely an older build's entry (the step now explains it) |
 | T-041 | Signing with the self-signed certificate, the model inside the app, and the .dmg (D-023 step 4, D-024) | `make-app.sh`, `make-dmg.sh`, codesign | 18 Dec 2026 | ✅ Signed by "TellMac Self-Signed" with a stable requirement; self-test loads the model from inside the app; the .dmg checks itself |
-| T-042 | The whole history checked before going public (D-025) | `git grep` over every commit, commit messages | 18 Dec 2026 | ✅ No secrets, key files or personal data in any version; the email rewrite is next |
+| T-042 | The whole history checked before going public (D-025) | `git grep` over every commit, commit messages | 18 Dec 2026 | ✅ No secrets, key files or personal data in any version; the commit email rewritten to GitHub's noreply address |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -910,7 +910,12 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - no `.env`, `.p12`, `.pem` or `.key` file was ever committed;
   - no personal words: the user's names, the Wi-Fi name, other people's names from the live tests, home-folder paths.
 - **Commit messages:** none of those words.
-- **Authors:** one name, the user's GitHub username. One email, the user's personal address, in the author and committer fields only: it's rewritten to GitHub's noreply address before the first push.
+- **Authors:** one name, the user's GitHub username. One email, the user's personal address, in the author and committer fields only.
+- **The email rewritten** to GitHub's noreply address with `git filter-repo --mailmap`, after a backup bundle of the whole history. Checked after:
+  - all 94 commits keep the same files (tree hashes), dates, names and messages;
+  - every author and committer email is the noreply address, and the personal address appears nowhere in the commit data;
+  - this repo's `user.email` is now the noreply address, for later commits.
+  - The commit hashes changed, as they must. Nothing had been pushed.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.
