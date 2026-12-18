@@ -14,7 +14,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="0.1.0"
+VERSION="0.1.1"
 BUILD="$(git rev-list --count HEAD)"
 if [ -n "${TELLMAC_SIGN_IDENTITY:-}" ]; then
   IDENTITY="$TELLMAC_SIGN_IDENTITY"
