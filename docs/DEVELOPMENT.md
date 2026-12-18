@@ -43,7 +43,8 @@ open dist/TellMac.app
 - **Quit TellMac before rebuilding it.** `scripts/make-app.sh` refuses while it runs from `dist/`. On an 8 GB Mac a release build with TellMac and its model running can take ten minutes instead of three, because the Mac swaps.
 - **To see the first launch again:** `tellmac settings` doesn't show it, but deleting `"setupDone"` from `~/Library/Application Support/TellMac/settings.json` does.
 - **Apple silicon and macOS 26 only,** like the `tellmac` tool. It needs nothing from Xcode.
-- **Signed ad hoc** until the self-signed certificate (D-023 step 4), so macOS asks for the permissions again after each rebuild.
+- **Signed ad hoc** until the self-signed certificate (D-023 step 4), so each rebuild is a new app to macOS. The TellMac already switched on in Accessibility is the old build. Remove it with − (System Settings → Privacy & Security → Accessibility), then press Open Settings in the setup window, which adds the new build. The microphone is asked for again too.
+- **The menu-bar icon** shows only once TellMac is allowed in System Settings → Menu Bar (macOS 26+).
 - **The self-test** (`TellMac.app/Contents/MacOS/TellMac --self-test`) checks that the commands and MLX's GPU library load from inside the app and that the command model answers. It opens no window and asks for nothing.
 - **Nothing unasked is written:** the session's progress lines go to standard output, which nothing keeps when the app is opened from Finder.
 

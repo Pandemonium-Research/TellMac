@@ -31,9 +31,24 @@ final class SetupWindow: NSObject, NSWindowDelegate {
 
     init(engine: Engine) {
         self.engine = engine
-        window = NSWindow(contentRect: NSRect(origin: .zero, size: SetupWindowView.size),
-                          styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
+        window = Self.makeWindow()
         super.init()
+        window.delegate = self
+        let hosting = NSHostingView(rootView: SetupRoot(engine: engine, flow: flow, setup: self, buttonsCenter: Self.buttonsCenter(in: window)))
+        // The views draw the whole window, title bar included: no safe area, and no sizing from SwiftUI.
+        hosting.safeAreaRegions = []
+        hosting.sizingOptions = []
+        window.contentView = hosting
+        window.center()
+        engine.wantsAttention = { [weak self] in self?.comeForward() }
+    }
+
+    /// The window: only a close button, a see-through title bar, and exactly the views' size. macOS adds a
+    /// title bar's height to the size asked for, even when the content runs under it, so the frame is set after.
+    static func makeWindow() -> NSWindow {
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: SetupWindowView.size),
+                              styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
+        window.setFrame(NSRect(origin: .zero, size: SetupWindowView.size), display: false)
         window.title = "Set Up TellMac"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
@@ -41,15 +56,13 @@ final class SetupWindow: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.standardWindowButton(.miniaturizeButton)?.isHidden = true
         window.standardWindowButton(.zoomButton)?.isHidden = true
-        window.delegate = self
-        // The step dots line up with the window's close button, wherever this macOS puts it.
-        var center: CGFloat = 22
-        if let close = window.standardWindowButton(.closeButton) {
-            center = SetupWindowView.size.height - close.convert(close.bounds, to: nil).midY
-        }
-        window.contentView = NSHostingView(rootView: SetupRoot(engine: engine, flow: flow, setup: self, buttonsCenter: center))
-        window.center()
-        engine.wantsAttention = { [weak self] in self?.comeForward() }
+        return window
+    }
+
+    /// How far down the close button's middle is: the step dots line up with it, wherever this macOS puts it.
+    static func buttonsCenter(in window: NSWindow) -> CGFloat {
+        guard let close = window.standardWindowButton(.closeButton) else { return 22 }
+        return window.frame.height - close.convert(close.bounds, to: nil).midY
     }
 
     /// Opens the window (once), at `step` if given.

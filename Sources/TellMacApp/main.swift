@@ -17,6 +17,15 @@ func selfTest() async -> Int32 {
     let metallib = (Bundle.main.resourcePath ?? "") + "/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib"
     let hasMetallib = FileManager.default.fileExists(atPath: metallib)
     print("GPU library: \(hasMetallib ? "inside the app" : "MISSING")")
+    // The setup window's size, drawn nowhere: macOS once made it a title bar taller than its views.
+    var windowOK = true
+    if #available(macOS 26.0, *) {
+        _ = NSApplication.shared
+        NSApp.setActivationPolicy(.prohibited)
+        let window = SetupWindow.makeWindow()
+        windowOK = window.frame.size == SetupWindowView.size
+        print("Setup window: \(Int(window.frame.width))×\(Int(window.frame.height))\(windowOK ? "" : " (WRONG: should be 680×520)"), close button \(Int(SetupWindow.buttonsCenter(in: window))) pt from the top")
+    }
     do {
         let catalog = try Catalog.bundled()
         print("Commands: \(catalog.commands.count)")
@@ -24,7 +33,7 @@ func selfTest() async -> Int32 {
         let model = try await CommandModel.load(catalog: catalog, values: values)
         let answer = try await model.ask("make it a bit quieter please")
         print("Command model: \(answer.steps.map(\.commandID).joined(separator: " > ")) (\(Int(answer.confidence * 100))%)")
-        return hasMetallib && answer.steps.first?.commandID == "volume-down" ? 0 : 1
+        return hasMetallib && windowOK && answer.steps.first?.commandID == "volume-down" ? 0 : 1
     } catch {
         print("Failed: \(error)")
         return 1

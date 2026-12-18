@@ -675,7 +675,9 @@ public struct SetupWindowView: View {
                           action: actions.allowMicrophone)
             PermissionRow(symbol: "cursorarrow.click.2", title: "App control",
                           reason: "To press buttons, type and arrange windows for you (Accessibility).",
-                          note: "Opens System Settings → Privacy & Security. Turn on TellMac, then come back: the tick appears by itself.",
+                          note: state.appControl == .denied
+                            ? "Turn on TellMac in Privacy & Security → Accessibility; the tick appears by itself. Already on? That's an older copy: remove it with −, then press Open Settings again."
+                            : "Opens System Settings → Privacy & Security. Turn on TellMac, then come back: the tick appears by itself.",
                           allowed: state.appControl == .allowed, button: state.appControl == .denied ? "Open Settings" : "Allow",
                           action: actions.allowAppControl)
             PermissionRow(symbol: "menubar.rectangle", title: "Menu bar icon",

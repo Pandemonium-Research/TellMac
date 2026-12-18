@@ -159,15 +159,15 @@ final class Engine {
         }
     }
 
-    /// macOS's own alert the first time (it adds TellMac to the Accessibility list); System Settings after that.
+    /// macOS's own alert the first time; it adds TellMac to the Accessibility list. The alert doesn't come
+    /// back, so after that System Settings opens too. Asking again also puts TellMac back in the list if an
+    /// older copy was removed from it (an ad-hoc-signed rebuild is a different app to macOS, T-040).
     func allowAppControl() {
-        if !askedForAppControl {
-            askedForAppControl = true
-            _ = AX.isTrusted(prompt: true)
-            checkPermissions()
-        } else {
-            Self.openSettings("com.apple.preference.security?Privacy_Accessibility")
-        }
+        let first = !askedForAppControl
+        askedForAppControl = true
+        _ = AX.isTrusted(prompt: true)
+        if !first { Self.openSettings("com.apple.preference.security?Privacy_Accessibility") }
+        checkPermissions()
     }
 
     static func openSettings(_ page: String) {

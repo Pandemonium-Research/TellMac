@@ -45,7 +45,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-037 | The user's answers after the live test: "it", the help answer, simple replies (D-022) | Unit tests + `tellmac run` | 17 Dec 2026 | ✅ "turn it down" after a brightness change → brightness down; help in plain sentences; "are you there?" answered; not yet run live |
 | T-038 | The listening session moved into a shared library (D-023 step 1) | Unit tests, two scored sets, spoken files | 17 Dec 2026 | ✅ Same results as before the move |
 | T-039 | TellMac.app in the menu bar (D-023 step 2) | `scripts/make-app.sh`, self-test; the user opened it | 17–18 Dec 2026 | ✅ Builds, signs, loads its resources and the model from inside the app; ⌥Space worked for the user. "Hey Mac" was off by default, with no setup to say so |
-| T-040 | The first-run setup window, live, in light and dark (D-019, D-023 step 3) | build, self-test, pictures of every step | 18 Dec 2026 | ✅ Builds and draws; four bugs found by reading the flows and fixed; not yet opened on screen |
+| T-040 | The first-run setup window, live, in light and dark (D-019, D-023 step 3) | build, self-test, pictures of every step; the user's first try | 18 Dec 2026 | ⚠️ Builds and draws. The user's try: the window was a title bar too tall (fixed), and App control wasn't seen, most likely an older build's entry (the step now explains it) |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -867,6 +867,13 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - a failed speech-model install left the menu at "Getting ready…" with no Try Again;
   - the window was redrawn twice a second even when nothing changed.
 - **Build time:** one release build took 627 s instead of about 80 s. The file type-checks in 7 s. This Mac has 8 GB and was using 7.7 GB of swap with TellMac and its model running. With TellMac quit, the next build took 172 s.
+- **The user's first try (18 Dec 2026), stuck at the permissions step:**
+  - **The window was a title bar too tall:** 680×548, not 680×520. macOS adds a title bar's height to the size asked for, even when the content runs under it. So the step dots were cut off at the top, with an empty strip at the bottom. Fixed: the frame is set after, the views ignore the title bar's safe area, and the self-test checks the size (680×520, close button 14 pt from the top).
+  - **App control stayed "Open Settings":** most likely the ad-hoc signature. Each rebuild is a different app to macOS, so the TellMac already switched on in Accessibility was the previous build. Not confirmed: tccd's log isn't readable here.
+    - The step now says so ("Already on? That's an older copy: remove it with −…").
+    - Its button asks macOS again, which puts TellMac back in the list after the old copy is removed.
+    - The self-signed certificate (D-023 step 4) ends this for rebuilds.
+  - **"Menu bar icon: Hidden now" was right:** TellMac had no window in the menu bar (the window list). macOS 26+ shows a new app's icon only once it's allowed in System Settings → Menu Bar, whose page has "Allow in the Menu Bar". The button opens that page.
 - **Not yet checked (the user's step, because macOS asks for permissions on screen):**
   - the window in both appearances, and that its step dots line up with the close button;
   - each permission's Allow, and the window coming back to the front;
