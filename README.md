@@ -53,9 +53,11 @@ A small black pill grows out of the notch, or floats below the menu bar on a Mac
 
 ## Download
 
-TellMac.app is coming soon for Macs with Apple silicon and macOS 26 or later. It's early: so far it has been tested on one Mac, mostly with one person's voice.
+Get TellMac from the [latest release](https://github.com/Pandemonium-Research/TellMac/releases/latest): open the .dmg and drag TellMac to Applications. It needs a Mac with Apple silicon and macOS 26 or later. It's early: so far it has been tested on one Mac, mostly with one person's voice.
 
-Until then, you can build it yourself: see the [developer guide](docs/DEVELOPMENT.md).
+**The first time you open it,** macOS says it can't verify TellMac, because it's signed by its author rather than through Apple's paid developer program. Click Done, then go to System Settings → Privacy & Security, scroll down to the message about TellMac, and click Open Anyway. You only need to do this once.
+
+You can also build it yourself: see the [developer guide](docs/DEVELOPMENT.md).
 
 ## FAQ
 
