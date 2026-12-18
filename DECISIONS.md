@@ -456,6 +456,18 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - the setup's models step says it "comes with TellMac", and the self-test fails if the model isn't inside.
 - **Later, if ever:** optional or improved models to download, as SpeakType offers. Only those would go to Hugging Face, and only with the user's OK then. The default stays built in.
 
+## D-025 · A public repository, under the GPL-3.0 (18 Dec 2026)
+- **Decided by the user:**
+  - the repository goes in the user's GitHub organization. The other owners don't push unless the user asks;
+  - public, after a scan of the whole history (T-042);
+  - commits use the user's GitHub "noreply" address instead of their personal email, rewritten before the first push;
+  - the licence: **GPL-3.0** ("sure", from Claude's options: GPL-3.0 recommended, MIT, Apache-2.0, or none).
+- **What the GPL means here:** anyone can use, change and share TellMac. Anything they distribute that's built on it must be GPL too, with its source, so no closed copy can be sold. The user owns the code, so they can still release their own versions however they like.
+- **Not under the GPL:**
+  - the command model, which is under the Gemma Terms of Use (`app/NOTICE.txt`);
+  - the name and the icon.
+- **`LICENSE`** is the official text, byte for byte: SHA-256 `3972dc97…b36986`, the same as gnu.org's `gpl-3.0.txt`. It was copied from GNU coreutils' copy on this Mac.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

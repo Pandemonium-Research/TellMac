@@ -189,6 +189,8 @@ All of this was measured on one Mac (Apple M3, 8 GB, macOS 27.2) in a quiet room
 
 ## Credits
 
+TellMac's own code is under the GPL-3.0 ([LICENSE](../LICENSE), D-025). The libraries below keep their own licences, and the command model is under the Gemma Terms of Use ([app/NOTICE.txt](../app/NOTICE.txt)).
+
 - **The command model** is fine-tuned from Google's [FunctionGemma 270M](https://ai.google.dev/gemma/docs/functiongemma/model_card), used under the [Gemma Terms of Use](https://gemma.ai/resources/terms/). TellMac isn't affiliated with or endorsed by Google. The model's files aren't in this repo.
 - **Training data:**
   - Amazon's [MASSIVE](https://github.com/alexa/massive) (© Amazon.com, Inc. or its affiliates);

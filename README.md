@@ -80,6 +80,13 @@ Apple silicon with macOS 26 or later; tested on an M3 with macOS 27.2. English o
 **What does it cost?**
 To be announced.
 
+## License
+
+TellMac is free software under the [GNU General Public License v3.0](LICENSE). You can use it, change it and share it. If you share a changed version, it must be under the GPL too, with its source.
+
+- **The command model isn't under the GPL.** It's a fine-tuned FunctionGemma under the Gemma Terms of Use; see [app/NOTICE.txt](app/NOTICE.txt).
+- **The license covers the code,** not the name "TellMac" or its icon.
+
 ## Credits
 
 - **The command model** is built on Google's [FunctionGemma 270M](https://ai.google.dev/gemma/docs/functiongemma/model_card), used under the [Gemma Terms of Use](https://gemma.ai/resources/terms/).
