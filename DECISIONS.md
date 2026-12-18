@@ -468,6 +468,23 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - the name and the icon.
 - **`LICENSE`** is the official text, byte for byte: SHA-256 `3972dc97…b36986`, the same as gnu.org's `gpl-3.0.txt`. It was copied from GNU coreutils' copy on this Mac.
 
+## D-026 · A one-page website, served by Vercel (18 Dec 2026)
+- **Decided by the user:**
+  - a website for downloading, on Vercel, for its memorable free address (`tellmac.vercel.app`, free when checked on 18 Dec 2026);
+  - in this repository, in `site/` ("ig shouldnt be an issue");
+  - a short animation of how the pill works;
+  - the footer credits the user by name ("sure"), as the README does;
+  - no price on the page, neither "free" nor a price ("no need to say either");
+  - the design: "rest is all fine". The user turned down one detail, a badge with a glowing dot above the headline ("makes it look ai gen"). The version moved to the line under the Download button.
+- **Claude's recommendations, accepted:**
+  - plain HTML and CSS, with no framework, outside fonts, cookies or analytics, to match TellMac's privacy promise;
+  - the brand's colours, in light and dark;
+  - the animation drawn in HTML rather than a video: sharp at any size, a few KB, and it follows the theme;
+  - generic windows, not any app's real interface;
+  - simple drawn icons, not SF Symbols, whose licence is for Apple platforms' apps.
+- **The Download button** links to `releases/latest/download/TellMac.dmg`. So each release also carries the .dmg under that plain name (the developer guide's release steps).
+- **Before announcing it:** someone on another Apple silicon Mac should go through download, Open Anyway and the setup.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

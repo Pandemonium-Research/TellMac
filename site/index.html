@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TellMac: fast, private voice commands for your Mac</title>
+<meta name="description" content="Say what you want, and your Mac does it. TellMac runs speech recognition and its own command model on your Mac, so nothing you say leaves it.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FBFBFD" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="TellMac">
+<meta property="og:description" content="Fast, private voice commands for your Mac. Nothing you say leaves it.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://tellmac.vercel.app/assets/icon-1024.png">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-256.png">
+<link rel="stylesheet" href="style.css">
+<script src="main.js" defer></script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="TellMac, back to top">
+      <img src="assets/icon.svg" width="26" height="26" alt="">
+      <span>TellMac</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#talk">How it works</a>
+      <a href="#say">Commands</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/Pandemonium-Research/TellMac" class="gh" aria-label="TellMac on GitHub">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+    </nav>
+    <a class="btn btn-small" href="#download">Download</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap">
+      <h1>Say what you want.<br><span class="accent">Your Mac does it.</span></h1>
+      <p class="lede">Fast, private voice commands for your Mac. Speech recognition and TellMac's own model both run on your Mac, so nothing you say leaves it.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/Pandemonium-Research/TellMac/releases/latest/download/TellMac.dmg">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Mac
+        </a>
+        <a class="link-more" href="https://github.com/Pandemonium-Research/TellMac">View the source on GitHub <span aria-hidden="true">›</span></a>
+      </div>
+      <p class="meta">Version 0.1.0 · Apple silicon · macOS 26 or later · 275 MB · <a href="#download">How to open it the first time</a></p>
+    </div>
+
+    <!-- The pill, playing out three real commands on a Mac screen -->
+    <div class="wrap">
+      <figure class="stage" aria-label="Animation: TellMac's pill grows out of the Mac's notch, shows the words as you speak, then what it did.">
+        <div class="bezel">
+          <div class="screen" data-scene="snapped">
+            <div class="wallpaper"></div>
+            <div class="menubar">
+              <div class="mb-left"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="mb-right">
+                <svg class="mb-mark" viewBox="295 355 434 313" aria-hidden="true"><path d="M505.21 463.57 A214.20 214.20 0 0 1 342.01 662.47 A153.00 153.00 0 0 0 380.26 562.92 A102.00 102.00 0 1 1 505.21 463.57 Z"/><path d="M722.81 463.57 A214.20 214.20 0 0 1 559.61 662.47 A153.00 153.00 0 0 0 597.86 562.92 A102.00 102.00 0 1 1 722.81 463.57 Z"/></svg>
+                <i></i><i></i><span class="mb-time">10:08</span>
+              </div>
+            </div>
+
+            <div class="win win-a">
+              <div class="titlebar"><span class="lights"><b></b><b></b><b></b></span><span class="title">Safari</span></div>
+              <div class="win-body safari">
+                <div class="addr"></div>
+                <div class="hero-block"></div>
+                <div class="cards"><i></i><i></i><i></i></div>
+                <div class="lines"><i></i><i></i><i></i></div>
+              </div>
+            </div>
+            <div class="win win-b">
+              <div class="titlebar"><span class="lights"><b></b><b></b><b></b></span><span class="title">Notes</span></div>
+              <div class="win-body notes">
+                <div class="side"><i class="on"></i><i></i><i></i><i></i></div>
+                <div class="page"><b></b><i></i><i></i><i></i><i class="short"></i></div>
+              </div>
+            </div>
+
+            <div class="notch"></div>
+            <div class="pill" data-state="done" aria-hidden="true">
+              <!-- listening: mic and level bars beside the notch -->
+              <div class="face face-listen">
+                <svg class="ic-mic" viewBox="0 0 16 16"><rect x="5.2" y="1.5" width="5.6" height="8.6" rx="2.8"/><path d="M3.2 7.6a4.8 4.8 0 0 0 9.6 0M8 12.4v2.4" fill="none" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span class="bars"><i></i><i></i><i></i><i></i><i></i></span>
+              </div>
+              <!-- the words as you speak -->
+              <div class="face face-words"><p class="words"></p></div>
+              <!-- done -->
+              <div class="face face-done">
+                <svg class="ic-done" viewBox="0 0 16 16"><rect x="1.5" y="1.5" width="5.6" height="5.6" rx="1.4"/><rect x="8.9" y="1.5" width="5.6" height="5.6" rx="1.4"/><rect x="1.5" y="8.9" width="5.6" height="5.6" rx="1.4"/><rect x="8.9" y="8.9" width="5.6" height="5.6" rx="1.4"/></svg>
+                <span class="done-text">Side by side</span>
+              </div>
+              <!-- an answer -->
+              <div class="face face-answer">
+                <span class="badge badge-green"><svg viewBox="0 0 20 12"><rect x="1" y="1" width="15" height="10" rx="2.6" fill="none" stroke-width="1.4"/><rect x="3" y="3" width="10.5" height="6" rx="1.3" class="fill"/><rect x="17.2" y="4" width="1.6" height="4" rx=".8" class="fill"/></svg></span>
+                <span class="msg"><b>“What's the battery percentage?”</b><span>Battery 100%, charged, on the power adapter.</span></span>
+              </div>
+              <!-- a question that waits for a click -->
+              <div class="face face-confirm">
+                <span class="badge badge-yellow"><svg viewBox="0 0 16 16"><path d="M8 3.2v6" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="12.6" r="1.25" class="fill"/></svg></span>
+                <span class="msg"><b>Quit all 6 apps?</b><span>Each app asks about unsaved work · cancels in <span class="count">9</span> s</span></span>
+                <span class="buttons"><span class="pbtn pbtn-cancel">Cancel <kbd>⌥⎋</kbd></span><span class="pbtn pbtn-run">Run <kbd>⌥↩</kbd></span></span>
+              </div>
+              <!-- cancelled -->
+              <div class="face face-cancelled"><span class="dotx"></span><span class="done-text">Cancelled, nothing was quit</span></div>
+            </div>
+          </div>
+        </div>
+        <figcaption class="howto" aria-live="off">
+          <span class="how how-key"><kbd class="cap">⌥</kbd><kbd class="cap wide">Space</kbd><span>Hold ⌥Space and speak</span></span>
+          <span class="how how-hey"><span class="hey">“Hey Mac, …”</span><span>Or just say “Hey Mac”</span></span>
+          <span class="how how-click"><span class="clickdot"></span><span>Anything risky waits for your click</span></span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Numbers -->
+  <section class="stats">
+    <div class="wrap stats-grid">
+      <div><strong>0.1 s</strong><span>from letting go of ⌥Space to the action, for commands it knows</span></div>
+      <div><strong>180</strong><span>commands for apps, windows, desktops, settings, typing and clicking</span></div>
+      <div><strong>0</strong><span>accounts, API keys or cloud servers. It works offline</span></div>
+      <div><strong>1 click</strong><span>or key press before anything risky. Your voice never confirms</span></div>
+    </div>
+  </section>
+
+  <!-- How you talk to it -->
+  <section id="talk" class="section">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">How it works</p>
+        <h2>Talk to it the way that suits you.</h2>
+      </header>
+      <div class="talk-grid">
+        <article class="card">
+          <div class="visual"><kbd class="cap">⌥</kbd><kbd class="cap wide">Space</kbd></div>
+          <h3>Hold ⌥Space</h3>
+          <p>Say the command and let go. Commands it knows start about a tenth of a second later.</p>
+        </article>
+        <article class="card">
+          <div class="visual"><span class="hey big">“Hey Mac, …”</span></div>
+          <h3>Say “Hey Mac”</h3>
+          <p>No keyboard needed. Speech that doesn't start with “Hey Mac” is never shown, logged or stored.</p>
+        </article>
+        <article class="card">
+          <div class="visual"><kbd class="cap">⌥</kbd><kbd class="cap">⇧</kbd><kbd class="cap wide">Space</kbd></div>
+          <h3>Conversation mode</h3>
+          <p>Say “Hey Mac, keep listening”, and everything you say is a command until you say “that's all”.</p>
+        </article>
+      </div>
+      <div class="extras">
+        <p><b>Typing mode.</b> Say “start typing”, and what you say is typed where the cursor is, until “stop typing”. Password fields are never typed into.</p>
+        <p><b>Numbers on screen.</b> Say “show numbers” to put a number on everything clickable, then “click 7”, or just “seven”.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- What you can say -->
+  <section id="say" class="section alt">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">Commands</p>
+        <h2>Say it your way.</h2>
+        <p>It understands everyday wording, remembers new phrasings, and handles several steps in one sentence.</p>
+      </header>
+      <div class="say-grid">
+        <article class="say"><h3>Apps</h3><ul><li>open Safari</li><li>switch to VS Code</li><li>quit Music</li><li>hide other apps</li></ul></article>
+        <article class="say"><h3>Windows</h3><ul><li>left half</li><li>top right</li><li>fill the screen</li><li>put Safari and Notes side by side</li></ul></article>
+        <article class="say"><h3>Desktops</h3><ul><li>next desktop</li><li>desktop 3</li><li>Mission Control</li><li>show the desktop</li></ul></article>
+        <article class="say"><h3>Settings</h3><ul><li>volume to 40</li><li>dark mode</li><li>Wi-Fi off</li><li>Do Not Disturb on</li><li>how much battery</li></ul></article>
+        <article class="say"><h3>Files and web</h3><ul><li>open Downloads</li><li>open the last download</li><li>search the web for lofi</li><li>new tab</li></ul></article>
+        <article class="say"><h3>Typing and clicking</h3><ul><li>type lofi beats in the search bar</li><li>press enter</li><li>click Done</li><li>ask Claude how tall is Mount Everest</li></ul></article>
+        <article class="say"><h3>Screenshots</h3><ul><li>take a screenshot</li><li>screenshot this window</li><li>screenshot to clipboard</li></ul></article>
+        <article class="say"><h3>In your own words</h3><ul><li>make it louder</li><li>I want to see my downloads</li><li>how much charge is left</li></ul></article>
+        <article class="say"><h3>Several steps</h3><ul><li>open Safari and then YouTube</li><li>click the second note and then type hello world in the search bar</li></ul></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Safety -->
+  <section id="safety" class="section">
+    <div class="wrap split">
+      <div>
+        <p class="kicker">Safe by design</p>
+        <h2>Anything risky waits for your click.</h2>
+        <p class="body">Restart, shut down, empty the Bin, quit all apps, a Delete or Send button: TellMac asks on the pill, and only a click or a key press says yes. A video, a podcast or someone nearby can't approve it.</p>
+        <p class="body">When it isn't sure what you meant, it asks instead of guessing. If nothing matches, nothing runs.</p>
+      </div>
+      <div class="showcase" aria-hidden="true">
+        <div class="show-menubar"><span><i></i><i></i><i></i></span><span><i></i><i></i></span></div>
+        <div class="show-notch"></div>
+        <div class="show-pill">
+          <span class="badge badge-yellow"><svg viewBox="0 0 16 16"><path d="M8 3.2v6" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="12.6" r="1.25" class="fill"/></svg></span>
+          <span class="msg"><b>Restart your Mac?</b><span>Apps get a chance to save · cancels in 9 s</span></span>
+          <span class="buttons"><span class="pbtn pbtn-cancel">Cancel <kbd>⌥⎋</kbd></span><span class="pbtn pbtn-run">Restart <kbd>⌥↩</kbd></span></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Privacy -->
+  <section id="privacy" class="section dark-band">
+    <div class="wrap">
+      <header class="section-head">
+        <p class="kicker">Privacy</p>
+        <h2>Nothing you say leaves your Mac.</h2>
+        <p>No account, no API key, no internet needed. TellMac makes no network requests of its own.</p>
+      </header>
+      <div class="privacy-grid">
+        <article>
+          <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5" y="5" width="18" height="18" rx="4"/><path d="M10 1.5v3.5M14 1.5v3.5M18 1.5v3.5M10 23v3.5M14 23v3.5M18 23v3.5M1.5 10h3.5M1.5 14h3.5M1.5 18h3.5M23 10h3.5M23 14h3.5M23 18h3.5"/></svg>
+          <h3>On your Mac</h3>
+          <p>macOS turns your speech into text on the Mac, and TellMac's own model comes inside the app and runs there too.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h3M9 9v10M13 5v18M17 9v10M21 12v4M25 14h-1"/><path d="M3 25L25 3" class="slash"/></svg>
+          <h3>Audio is never saved</h3>
+          <p>Only the last few seconds stay in memory, so the start of a command isn't cut off. macOS shows its orange dot while the mic is on.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><path d="M6.5 21.5l15-15"/></svg>
+          <h3>Ignored unless it's for TellMac</h3>
+          <p>Speech that doesn't start with “Hey Mac”, or come while you hold ⌥Space, is never shown, logged or stored.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><path d="M3 14h22M14 3c3 3.2 4.4 7 4.4 11s-1.4 7.8-4.4 11c-3-3.2-4.4-7-4.4-11S11 6.2 14 3z"/></svg>
+          <h3>The web, only when you ask</h3>
+          <p>“Search the web for lofi” or “ask ChatGPT …” hands those words to that site or app, because you asked.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section id="download" class="section">
+    <div class="wrap">
+      <div class="dl-card">
+        <img src="assets/icon-256.png" width="112" height="112" alt="TellMac's icon: a white and an orange quote mark on black">
+        <h2>Get TellMac</h2>
+        <p class="dl-meta">Version 0.1.0 preview · Apple silicon · macOS 26 or later · English</p>
+        <a class="btn" href="https://github.com/Pandemonium-Research/TellMac/releases/latest/download/TellMac.dmg">
+          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Download for Mac
+        </a>
+        <p class="dl-note">It's early: so far it has been tested on one Mac, mostly with one person's voice.</p>
+
+        <h3 class="steps-title">Opening it the first time</h3>
+        <ol class="steps">
+          <li><span>1</span><p><b>Drag TellMac to Applications.</b> Open the .dmg you downloaded, and drag the icon onto the Applications folder.</p></li>
+          <li><span>2</span><p><b>Open it, then click Done.</b> macOS says it can't verify TellMac: it's signed by its author rather than through Apple's paid developer program.</p></li>
+          <li><span>3</span><p><b>Click Open Anyway.</b> In System Settings → Privacy &amp; Security, scroll down to the message about TellMac. You only do this once.</p></li>
+        </ol>
+        <p class="dl-links"><a href="https://github.com/Pandemonium-Research/TellMac/releases/latest">Release notes and checksum</a> · <a href="https://github.com/Pandemonium-Research/TellMac">Source code</a> · <a href="https://github.com/Pandemonium-Research/TellMac/blob/main/docs/DEVELOPMENT.md">Build it yourself</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section alt">
+    <div class="wrap narrow">
+      <header class="section-head">
+        <p class="kicker">FAQ</p>
+        <h2>Questions.</h2>
+      </header>
+      <details>
+        <summary>Could it do something I didn't mean?</summary>
+        <p>Anything hard to undo waits for a click or a key press, never your voice: restart, shut down, empty the Bin, quit all apps, a Delete or Send button. So a video or someone nearby can't approve it. When TellMac isn't sure what you meant, it asks on the pill instead of guessing.</p>
+      </details>
+      <details>
+        <summary>What if it mishears me?</summary>
+        <p>The pill shows what it heard. If nothing matches, nothing runs; plans it isn't sure of wait for your click; and it never fills in a site, app or name you didn't say.</p>
+      </details>
+      <details>
+        <summary>How fast is it?</summary>
+        <p>About 0.1 s after you let go of ⌥Space, for commands it knows. With “Hey Mac”, it first waits for you to finish speaking (0.75 s of silence). Sentences in your own words add about 0.06 s.</p>
+      </details>
+      <details>
+        <summary>How is it different from Siri?</summary>
+        <p>Going by Apple's own example lists, Siri on the Mac opens apps and settings, and switches Wi-Fi, Bluetooth, Do Not Disturb, Night Shift, brightness and volume. Apple doesn't list arranging windows, switching desktops, several steps in one sentence, or learning your phrasing. TellMac does all of these, entirely on your Mac.</p>
+      </details>
+      <details>
+        <summary>How is it different from Voice Control?</summary>
+        <p>Voice Control is Apple's full hands-free tool: dictation, text editing and pointer control, with about 700 commands that you say in its own wording. It has no commands for Mission Control, Wi-Fi, Bluetooth, brightness, Focus, sleep, restart, the Bin or “desktop 3”. TellMac covers those and understands your own wording; it's built for quick commands. If you need to run the whole Mac without your hands, Voice Control does more.</p>
+      </details>
+      <details>
+        <summary>Why does macOS warn me when I first open it?</summary>
+        <p>TellMac is signed by its author rather than through Apple's paid developer program, so Apple hasn't checked it. Click Done, then Open Anyway in System Settings → Privacy &amp; Security. The source code is public, so anyone can check what it does.</p>
+      </details>
+      <details>
+        <summary>Which Macs and languages?</summary>
+        <p>Apple silicon with macOS 26 or later; tested on an M3 with macOS 27.2. English only for now.</p>
+      </details>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand"><img src="assets/icon.svg" width="22" height="22" alt=""><span>TellMac</span></div>
+    <p>Made by <a href="https://github.com/Pranavh-2004">Pranav Hemanth</a>. TellMac is free software under the <a href="https://github.com/Pandemonium-Research/TellMac/blob/main/LICENSE">GPL-3.0</a>. Its command model is a fine-tuned FunctionGemma 270M, provided under and subject to the <a href="https://ai.google.dev/gemma/terms">Gemma Terms of Use</a>.</p>
+    <p>TellMac isn't affiliated with or endorsed by Apple or Google. Mac and macOS are trademarks of Apple Inc. This site has no cookies, trackers or analytics.</p>
+  </div>
+</footer>
+
+</body>
+</html>

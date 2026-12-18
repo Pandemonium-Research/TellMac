@@ -57,8 +57,29 @@ open dist/TellMac.app
   2. Quit TellMac, then run `scripts/make-app.sh` and `scripts/make-dmg.sh`. Note the .dmg's SHA-256 (`shasum -a 256 dist/TellMac-<version>.dmg`) for the notes.
   3. Tag it (`git tag -a v<version> -m "…"`), then push `main` and the tag.
   4. `gh release create v<version> dist/TellMac-<version>.dmg --repo Pandemonium-Research/TellMac --title "TellMac <version>" --notes-file <notes> --verify-tag --latest`. Not a pre-release: the README links to the latest release.
+  5. Attach the same file again as plain `TellMac.dmg` (copy it to a folder under that name, then `gh release upload v<version> <folder>/TellMac.dmg`). The website's Download button and the README link to `releases/latest/download/TellMac.dmg`, so they always get the newest version.
+  6. Update the version and size on the website (`site/index.html`: the hero's line under the button, and the Download section).
   - **The notes say how to open a self-signed app:** Done, then System Settings → Privacy & Security → Open Anyway. They also give the requirements, the SHA-256, and the Gemma notice.
   - **Every release must be signed with the same certificate,** or people's permissions don't carry over to the new version.
+
+### The website (D-026)
+
+`site/` is TellMac's one-page website: plain HTML, CSS and a little JavaScript, with no build step, framework, fonts from elsewhere, cookies or analytics. Vercel serves it, with `site` as the project's root folder.
+
+```sh
+open site/index.html                     # look at it locally
+open "site/index.html?frame=confirm"     # hold the animation on one scene: listening, done, answer or confirm
+```
+
+- **The pill animation** (`site/main.js`) plays three scenes on a drawn Mac screen:
+  - arranging windows with ⌥Space;
+  - a battery question with "Hey Mac";
+  - "quit all apps" waiting for a click.
+
+  It runs only while on screen. Reduce Motion, or no JavaScript, shows a still frame. On a phone, the screen zooms into the pill.
+- **The text follows the README:** its claims, commands and FAQ. When those change, change both.
+- **The icons in `site/assets/`** are copies from `docs/brand/`.
+- **Pictures of the page:** Chrome can draw it without opening a window: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=<a new folder> --window-size=1440,1400 --screenshot=<file> "file://$PWD/site/index.html?frame=answer"`. Add `--blink-settings=preferredColorScheme=1` for light. Chrome won't make a window narrower than about 500 px, so for a phone, put the page in a 390 px `<iframe>`.
 
 ### Every command
 
@@ -187,6 +208,7 @@ All of this was measured on one Mac (Apple M3, 8 GB, macOS 27.2) in a quiet room
 - [`docs/command-survey.md`](command-survey.md): which commands Voice Control, Raycast, Talon, Rectangle, Atticus and Alfred offer.
 - [`docs/research.md`](research.md): what exists already, where Mac actions come from, a first architecture sketch, and the name check (12 December 2026).
 - [`docs/brand/`](brand/): TellMac's icon, mark, colours and rules (D-020), and the scripts that make the icon files.
+- [`site/`](../site/): the website (D-026), served by Vercel.
 - [`training/`](../training/): the training data patterns and scripts for the command model (D-012), and how the data is made.
 - [`tests/planner/`](../tests/planner/): sentences for testing free-form understanding (frozen held-out, fresh, public, multi-step and near-miss sets, and development sets) and the results.
 - [`bench/speech/`](../bench/speech/) and [`tests/speech/`](../tests/speech/): the speech engine comparison and its results.

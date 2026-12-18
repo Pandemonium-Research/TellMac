@@ -44,6 +44,7 @@ Two curved quote marks: **what you say**. The pill shows the words it heard in q
 | `mark-dark.svg`, `mark-light.svg` | The mark alone, for dark and light backgrounds. |
 | `menubar-template.svg`, `MenuBarIconTemplate.png`, `@2x` | The menu-bar icon, 18 × 18 points. |
 | `make_svgs.py`, `make-icons.sh` | How all of the above are made. |
+| `../../site/assets/` | Copies of `icon-inline.svg`, `icon-256.png` and `icon-1024.png` for the website (D-026). Copy them again if the icon changes. |
 
 ## How it's made
 

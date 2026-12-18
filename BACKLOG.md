@@ -70,6 +70,12 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - the .dmg's window: a background picture and icon positions. That needs `dmgbuild`, an install the user OKs, or Finder scripting, which opens windows;
   - the Gemma terms ask for "a copy of this Agreement" to go to everyone who gets the model. `NOTICE.txt` has the required notice and links; decide whether to include the full text before sharing the .dmg widely;
   - optional models to download (D-024), only if improved ones are ever made. Developer ID and notarization later, to share it widely.
+- **The website** (D-026, designed 18 Dec 2026, in `site/`). Next:
+  - **put it on Vercel:** the user signs in with GitHub, imports the repo with `site` as the root folder, and names the project `tellmac`. Optionally, skip builds for commits that don't touch `site/`;
+  - **then link it** from the README and the GitHub repo's "About" box;
+  - **before announcing it,** someone on another Apple silicon Mac tries download, Open Anyway and the setup;
+  - **a social preview picture** (1200 × 630) instead of the bare icon. `?frame=answer` gives a still to start from;
+  - **a domain of its own** (such as `tellmac.app`) if wanted later: it's added to the same Vercel project.
 - **Done (D-017): the pill design pass,** with all five ideas (T-017), plus heard words and live words (two styles). Next:
   - the user watches `tellmac panel-demo` and a real session;
   - check that live words don't slow the time from the end of speech to the text;
