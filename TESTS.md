@@ -49,6 +49,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-041 | Signing with the self-signed certificate, the model inside the app, and the .dmg (D-023 step 4, D-024) | `make-app.sh`, `make-dmg.sh`, codesign | 18 Dec 2026 | ✅ Signed by "TellMac Self-Signed" with a stable requirement; self-test loads the model from inside the app; the .dmg checks itself |
 | T-042 | The whole history checked before going public (D-025) | `git grep` over every commit, commit messages | 18 Dec 2026 | ✅ No secrets, key files or personal data in any version; the commit email rewritten to GitHub's noreply address |
 | T-043 | The first release, v0.1.0, on GitHub | `gh release create`, the GitHub API | 18 Dec 2026 | ✅ Published as the latest release; the .dmg on GitHub matches the local one byte for byte |
+| T-044 | The website, live on Vercel | `curl`, headless Chrome | 18 Dec 2026 | ✅ Every file the same as the repo; the animation runs; the Download button reaches TellMac.dmg; no outside requests |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -929,6 +930,23 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - the repository is public, and GitHub detects the GPL-3.0 licence.
 - **The upload** took about four minutes, at about 1 MB/s. The first `git push` had timed out (HTTP 408); a retry with a bigger `http.postBuffer` worked.
 - **Not yet checked:** downloading it on another Mac, including Gatekeeper's warning and Open Anyway, and the setup there.
+
+## T-044 · The website, live (18 Dec 2026)
+- **Before it went live,** in headless Chrome (pictures only, nothing kept):
+  - dark and light at 1440 px wide, and true phone width: the page inside a 390 px `<iframe>`, because Chrome won't make a window narrower than about 500 px;
+  - each scene held with `?frame=`.
+  - Fixed along the way:
+    - the light-mode headline orange, made brighter;
+    - the Safety picture's pill, which touched the card's edges;
+    - the Privacy band, which merged with Safety in dark mode;
+    - on a phone, the pill's words were unreadable, so the screen now zooms into the pill there.
+- **On https://tellmac.vercel.app:**
+  - `/`, `style.css`, `main.js` and the three icons all answer 200, byte for byte the same as `site/` (SHA-256);
+  - no cookies are set;
+  - the page's code loads nothing from other sites. Its only outside links are to GitHub and the Gemma terms;
+  - a render of the live page shows the animation running (the "Side by side" scene).
+- **The Download button:** `releases/latest/download/TellMac.dmg` leads to v0.1.0's `TellMac.dmg` and serves the file. That asset is identical to `TellMac-0.1.0.dmg`: the same 288,185,127 bytes and SHA-256.
+- **Not yet checked:** Safari and Firefox (only Chrome so far), and a real phone.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

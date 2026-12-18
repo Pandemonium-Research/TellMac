@@ -484,6 +484,7 @@ One entry per decision: what was decided, by whom, why, and what else was consid
   - simple drawn icons, not SF Symbols, whose licence is for Apple platforms' apps.
 - **The Download button** links to `releases/latest/download/TellMac.dmg`. So each release also carries the .dmg under that plain name (the developer guide's release steps).
 - **Before announcing it:** someone on another Apple silicon Mac should go through download, Open Anyway and the setup.
+- **Live on 18 Dec 2026 at https://tellmac.vercel.app.** It's a Vercel project named `tellmac` in the user's Hobby account, built from `main` with root folder `site` and the preset "Other" (no build). Each push to `main` updates it.
 
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.

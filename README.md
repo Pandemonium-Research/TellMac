@@ -8,7 +8,7 @@
 
 TellMac turns what you say into actions on your Mac. It opens apps, snaps windows into place, switches desktops, changes settings, types into fields and clicks buttons inside apps, while you hold a key or after you say "Hey Mac". Speech recognition, command matching and its small language model all run on your Mac, so nothing you say leaves it. Commands it knows start about a tenth of a second after you let go of the key. Anything risky waits for your click.
 
-**[Download](#download)** · [What you can say](#what-you-can-say) · [Privacy](#privacy) · [FAQ](#faq) · [For developers](docs/DEVELOPMENT.md)
+**[Download](#download)** · [Website](https://tellmac.vercel.app) · [What you can say](#what-you-can-say) · [Privacy](#privacy) · [FAQ](#faq) · [For developers](docs/DEVELOPMENT.md)
 
 ## Why TellMac
 
@@ -53,7 +53,7 @@ A small black pill grows out of the notch, or floats below the menu bar on a Mac
 
 ## Download
 
-Get TellMac from the [latest release](https://github.com/Pandemonium-Research/TellMac/releases/latest): open the .dmg and drag TellMac to Applications. It needs a Mac with Apple silicon and macOS 26 or later. It's early: so far it has been tested on one Mac, mostly with one person's voice.
+Get TellMac from [tellmac.vercel.app](https://tellmac.vercel.app) or the [latest release](https://github.com/Pandemonium-Research/TellMac/releases/latest): open the .dmg and drag TellMac to Applications. It needs a Mac with Apple silicon and macOS 26 or later. It's early: so far it has been tested on one Mac, mostly with one person's voice.
 
 **The first time you open it,** macOS says it can't verify TellMac, because it's signed by its author rather than through Apple's paid developer program. Click Done, then go to System Settings → Privacy & Security, scroll down to the message about TellMac, and click Open Anyway. You only need to do this once.
 
