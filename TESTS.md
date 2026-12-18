@@ -900,8 +900,10 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - unit tests: 67 pass;
   - the models step's pictures say "comes with TellMac".
 - **The user's run (18 Dec 2026):** after removing the old ad-hoc TellMac from Accessibility, the user opened the signed build and went through the setup: "yup working". Afterwards the app ran from `dist/`, with setup marked done and "Hey Mac" on.
+- **A rebuild keeps the permissions (18 Dec 2026):**
+  - the user quit TellMac and Claude rebuilt it: build 92 → 97, a new code hash (`3d59542d…`), the same certificate and designated requirement;
+  - the user opened it without re-allowing anything in System Settings, and both "Hey Mac" and ⌥Space ran commands.
 - **Not yet checked:**
-  - the permissions surviving a rebuild on screen;
   - opening the .dmg and dragging to Applications;
   - Gatekeeper's warning on another Mac.
 
