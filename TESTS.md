@@ -48,6 +48,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-040 | The first-run setup window, live, in light and dark (D-019, D-023 step 3) | build, self-test, pictures of every step; the user's first try | 18 Dec 2026 | ⚠️ Builds and draws. The user's try: the window was a title bar too tall (fixed), and App control wasn't seen, most likely an older build's entry (the step now explains it) |
 | T-041 | Signing with the self-signed certificate, the model inside the app, and the .dmg (D-023 step 4, D-024) | `make-app.sh`, `make-dmg.sh`, codesign | 18 Dec 2026 | ✅ Signed by "TellMac Self-Signed" with a stable requirement; self-test loads the model from inside the app; the .dmg checks itself |
 | T-042 | The whole history checked before going public (D-025) | `git grep` over every commit, commit messages | 18 Dec 2026 | ✅ No secrets, key files or personal data in any version; the commit email rewritten to GitHub's noreply address |
+| T-043 | The first release, v0.1.0, on GitHub | `gh release create`, the GitHub API | 18 Dec 2026 | ✅ Published as the latest release; the .dmg on GitHub matches the local one byte for byte |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -919,6 +920,15 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - every author and committer email is the noreply address, and the personal address appears nowhere in the commit data;
   - this repo's `user.email` is now the noreply address, for later commits.
   - The commit hashes changed, as they must. Nothing had been pushed.
+
+## T-043 · The first release, v0.1.0 (18 Dec 2026)
+- **What's published:** `v0.1.0` (an annotated tag on the README commit; the app's code is build 97's), with `TellMac-0.1.0.dmg`. The notes cover the requirements, installing, opening a self-signed app (Open Anyway), the SHA-256 and the Gemma notice.
+- **Checked through the GitHub API:**
+  - it's published, not a draft or a pre-release, and `releases/latest` is v0.1.0, which the README's Download link needs;
+  - the uploaded .dmg is 288,185,127 bytes with SHA-256 `399f6cca…3105bdd`, the same as the local file;
+  - the repository is public, and GitHub detects the GPL-3.0 licence.
+- **The upload** took about four minutes, at about 1 MB/s. The first `git push` had timed out (HTTP 408); a retry with a bigger `http.postBuffer` worked.
+- **Not yet checked:** downloading it on another Mac, including Gatekeeper's warning and Open Anyway, and the setup there.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

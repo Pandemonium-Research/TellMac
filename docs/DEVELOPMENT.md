@@ -52,6 +52,13 @@ open dist/TellMac.app
 - **The menu-bar icon** shows only once TellMac is allowed in System Settings → Menu Bar (macOS 26+).
 - **The self-test** (`TellMac.app/Contents/MacOS/TellMac --self-test`) checks that the commands and MLX's GPU library load from inside the app and that the command model answers. It opens no window and asks for nothing.
 - **Nothing unasked is written:** the session's progress lines go to standard output, which nothing keeps when the app is opened from Finder.
+- **Making a release** (the first: v0.1.0, 18 Dec 2026):
+  1. Raise `VERSION` in `scripts/make-app.sh` for a new version. The build number is the commit count, so it goes up by itself.
+  2. Quit TellMac, then run `scripts/make-app.sh` and `scripts/make-dmg.sh`. Note the .dmg's SHA-256 (`shasum -a 256 dist/TellMac-<version>.dmg`) for the notes.
+  3. Tag it (`git tag -a v<version> -m "…"`), then push `main` and the tag.
+  4. `gh release create v<version> dist/TellMac-<version>.dmg --repo Pandemonium-Research/TellMac --title "TellMac <version>" --notes-file <notes> --verify-tag --latest`. Not a pre-release: the README links to the latest release.
+  - **The notes say how to open a self-signed app:** Done, then System Settings → Privacy & Security → Open Anyway. They also give the requirements, the SHA-256, and the Gemma notice.
+  - **Every release must be signed with the same certificate,** or people's permissions don't carry over to the new version.
 
 ### Every command
 
