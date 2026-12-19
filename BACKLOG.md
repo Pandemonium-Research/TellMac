@@ -11,7 +11,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
 
 ## Next
 - **From the demo-video rehearsal (19 Dec 2026, D-028):**
-  - done, not yet tried on screen: everyday wordings (T-046), the confirm question in plain words (T-047), side by side opening the app (T-048), and "type … in the search bar" in a browser using the page's field rather than the address bar (T-049). Then a 0.1.2 release, with the user's OK; the user plans to post on Show HN after it;
+  - done, not yet tried on screen: everyday wordings (T-046), the confirm question in plain words (T-047), side by side opening the app (T-048), and "type … in the search bar" in a browser using the page's field rather than the address bar (T-049). Released in 0.1.2 on 19 Dec 2026 (T-043), before an on-screen try, so the user can post on Show HN: try the four on screen next;
   - "type" heard as "tied", "tight" or "taught" from synthetic voices through a speaker (only Samantha worked). Not seen with a real voice yet;
   - "write jazz piano in the search bar", heard as "Hey Mac, write jazz", got a confirm question for Spotlight at 66%.
 - **Finish Part 2's done-check (T-005).** Small, and each item needs the user:

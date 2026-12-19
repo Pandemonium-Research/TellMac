@@ -55,7 +55,7 @@ open dist/TellMac.app
 - **The menu-bar icon** shows only once TellMac is allowed in System Settings → Menu Bar (macOS 26+).
 - **The self-test** (`TellMac.app/Contents/MacOS/TellMac --self-test`) checks that the commands and MLX's GPU library load from inside the app and that the command model answers. It opens no window and asks for nothing.
 - **Nothing unasked is written:** the session's progress lines go to standard output, which nothing keeps when the app is opened from Finder.
-- **Making a release** (so far: v0.1.0 and v0.1.1, both 18 Dec 2026):
+- **Making a release** (so far: v0.1.0 and v0.1.1 on 18 Dec 2026, v0.1.2 on 19 Dec):
   1. Raise `VERSION` in `scripts/make-app.sh` for a new version. The build number is the commit count, so it goes up by itself.
   2. Quit TellMac, then run `scripts/make-app.sh` and `scripts/make-dmg.sh`. Note the .dmg's SHA-256 (`shasum -a 256 dist/TellMac-<version>.dmg`) for the notes.
   3. Tag it (`git tag -a v<version> -m "…"`), then push `main` and the tag.

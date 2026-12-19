@@ -48,7 +48,7 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-040 | The first-run setup window, live, in light and dark (D-019, D-023 step 3) | build, self-test, pictures of every step; the user's first try | 18 Dec 2026 | ⚠️ Builds and draws. The user's try: the window was a title bar too tall (fixed), and App control wasn't seen, most likely an older build's entry (the step now explains it) |
 | T-041 | Signing with the self-signed certificate, the model inside the app, and the .dmg (D-023 step 4, D-024) | `make-app.sh`, `make-dmg.sh`, codesign | 18 Dec 2026 | ✅ Signed by "TellMac Self-Signed" with a stable requirement; self-test loads the model from inside the app; the .dmg checks itself |
 | T-042 | The whole history checked before going public (D-025) | `git grep` over every commit, commit messages | 18 Dec 2026 | ✅ No secrets, key files or personal data in any version; the commit email rewritten to GitHub's noreply address |
-| T-043 | Releases on GitHub: v0.1.0, then v0.1.1 | `gh release create`, the GitHub API, `curl` | 18 Dec 2026 | ✅ v0.1.1 is the latest release; both .dmg files on GitHub match the local one byte for byte; the Download link serves it |
+| T-043 | Releases on GitHub: v0.1.0, v0.1.1, v0.1.2 | `gh release create`, the GitHub API, `curl` | 19 Dec 2026 | ✅ v0.1.2 is the latest release; both .dmg files on GitHub match the local one byte for byte; the Download link serves it, with no gap |
 | T-044 | The website, live on Vercel | `curl`, headless Chrome | 18 Dec 2026 | ✅ Every file the same as the repo; the animation runs; the Download button reaches TellMac.dmg; no outside requests |
 | T-045 | Changing the talk key (D-027) | unit tests, `tellmac settings`, setup pictures, `make-app.sh`; the user's on-screen try | 18 Dec 2026 | ✅ 13 new unit tests pass (80 in all); refused keys are refused from the terminal; the user tried it on screen: "it works" |
 | T-046 | Everyday wordings the model turned down, now in the fast matcher (D-028, F-038) | the new everyday set, all nine test sets, unit tests | 19 Dec 2026 | ✅ Everyday 12 → 21 of 26; our six sets 365 → 367; nearmiss, MASSIVE and OVOS unchanged; every README and website example has a plan |
@@ -945,6 +945,12 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   - both files are 287,293,121 bytes with SHA-256 `8872f6b2…d4b51fe3`, the same as the local file;
   - `releases/latest/download/TellMac.dmg` leads to v0.1.1's file and serves all 287,293,121 bytes.
 - **A gap, fixed in the release steps:** the plain `TellMac.dmg` was uploaded after the release was published, so for about 10 minutes the website's Download button gave a 404. From now on both files go in the one `gh release create`, which keeps the release a draft until every file is up.
+
+**v0.1.2, the fixes from the demo rehearsal (D-028), 19 Dec 2026:**
+- **Published:** the tag `v0.1.2` on the version commit, build 110, with `TellMac-0.1.2.dmg` and plain `TellMac.dmg` uploaded in one `gh release create`, as the release steps now say. The release stayed a draft until both were up, so the Download link went from 0.1.1 straight to 0.1.2.
+- **Before:** 85 unit tests pass, `tellmac check` is clean, and the app's self-test passes. **Not tried on screen before the release** (the user: "go ahead", skipping the on-screen try to post on Show HN): T-046's wordings live, the new confirm text on the pill (T-047), side by side with Notes closed (T-048), and the search bar on YouTube (T-049).
+- **Signed** with the same certificate root (`994502fa…`) as before.
+- **Checked:** published, not a draft or a pre-release, and `releases/latest` is v0.1.2. Both files are 287,293,904 bytes with SHA-256 `55db22e3…b78a81c61`, the same as the local file. `releases/latest/download/TellMac.dmg` serves all 287,293,904 bytes.
 
 ## T-044 · The website, live (18 Dec 2026)
 - **Before it went live,** in headless Chrome (pictures only, nothing kept):
