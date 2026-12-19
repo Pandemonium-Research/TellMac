@@ -509,6 +509,13 @@ One entry per decision: what was decided, by whom, why, and what else was consid
 - **Saved** in `settings.json` as `talkKey`: the key's position, its modifiers, and the label printed on it. A missing or broken value, or one the rules no longer allow, falls back to ⌥Space.
 - **Not changed:** the confirm and cancel keys, ⌥↩ and ⌥⎋. The backlog item asked for those too; they're taken only while a question is open, so they clash with nothing for long.
 
+## D-028 · Fixes from the demo-video rehearsal (19 Dec 2026)
+The marketing session's rehearsal found four problems. The user chose each fix, from Claude's options:
+- **Everyday wordings: "Matcher + true examples (Recommended)".** The model stays balanced3, which makes the fewest wrong plans (D-021, F-035). The everyday wordings it turned down go to the fast matcher, and "I want to", "I'd like to", "I need to", "let me" and "can I" count as polite openings (F-038, T-046). Not chosen: switching back to version 2 (20 of 26 everyday wordings, but about three times the wrong plans), or only changing the examples. Every example sentence on the README and the website is now checked by a unit test.
+- **The confirm question: "Plain lines (Recommended)".** It says what will happen in plain words, not which menu item or key TellMac presses (T-047). Each confirm-level command that isn't built in has a `confirm` line, and `tellmac check` requires one. Not chosen: the title alone ("Empty the Bin?") with no second line.
+- **Side by side: "Open it and wait (Recommended)".** An app that's closed is opened, and one with no window is asked for one, as clicking its Dock icon does; TellMac waits up to 5 s (T-048). Not chosen: only a clearer error.
+- **"The search bar" in a browser: "Skip the address bar (Recommended)".** It means the page's search field; the address bar only when "address" or "URL" is said (T-049). Not chosen: leaving it for later.
+
 ## Open, not decided
 - **Architecture.** [docs/research.md §3](docs/research.md#3-architecture-sketch-proposal-not-decided) is a proposal only.
 - **Name of the menu-lister command.**

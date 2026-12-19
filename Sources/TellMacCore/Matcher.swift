@@ -518,7 +518,10 @@ public final class Matcher: Sendable {
 
     /// Polite words that may come before or after a command (T-009).
     static let leadingFillers = wakeForms + [["please"], ["can", "you"], ["could", "you"], ["would", "you"], ["will", "you"],
-                                 ["hey"], ["ok"], ["okay"], ["uh"], ["um"], ["so"], ["yeah"], ["oh"], ["wait"]]
+                                 ["hey"], ["ok"], ["okay"], ["uh"], ["um"], ["so"], ["yeah"], ["oh"], ["wait"],
+                                 // A wish said as one: "I want to see my downloads" is "see my downloads" (T-046).
+                                 ["i", "want", "to"], ["i", "wanna"], ["i'd", "like", "to"], ["i", "would", "like", "to"],
+                                 ["i", "need", "to"], ["let", "me"], ["can", "i"], ["could", "i"]]
 
     /// How the recognizer writes the wake words "TellMac" and "Hey Mac" (F-017), longest first. A command
     /// may start with one whichever way it was heard (the talk key, always-on, a file).

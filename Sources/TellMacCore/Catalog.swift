@@ -95,6 +95,10 @@ public struct Command: Codable, Sendable {
     /// Tools the idea was seen in (docs/command-survey.md): VC, Ra, RS, RE, Ta, Re, At, Al, In, mac.
     public var sources: [String]
     public var note: String?
+    /// For confirm-level commands: what the question says will happen, in plain words, after "It will …"
+    /// ("delete everything in the Bin for good"). Used instead of `Runner.describe`, which names menu items,
+    /// bundle ids and keys (T-047).
+    public var confirm: String?
     /// Number slots and their allowed range, e.g. {"n": [1, 9]}.
     public var ranges: [String: [Int]]?
 
@@ -142,6 +146,11 @@ public struct Catalog: Codable, Sendable {
             if !ids.insert(c.id).inserted { out.append("\(c.id): duplicate id") }
             if c.say.isEmpty { out.append("\(c.id): no phrases") }
             if c.sources.isEmpty && c.group != "tellmac" { out.append("\(c.id): no sources") }
+            // A confirm question is the safety moment: it says what will happen in plain words. Built-in actions
+            // describe themselves plainly ("quit 3 apps: …"); the others need a `confirm` line (T-047).
+            if c.safety == .confirm, c.run.kind != .builtin, c.confirm == nil {
+                out.append("\(c.id): confirm-level, so it needs a plain \"confirm\" line for its question")
+            }
             if c.safety == .handsOnly, !(c.run.kind == .open || (c.run.kind == .builtin && c.run.op == "note")) {
                 // Hands-only commands may only open the place where the user acts, or explain.
                 out.append("\(c.id): hands-only, so it may only open something or show a note")

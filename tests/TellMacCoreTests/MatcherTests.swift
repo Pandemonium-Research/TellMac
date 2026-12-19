@@ -174,6 +174,28 @@ import AppKit
         ("are you there", "are-you-there"),
         ("can you hear me", "are-you-there"),
         ("is this working", "are-you-there"),
+        // Everyday wordings the model turned down (T-046, tests/planner/everyday.tsv):
+        ("I want to see my downloads", "open-downloads"),
+        ("i'd like to see my documents", "open-documents"),
+        ("where are the files I downloaded", "open-downloads"),
+        ("where are my downloads", "open-downloads"),
+        ("I can barely hear this", "volume-up"),
+        ("I can't hear anything", "volume-up"),
+        ("it's way too loud", "volume-down"),
+        ("it's way too bright in here", "brightness-down"),
+        ("the screen is really too dim", "brightness-up"),
+        ("it's too dark in here", "brightness-up"),
+        ("how much juice do I have left", "battery"),
+        ("I need to look at the desktop", "show-desktop"),
+        ("let me see the desktop", "show-desktop"),
+        ("show me the desktop", "show-desktop"),
+        ("switch to dark mode please", "dark-mode-on"),
+        ("go to light mode", "dark-mode-off"),
+        ("I wanna take a screenshot", "screenshot"),
+        ("can I open safari", "open-app"),
+        // ... while the old meanings stay (T-046):
+        ("open my desktop", "open-desktop-folder"),
+        ("go to the main desktop", "go-to-desktop"),
     ])
     func matches(text: String, id: String) {
         #expect(match(text)?.command.id == id, "\(text)")
@@ -211,7 +233,10 @@ import AppKit
                       "Don't close the window", "do not quit safari", "open safari in notes",
                       "dim the lights", "increase the brightness in the room", "turn up the brightness of the lamp",
                       "turn up the volume on the tv", "save this song", "what can you do about the weather",
-                      "keep my mac awake for a while", "bring up a fresh tab"])
+                      "keep my mac awake for a while", "bring up a fresh tab",
+                      // Wishes TellMac can't do stay unmatched once "I want to" / "let me" / "can I" go (T-046):
+                      "I want to know the weather", "let me think", "I need to go", "can I ask you something",
+                      "I can't hear you over the music", "it's too bright outside to go for a walk"])
     func noMatch(_ text: String) {
         #expect(match(text) == nil, "\(text)")
     }
@@ -524,3 +549,62 @@ import AppKit
     }
 }
 
+
+/// Every example sentence on the README and the website gets a plan from the fast path, so the examples stay
+/// true (T-046: "I want to see my downloads" was shown on both but turned down by the model).
+@Suite struct ExampleSentenceTests {
+    static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+
+    /// The quoted examples in the README's table of what you can say.
+    static func readmeExamples() throws -> [String] {
+        let readme = try String(contentsOf: root.appendingPathComponent("README.md"), encoding: .utf8)
+        guard let start = readme.range(of: "| **Apps** |"), let end = readme.range(of: "\n\n", range: start.upperBound..<readme.endIndex) else { return [] }
+        return readme[start.lowerBound..<end.lowerBound].matches(of: /"([^"]+)"/).map { String($0.1) }
+    }
+
+    /// The list items in the website's "say" cards.
+    static func siteExamples() throws -> [String] {
+        let site = try String(contentsOf: root.appendingPathComponent("site/index.html"), encoding: .utf8)
+        return site.matches(of: /<article class="say">(.*?)<\/article>/).flatMap { card in
+            String(card.1).matches(of: /<li>(.*?)<\/li>/).map { String($0.1) }
+        }
+    }
+
+    @Test func examplesAreFound() throws {
+        #expect(try Self.readmeExamples().count >= 40)
+        #expect(try Self.siteExamples().count >= 30)
+    }
+
+    @Test func everyExampleHasAPlan() throws {
+        let values = Samples.slotValues(catalog: MatcherTests.catalog, apps: ["Visual Studio Code", "Music"])
+        for text in Set(try Self.readmeExamples() + Self.siteExamples()) {
+            let single = MatcherTests.matcher.match(text, values: values)
+            let steps = MatcherTests.matcher.compoundPlan(text, values: values)
+            #expect(single != nil || (steps?.count ?? 0) > 1, "no plan for the example \"\(text)\"")
+        }
+    }
+}
+
+/// Which fields "type … in the search bar" looks at (T-049).
+@Suite struct FieldChoiceTests {
+    func words(_ spoken: String) -> Set<String> { Set(Matcher.normalize(Typing.splitFieldWords(spoken))) }
+
+    @Test func browsersLookOnThePage() {
+        // In a browser, "the search bar" is the page's (YouTube's), not the address bar, which also searches.
+        #expect(Typing.pageFieldsOnly(bundle: "com.apple.Safari", spokenWords: words("the search bar")))
+        #expect(Typing.pageFieldsOnly(bundle: "com.google.Chrome", spokenWords: words("search box")))
+        #expect(Typing.pageFieldsOnly(bundle: "org.mozilla.firefox", spokenWords: words("the email field")))
+    }
+
+    @Test func theAddressBarWhenNamed() {
+        #expect(!Typing.pageFieldsOnly(bundle: "com.apple.Safari", spokenWords: words("the address bar")))
+        #expect(!Typing.pageFieldsOnly(bundle: "com.google.Chrome", spokenWords: words("the URL bar")))
+    }
+
+    @Test func otherAppsUseEveryField() {
+        // Notes, Mail and apps built on Chrome's engine (VS Code) have no address bar to leave out.
+        for bundle in ["com.apple.Notes", "com.apple.mail", "com.microsoft.VSCode", nil] {
+            #expect(!Typing.pageFieldsOnly(bundle: bundle, spokenWords: words("the search bar")))
+        }
+    }
+}

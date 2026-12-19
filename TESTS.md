@@ -51,6 +51,10 @@ Every check run on TellMac: what it checks, how to repeat it, when it last ran, 
 | T-043 | Releases on GitHub: v0.1.0, then v0.1.1 | `gh release create`, the GitHub API, `curl` | 18 Dec 2026 | ✅ v0.1.1 is the latest release; both .dmg files on GitHub match the local one byte for byte; the Download link serves it |
 | T-044 | The website, live on Vercel | `curl`, headless Chrome | 18 Dec 2026 | ✅ Every file the same as the repo; the animation runs; the Download button reaches TellMac.dmg; no outside requests |
 | T-045 | Changing the talk key (D-027) | unit tests, `tellmac settings`, setup pictures, `make-app.sh`; the user's on-screen try | 18 Dec 2026 | ✅ 13 new unit tests pass (80 in all); refused keys are refused from the terminal; the user tried it on screen: "it works" |
+| T-046 | Everyday wordings the model turned down, now in the fast matcher (D-028, F-038) | the new everyday set, all nine test sets, unit tests | 19 Dec 2026 | ✅ Everyday 12 → 21 of 26; our six sets 365 → 367; nearmiss, MASSIVE and OVOS unchanged; every README and website example has a plan |
+| T-047 | The confirm question in plain words (D-028) | catalog check, `tellmac show`, unit tests | 19 Dec 2026 | ⚠️ The five commands with internal wording have plain lines; not yet seen on the pill |
+| T-048 | Side by side with an app that's closed or has no window (D-028) | build | 19 Dec 2026 | ⏳ Built; not yet tried on screen |
+| T-049 | "Type … in the search bar" in a browser uses the page's field, not the address bar (D-028) | unit tests | 19 Dec 2026 | ⏳ Built and unit-tested; not yet tried on screen |
 
 **Automated tests:** T-006, run with `tests/run-unit-tests.sh`. The development Mac has only the Command Line Tools, which include Swift Testing but not XCTest. The script passes the folder of Swift Testing's macro plugin, which `swift test` doesn't find by itself there (F-009).
 
@@ -980,6 +984,52 @@ Release build of `6ef3386`, `tellmac listen --wake`, mostly in conversation mode
   3. the pill and the menu name the new key, and it's kept after quitting and opening TellMac again;
   4. Change Talk Key… in the menu;
   5. a key another app has (⌥Space with Raycast, if installed).
+
+## T-046 · Everyday wordings the model turned down, now in the fast matcher (D-028, F-038) (19 Dec 2026)
+- **Why:** the marketing session found the README's example "I want to see my downloads" turned down by the model (F-038).
+- **New test set:** `tests/planner/everyday.tsv`, 26 everyday wordings for sound, brightness, battery, the desktop, Downloads, dark mode, locking, muting, screenshots and opening apps. Written on 19 Dec 2026, before the change.
+- **Results, TellMac's model (balanced3)** (wrong plans sure enough to run without asking in brackets):
+
+  | Set | Before | After |
+  |---|---|---|
+  | everyday (26, new) | 12 | **21** (0) |
+  | held-out (32) | 28 | **29** (0) |
+  | cases (29) | 22 | **23** (1) |
+  | fresh (58) | 57 | 57 |
+  | public (182) | 167 | 167 |
+  | compound (51) | 51 | 51 |
+  | compound2 (42) | 40 | 40 |
+  | our six sets (394) | 365 | **367** |
+  | nearmiss (53) | 50 | 50 |
+  | MASSIVE test (2,655) | 2,621 (3) | 2,621 (3) |
+  | OVOS test (1,385) | 1,245 (5) | 1,245 (5) |
+
+  "Before": everyday was scored on 19 Dec with the build before the change; the other sets are T-036's scores (17 Dec), the last with this model, and nothing in the matcher changed between.
+- **The fast matcher alone** (`tellmac match`): all of the reported sentences match. These still match nothing, as they should: "I want to know the weather", "let me think", "I need to go", "can I ask you something". "open my desktop" still opens the Desktop folder, and "go to the main desktop" still goes to Desktop 1.
+- **Unit tests:** 82 pass, with 20 new wordings, 6 new sentences that must match nothing, and a new test that reads every example sentence on the README (41) and the website and fails if one has no plan. Checked that it fails: with one website example changed to "how much juicy charge remains overall", it reports that example.
+- **All 41 examples** on the README and the website were also planned through the full path (`tellmac model-test`): all right, all from the fast path. Not checked here: what each one does on screen. "type lofi beats in the search bar" in a browser types into the address bar (BACKLOG).
+- **`tellmac model`:** a sentence with no plan now prints "confidence 0.98 that nothing fits" instead of "(would run)".
+
+## T-047 · The confirm question in plain words (D-028) (19 Dec 2026)
+- **Why:** in the demo rehearsal the "Empty the Bin?" pill said "It will press the menu item Finder > Empty Bin|Empty Trash in com.apple.finder". Five of the eight confirm-level commands showed TellMac's internals: Empty the Bin, Restart, Shut Down, Log Out (`_restartNowRequested:` and so on), and Move to the Bin ("bring com.apple.finder to the front, then press ⌘⌫").
+- **Change:** a command may have a `confirm` line, shown after "It will …" in the question on the pill and in the terminal, in place of the description dry runs show. The five lines:
+  - Empty the Bin: "delete everything in the Bin for good";
+  - Restart, Shut Down, Log Out: "restart your Mac" (and so on). "Open apps ask about unsaved work first.";
+  - Move to the Bin: "move the files selected in Finder to the Bin".
+  - Force Quit and the two Quit All commands are built in and already describe themselves plainly ("quit 3 apps: …").
+- **A rule in `tellmac check`:** a confirm-level command that isn't built in must have a `confirm` line. It finds no problems.
+- **Checked:** `tellmac show empty-trash` prints "asks: Empty the Bin? It will delete everything in the Bin for good". Not yet seen on the pill (needs TellMac.app rebuilt; nothing was emptied).
+
+## T-048 · Side by side with an app that's closed or has no window (D-028) (19 Dec 2026)
+- **Why:** in the demo rehearsal, "put Safari and Notes side by side" with Notes closed failed: "Notes has no window to move". TellMac opened Notes but moved its window before there was one.
+- **Change** (`Apps.withWindow`): each app is opened if it isn't running and given up to 2.5 s for its window. An app that is running with no window, or still has none, is opened again, which asks it for a window as clicking its Dock icon does. Up to 5 s in all; otherwise "Notes didn't open a window to arrange".
+- **Checked:** it builds. Not tried on screen: it opens apps and moves windows, so it waits for the user's test round (not run while the demo is being recorded).
+
+## T-049 · "Type … in the search bar" in a browser uses the page's field (D-028) (19 Dec 2026)
+- **Why:** in the demo rehearsal, in Safari on youtube.com, "type jazz piano in the search bar" typed into Safari's address bar, and the pill said "Typed it in the search bar". `Typing.field(named:)` takes the first field whose name has "search" in it, and the address bar ("Smart Search Field") comes first in the window. The README and the website show "type lofi beats in the search bar" as an example.
+- **Change:** in a browser (Safari, Safari Technology Preview, Chrome, Firefox, Arc, Edge, Brave), a named field is looked for only on the web page, inside its web area. The address bar is used only when "address" or "URL" is said, by ⌘L as before. With no matching field on the page, TellMac says so instead of typing somewhere else. Other apps, including those built on Chrome's engine like VS Code, are unchanged.
+- **Unit tests:** 85 pass, with 3 new ones on which fields are looked at: the page's in a browser, the address bar when named, every field in other apps.
+- **Not yet tried on screen:** YouTube in Safari and in Chrome; "type … in the address bar"; a page with no search box.
 
 ## Not covered yet
 - **Apps not tried:** apps that don't answer, apps with no menu bar, and apps in other languages.

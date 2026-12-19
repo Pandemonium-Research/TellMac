@@ -63,7 +63,8 @@ public final class Runner {
         case .run:
             break
         case .confirm:
-            guard let ok = confirm(command, plan), ok.commandID == command.id else {
+            // The question says what will happen in plain words, not how (T-047).
+            guard let ok = confirm(command, command.confirm ?? plan), ok.commandID == command.id else {
                 throw RunError.notConfirmed(command.id)
             }
         case .handsOnly:

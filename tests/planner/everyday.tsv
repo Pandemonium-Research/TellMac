@@ -1,0 +1,28 @@
+# T-046: everyday wordings, written 18 Dec 2026 after the marketing session's demo rehearsal found the README's own
+# example refused. Columns: sentence <tab> expected plan (as in cases.tsv).
+I want to see my downloads	open-downloads
+I can barely hear this	volume-up
+it's way too bright in here	brightness-down
+how much juice do I have left	battery
+I need to look at the desktop	show-desktop
+where are the files I downloaded	open-downloads
+take me to my downloads	open-downloads
+it's too loud	volume-down
+can you make it quieter	volume-down
+I can't hear anything	volume-up
+this is too quiet	volume-up
+the screen is too dark	brightness-up
+I can't see the screen, it's too dim	brightness-up
+my eyes hurt, it's so bright	brightness-down
+how much battery is left	battery
+am I going to run out of battery	battery
+let me see the desktop	show-desktop
+get all these windows out of the way	show-desktop|minimize-all
+I'm stepping away, lock it	lock-screen
+switch to dark mode please	dark-mode-on
+it's late, make everything dark	dark-mode-on
+silence please	mute
+shut up	mute
+grab a picture of the screen	screenshot|screenshot-tools
+I want to browse the web	open-app
+I need to write an email	open-app

@@ -31,7 +31,9 @@ enum ModelCommand {
             let plan = u.steps.map { s in s.commandID + (s.slots.isEmpty ? "" : " " + s.slots.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " ")) }
             print(u.steps.isEmpty ? "No plan." : "Plan: " + plan.joined(separator: "  →  "))
             print(String(format: "how: %@; confidence %.2f%@; model %.0f ms; loading %.0f ms", u.how, u.confidence,
-                         u.confidence >= 0.95 ? " (would run)" : " (would ask first)", u.modelMs, loadMs))
+                         // With no plan, the confidence is that nothing fits: nothing would run either way.
+                         u.steps.isEmpty ? " that nothing fits" : u.confidence >= 0.95 ? " (would run)" : " (would ask first)",
+                         u.modelMs, loadMs))
             // --run: run the plan as listen would, with the waits between steps (D-021); asks on the terminal
             // for confirm-level steps, and for a plan under 95%.
             if run, !u.steps.isEmpty, #available(macOS 26.0, *) {

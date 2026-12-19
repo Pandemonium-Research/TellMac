@@ -18,7 +18,7 @@ Every command has one of three levels:
 | Level | What happens |
 |---|---|
 | **run** | Runs straight away. Reversible or harmless. |
-| **confirm** | TellMac shows what it's about to do and runs it only after a **key press or click** (Return or click to run, Esc or 10 s of silence to cancel). Voice can never confirm (D-007). |
+| **confirm** | TellMac shows what it's about to do, in plain words (D-028), and runs it only after a **key press or click** (Return or click to run, Esc or 10 s of silence to cancel). Voice can never confirm (D-007). |
 | **hands-only** | Never run by voice. TellMac opens the place where you do it yourself and says so. |
 
 Rules for commands found automatically, such as menu items:

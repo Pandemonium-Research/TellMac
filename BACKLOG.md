@@ -10,6 +10,10 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - Done-check: 124 of 157 commands verified, including the on-screen and disruptive ones (T-005). The rest are listed below.
 
 ## Next
+- **From the demo-video rehearsal (19 Dec 2026, D-028):**
+  - done, not yet tried on screen: everyday wordings (T-046), the confirm question in plain words (T-047), side by side opening the app (T-048), and "type … in the search bar" in a browser using the page's field rather than the address bar (T-049). Then a 0.1.2 release, with the user's OK; the user plans to post on Show HN after it;
+  - "type" heard as "tied", "tight" or "taught" from synthetic voices through a speaker (only Samantha worked). Not seen with a real voice yet;
+  - "write jazz piano in the search bar", heard as "Hey Mac, write jazz", got a confirm question for Spotlight at 66%.
 - **Finish Part 2's done-check (T-005).** Small, and each item needs the user:
   - Try the confirmation prompt in a real terminal: `.build/debug/tellmac try-confirm`, then Return, Esc, or wait 10 s.
   - One real confirm-level run on something harmless, such as force-quitting TextEdit with no documents open.
@@ -66,6 +70,7 @@ Work that could come next. **Not prioritized:** the user picks the order and agr
   - **The talk key: built (D-027, 18 Dec 2026, T-045).** Change… in the setup's shortcut step, Change Talk Key… in the menu, or `tellmac settings talk-key`. The user tried it on screen: it works. It reaches people with the next release.
   - **Still to do:** the confirm and cancel keys (⌥↩, ⌥⎋), only if someone needs them; and holding a single modifier, such as the right ⌥ or Fn, which needs the Input Monitoring permission (D-027).
 - **Configurable wake words** (D-014): "TellMac" and "Hey Mac" first.
+- **Train the model on indirect requests** (F-038), on Colab as before: "I can't see the screen, it's too dim", "it's late, make everything dark", "I need to write an email". The fast matcher has the commonest ones (T-046); the model still turns the rest down, very surely.
 - **Fewer wrong actions when nothing fits** (F-015, public set): more varied "no command" training (music and Mac-info questions, Voice Control commands), then test on a new unseen set. Also two matcher rules: "show {app}" shouldn't take Voice Control's "show numbers"; "find {text}" shouldn't take requests like "find me a good restaurant".
 - **TellMac.app and a .dmg** (D-014, D-023, started 17 Dec 2026): a menu-bar app with its own permissions and the first-run setup (D-019), signed with the self-signed certificate, the command model inside the app (D-024). Steps: shared code (done, T-038), the app (built, T-039; tried by the user), the setup window (built, T-040; finished by the user on the signed build, T-041), signing and the .dmg (done, T-041; permissions survive rebuilds), the first release (v0.1.0 on GitHub, T-043). Next:
   - the .dmg's window: a background picture and icon positions. That needs `dmgbuild`, an install the user OKs, or Finder scripting, which opens windows;

@@ -838,3 +838,25 @@ Decision D-021 part C. Researched from dataset cards, LICENSE files and papers.
   - **3,921 requests TellMac can't do:** balanced3 makes **57** wrong plans, balanced4 **133**. Counting the fast matcher's few, which are the same for both, 19 against 26 are sure enough to run.
 - **Recommendation (Claude, revised):** keep balanced3. With the everyday wordings in the fast matcher, the two are level on real requests, and balanced3 makes less than half the wrong plans on everything else. Balanced4's lead in the live test came from wordings the fast matcher now takes.
 - **Training again:** not on the same data. Two trainings on nearly the same data differ by about 20 test sentences (F-034). A better round needs the requests that reach the model in real use and fail; then two or three random seeds, averaged.
+
+## F-038 · Balanced3 turns down everyday indirect wordings, the README's own example among them (19 Dec 2026)
+- **Found by** the marketing session while trying sentences for the demo video: "I want to see my downloads", an example on both the README and the website, got "No plan." from `tellmac model`. So did "I can barely hear this", "it's way too bright in here", "how much juice do I have left" and "I need to look at the desktop".
+- **That example was never checked.** T-036 left "i'd like to see my downloads" to the model; nobody confirmed the model took it.
+- **26 everyday wordings** (`tests/planner/everyday.tsv`, written for this), through the full path (learned sentences, fast matcher, model):
+
+  | Model | Right | Wrong plan | No plan |
+  |---|---|---|---|
+  | balanced3 (TellMac's) | 12 | 1 | 13 |
+  | balanced4 | 11 | 3 | 12 |
+  | large | 16 | 5 | 5 |
+  | version 2 | **20** | 1 | 5 |
+
+- **Why:** balanced3 is the model that turns down the most (F-035, F-037), which is why it makes the fewest wrong plans: 95 across all sets, against version 2's 274. The version-3 data has many "nothing fits" lines from MASSIVE, where sentences like "it's too bright in here" are smart-light requests (`training/v3/build_data_v3.py`); the model learned that sound and brightness complaints are often not for the Mac. Its "no" is very sure: 0.98–1.00.
+- **Fixed in the fast matcher, not the model** (the user, 19 Dec 2026: "Matcher + true examples"; D-028, T-046):
+  - "I want to", "I wanna", "I'd like to", "I would like to", "I need to", "let me", "can I" and "could I" are dropped at the start, like "please" and "can you": "I want to see my downloads" is "see my downloads";
+  - phrases for the rest: "I can't / can barely hear this", "it's (way) too bright / dim / dark (in here)", "way too loud / quiet", "how much juice …", "(see / look at) the desktop", "where are the files I downloaded", "switch to dark / light mode".
+  - everyday: 12 → **21** of 26. The five left are for the model or a later training: "I can't see the screen, it's too dim", "my eyes hurt, it's so bright", "it's late, make everything dark", "I want to browse the web", "I need to write an email".
+  - nothing lost elsewhere: our six sets 365 → **367** / 394 (held-out 29, cases 23 with "it's way too bright"), nearmiss 50, MASSIVE 2,621 and OVOS 1,245 unchanged, with the same 3 and 5 wrong plans sure enough to run. On OVOS the fast matcher's only wrong plans are the two known since T-036.
+- **The examples stay true:** a unit test reads every example sentence on the README and the website and fails if one gets no plan from the fast path. All 41 do.
+- **Also:** `tellmac model` printed "No plan." next to "confidence 1.00 (would run)". With no plan, the confidence is that nothing fits; it now says so.
+- **Next, if the model is trained again** (on Colab, as before): more indirect requests for the Mac's own sound, brightness and folders, so the model takes them as well as the matcher's exact wordings.

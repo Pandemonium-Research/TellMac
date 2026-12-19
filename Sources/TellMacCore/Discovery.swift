@@ -118,4 +118,21 @@ public enum Apps {
         guard let app = AX.wait(5.0, { running(named: name) }) else { throw RunError.failed("\(name) didn't start") }
         return app
     }
+
+    /// The app, running and showing a window it can arrange (T-048): opened if it isn't running, and asked for a
+    /// window if it has none, as clicking its icon in the Dock does. Waits up to 5 s in all.
+    static func withWindow(named name: String) throws -> NSRunningApplication {
+        let wasRunning = running(named: name)
+        let app = try wasRunning ?? open(named: name)
+        let element = AX.application(app)
+        if AX.frontWindow(element) != nil { return app }
+        // Just opened: its window is usually on its way. Already running with none: open it again, which
+        // sends the "reopen" event most apps answer with a new window.
+        if wasRunning == nil, AX.wait(2.5, { AX.frontWindow(element) }) != nil { return app }
+        if let url = app.bundleURL { _ = try? Proc.run("/usr/bin/open", [url.path]) }
+        guard AX.wait(wasRunning == nil ? 2.5 : 5.0, { AX.frontWindow(element) }) != nil else {
+            throw RunError.notFound("\(Apps.name(app)) didn't open a window to arrange")
+        }
+        return app
+    }
 }

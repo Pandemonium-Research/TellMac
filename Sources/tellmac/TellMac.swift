@@ -276,6 +276,7 @@ struct TellMac {
         let runner = Runner(catalog: catalog, dryRun: true, say: { _ in }, confirm: { _, _ in nil })
         let example = Dictionary(uniqueKeysWithValues: c.slots.map { ($0, "{\($0)}") })
         if let plan = try? runner.describe(c, slots: example) { print("  does:    \(plan)") }
+        if let line = c.confirm { print("  asks:    \(c.title)? It will \(line)") }
         print("  say:")
         for phrase in c.say {
             for variant in (try? Phrase.expand(phrase)) ?? [phrase] { print("    \(variant)") }

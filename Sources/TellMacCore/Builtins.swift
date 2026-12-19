@@ -145,8 +145,9 @@ enum Builtins {
             // Each app's front window is placed directly. macOS's own "Left & Right" pairs the front
             // window with the one behind it, which may belong to the same app (F-010).
             let a = try slot("app1"), b = try slot("app2")
-            let right = try Apps.running(named: b) ?? Apps.open(named: b)
-            let left = try Apps.running(named: a) ?? Apps.open(named: a)
+            // Each opened, or asked for a window, if needed (T-048: "Notes has no window to move" with Notes closed).
+            let right = try Apps.withWindow(named: b)
+            let left = try Apps.withWindow(named: a)
             try WindowOps.place(right, "right-half")
             try WindowOps.place(left, "left-half")
             try Apps.activate(right)

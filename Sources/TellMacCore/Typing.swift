@@ -94,36 +94,54 @@ public enum Typing {
     }
 
     /// Editable fields in the app's front window, in reading order (at most 6,000 elements looked at).
-    static func fields(in app: NSRunningApplication) -> [AXUIElement] {
+    /// The editable fields in the front window. `pageOnly`: only those on the web page itself (inside its
+    /// AXWebArea), leaving out a browser's address bar.
+    static func fields(in app: NSRunningApplication, pageOnly: Bool = false) -> [AXUIElement] {
         enableAccessibility(app)
-        let found = walkFields(app)
+        let found = walkFields(app, pageOnly: pageOnly)
         // None at all: an app built on Chrome's engine may not have shown its contents yet (F-025).
         if found.isEmpty, AX.wakeTree(app) {
             Thread.sleep(forTimeInterval: 0.8)
-            return walkFields(app)
+            return walkFields(app, pageOnly: pageOnly)
         }
         return found
     }
 
-    static func walkFields(_ app: NSRunningApplication) -> [AXUIElement] {
+    static func walkFields(_ app: NSRunningApplication, pageOnly: Bool = false) -> [AXUIElement] {
         let root = AX.application(app)
         guard let window = AX.frontWindow(root) else { return [] }
         var found: [AXUIElement] = []
-        var queue = [window]
+        var queue: [(element: AXUIElement, inPage: Bool)] = [(window, false)]
         var seen = 0
         while !queue.isEmpty, seen < 6000 {
-            let e = queue.removeFirst()
+            let (e, inPage) = queue.removeFirst()
             seen += 1
-            if isEditable(e) { found.append(e); continue }
-            queue += AX.children(e)
+            let page = inPage || (pageOnly && role(e) == "AXWebArea")
+            if isEditable(e) {
+                if !pageOnly || page { found.append(e) }
+                continue
+            }
+            queue += AX.children(e).map { ($0, page) }
         }
         return found
+    }
+
+    /// Browsers. Their address bar is ⌘L away, so it's typed into only when named.
+    static let browserBundles: Set<String> = ["com.apple.Safari", "com.apple.SafariTechnologyPreview", "com.google.Chrome",
+                                              "org.mozilla.firefox", "company.thebrowser.Browser", "com.microsoft.edgemac",
+                                              "com.brave.Browser"]
+
+    /// Whether a named field is looked for only on the page: in a browser, unless the address bar is named
+    /// ("address", "URL"). "The search bar" on YouTube is YouTube's search box, not Safari's address bar,
+    /// though the address bar also searches and comes first in the window (T-049).
+    static func pageFieldsOnly(bundle: String?, spokenWords: Set<String>) -> Bool {
+        browserBundles.contains(bundle ?? "") && spokenWords.isDisjoint(with: ["address", "url"])
     }
 
     /// The field in the front window that best fits a spoken name ("search bar", "prompt box").
     static func field(named spoken: String, in app: NSRunningApplication) -> AXUIElement? {
         let words = Set(Matcher.normalize(splitFieldWords(spoken)))
-        let candidates = fields(in: app)
+        let candidates = fields(in: app, pageOnly: pageFieldsOnly(bundle: app.bundleIdentifier, spokenWords: words))
         guard !candidates.isEmpty else { return nil }
         let labels = candidates.map(label)
         // A kind of field named: the first field whose label fits that kind.
@@ -159,9 +177,7 @@ public enum Typing {
     public static func type(_ text: String, intoFieldNamed spoken: String, app: NSRunningApplication) throws {
         let words = Set(Matcher.normalize(splitFieldWords(spoken)))
         // Browsers: the address bar is ⌘L away, which is more reliable than finding it.
-        let browsers: Set<String> = ["com.apple.Safari", "com.google.Chrome", "org.mozilla.firefox", "company.thebrowser.Browser",
-                                     "com.microsoft.edgemac", "com.brave.Browser"]
-        if !words.isDisjoint(with: ["address", "url"]), browsers.contains(app.bundleIdentifier ?? "") {
+        if !words.isDisjoint(with: ["address", "url"]), browserBundles.contains(app.bundleIdentifier ?? "") {
             Keys.post(try Keys.parse("cmd+l"))
             Thread.sleep(forTimeInterval: 0.2)
             Keys.type(text)
